@@ -1242,7 +1242,7 @@
             return {
                 regionConfigured: false,
                 countryCode: 'US',
-                currencyMode: 'usd', // 'local' | 'usd'
+                currencyMode: 'usd',
                 saldoAnterior: 0.00,
                 salarioFijo: 0.00,
                 ingresosExtras: [],
@@ -1252,7 +1252,7 @@
                 ahorroMonthlyPct: 10.0,
                 ahorroAnnualPct: 5.0,
                 ahorroSaldoPrevio: 0.00,
-                ahorroFuentes: [], // [{ id, name, balance, apr }]
+                ahorroFuentes: [],
                 assets: getDefaultAssets(),
                 metas: [],
                 lastMarketSync: null
@@ -1271,9 +1271,6 @@
         let importInputMode = 'usd';
         let fundsInputMode = 'usd';
 
-        // Estructura de fuente en metas:
-        // topGroup: 'efectivo' | 'ahorro' | 'crypto' | 'acciones' | 'etf'
-        // subAssetSymbol: opcional cuando topGroup es 'crypto' | 'acciones' | 'etf'
         let goalDraftRows = [
             { topGroup: 'efectivo', subAssetSymbol: '', percentage: 100 }
         ];
@@ -1307,7 +1304,6 @@
             return null;
         }
 
-        // Siempre usa "$" y convierte a moneda seleccionada cuando currencyMode === 'local'
         function formatUSD(usdVal, decimals = 2) {
             const converted = (Number(usdVal) || 0) * getDisplayCurrencyFactor();
             const sign = converted < 0 ? '-' : '';
@@ -1373,10 +1369,6 @@
             }
         }
 
-        // =========================================================================
-        // PAÍS Y MONEDA LOCAL (PRIMERA SESIÓN Y CAMBIO RÁPIDO)
-        // =========================================================================
-
         function openRegionCurrencyModal() {
             const sel = document.getElementById('countrySelectInput');
             sel.innerHTML = '';
@@ -1429,10 +1421,6 @@
             lbl.textContent = state.currencyMode === 'local' ? `${cObj.code} · ${cObj.currency}` : 'USD';
         }
 
-        // =========================================================================
-        // CÁLCULOS DE BALANCES Y AHORRO CONSOLIDADO
-        // =========================================================================
-
         function computeSavingsSummary() {
             const salarioFijo = Number(state.salarioFijo) || 0;
             const ahorroMonthlyPct = Math.max(0, Number(state.ahorroMonthlyPct) || 0);
@@ -1445,7 +1433,6 @@
 
             const ahorroTotal = basePrev + sourcesTotal + ahorroMonthly;
 
-            // Tasa anual ponderada entre base y fuentes de ahorro
             const totalPrincipalForRate = basePrev + sourcesTotal;
             let weightedApr = baseApr;
             if (totalPrincipalForRate > 0) {
@@ -1603,10 +1590,6 @@
             }
         }
 
-        // =========================================================================
-        // BROKERS Y COMISIONES (INCLUYENDO MÉTODOS EN TODOS LOS BROKERS)
-        // =========================================================================
-
         const BROKER_PROFILES = [
             { id: 'sin_comision', name: 'Sin comisión', pct: 0.00, fixed: 0.00, withdrawFixed: 0.00, withdrawPct: 0.00 },
             { id: 'hapi', name: 'Hapi', pct: 0.00, fixed: 0.00, withdrawFixed: 0.00, withdrawPct: 0.00 },
@@ -1692,7 +1675,6 @@
             }
         }
 
-        // Calcula comisión según broker + método (tarjeta, transferencia, airtm, bac) para compra/fondos o retiro/venta
         function calculateBrokerMethodFee(grossUsd, brokerId, methodId, side = 'buy') {
             if (!(grossUsd > 0)) return 0;
             if (brokerId === 'sin_comision') return 0;
@@ -1708,7 +1690,6 @@
                 return baseFee;
             }
 
-            // Compra / Agregar Fondos
             if (methodId === 'tarjeta') {
                 const cardFee = grossUsd <= 80 ? 2.99 : grossUsd * 0.0385;
                 return baseFee + cardFee;
@@ -1718,10 +1699,6 @@
             }
             return baseFee;
         }
-
-        // =========================================================================
-        // MODAL AGREGAR FONDOS (CON BROKER, MÉTODO Y COMISIÓN A GASTOS)
-        // =========================================================================
 
         function openAddFundsModal(defaultSide = 'buy') {
             const fb = document.getElementById('fundsModalFeedback');
@@ -1944,10 +1921,6 @@
             closeAddFundsModal();
             showTradeStatus(`Fondos agregados a ${asset.symbol}: +${formatUnits(addedUnits)} ${asset.ticker}${feeUsd > 0 ? ` · Comisión ${formatUSD(feeUsd)} sumada a Gastos` : ''}.`);
         }
-
-        // =========================================================================
-        // MODAL IMPORTAR PORTAFOLIO POR ACTIVO (COLAPSABLE AL GUARDAR)
-        // =========================================================================
 
         function openImportPortfolioModal() {
             const fb = document.getElementById('bulkPortfolioFeedback');
@@ -2176,7 +2149,6 @@
 
             if (fb) fb.classList.add('hidden');
             renderStagedImportList();
-            // Oculta el panel dejando solo el activo con los fondos agregados
             collapseImportAssetForm();
         }
 
@@ -2332,10 +2304,6 @@
             return newAsset;
         }
 
-        // =========================================================================
-        // INGRESOS Y GASTOS
-        // =========================================================================
-
         function openEditSalaryModal() {
             document.getElementById('modalSalaryInput').value = state.salarioFijo || '';
             const m = document.getElementById('editSalaryModal');
@@ -2447,10 +2415,6 @@
             saveState();
             renderAll();
         }
-
-        // =========================================================================
-        // BÚSQUEDA DE ACTIVOS (PRIORIZANDO ACCIONES REALES SOBRE TOKENS DERIVADOS)
-        // =========================================================================
 
         function findRelatedSuggestions(rawQuery) {
             const q = String(rawQuery || '').trim().toLowerCase();
@@ -2901,10 +2865,6 @@
             }
         }
 
-        // =========================================================================
-        // VENDER Y RETIRAR (FONDOS LÍQUIDOS)
-        // =========================================================================
-
         function setTradeSide(side) {
             tradeSide = side === 'withdraw' ? 'withdraw' : 'sell';
             const sellBtn = document.getElementById('btnTradeSell');
@@ -3086,7 +3046,6 @@
                 }
                 const feeUsd = Number(calculateBrokerMethodFee(grossWithdrawUsd, brokerId, methodId, 'withdraw').toFixed(2));
 
-                // Fondos líquidos al efectivo disponible; comisión a Gastos
                 state.inversionesMes = Number(((Number(state.inversionesMes) || 0) - grossWithdrawUsd).toFixed(2));
                 if (feeUsd > 0) {
                     state.gastos.push({
@@ -3148,7 +3107,6 @@
 
             const feeUsd = Number(calculateBrokerMethodFee(grossUsd, brokerId, methodId, 'sell').toFixed(2));
 
-            // Venta entrega fondos líquidos al efectivo disponible; comisión pasa a Gastos
             state.inversionesMes = Number(((Number(state.inversionesMes) || 0) - grossUsd).toFixed(2));
 
             if (feeUsd > 0) {
@@ -3354,10 +3312,6 @@
             safeRenderIcons();
         }
 
-        // =========================================================================
-        // AHORRO: MÚLTIPLES FUENTES EN COLUMNA Y RETIRO DE AHORRO
-        // =========================================================================
-
         function onAhorroConfigChange() {
             const mPct = parseFloat(document.getElementById('ahorroMonthlyPctInput').value);
             const aPct = parseFloat(document.getElementById('ahorroAnnualPctInput').value);
@@ -3405,7 +3359,6 @@
             renderAll();
         }
 
-        // Retiro de ahorro pasa fondos líquidos al efectivo disponible
         function withdrawFromSavings() {
             const factor = getDisplayCurrencyFactor() || 1;
             const amtDisplay = parseFloat(document.getElementById('ahorroWithdrawAmountInput').value) || 0;
@@ -3417,7 +3370,6 @@
 
             let remainingToDeduct = amtUsd;
 
-            // 1. Descontar primero de fuentes adicionales si existen
             for (const src of state.ahorroFuentes) {
                 if (remainingToDeduct <= 0) break;
                 const b = Math.max(0, Number(src.balance) || 0);
@@ -3426,7 +3378,6 @@
                 remainingToDeduct = Number((remainingToDeduct - take).toFixed(2));
             }
 
-            // 2. Descontar de ahorroSaldoPrevio
             if (remainingToDeduct > 0) {
                 const prev = Math.max(0, Number(state.ahorroSaldoPrevio) || 0);
                 const takePrev = Math.min(prev, remainingToDeduct);
@@ -3434,7 +3385,6 @@
                 remainingToDeduct = Number((remainingToDeduct - takePrev).toFixed(2));
             }
 
-            // 3. Si aún queda, compensar vía ingresos extras como retiro líquido de ahorro
             if (remainingToDeduct > 0) {
                 state.ingresosExtras.push({
                     id: 'savwd-' + Date.now(),
@@ -3443,7 +3393,6 @@
                 });
             }
 
-            // Sumar retiro líquido al saldo arrastrado / efectivo disponible
             state.saldoAnterior = Number(((Number(state.saldoAnterior) || 0) + amtUsd).toFixed(2));
             document.getElementById('ahorroWithdrawAmountInput').value = '';
             saveState();
@@ -3457,7 +3406,6 @@
             const sav = computeSavingsSummary();
             colBox.innerHTML = '';
 
-            // Columna base principal
             const baseCol = document.createElement('div');
             baseCol.className = 'p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1';
             baseCol.innerHTML = `
@@ -3489,10 +3437,6 @@
 
             safeRenderIcons();
         }
-
-        // =========================================================================
-        // METAS: REPARTO AUTOMÁTICO AL 100% Y PANELES DE FUENTE FILTRADOS
-        // =========================================================================
 
         function getOwnedAssetsByGroup(groupKey) {
             return state.assets.filter(a => {
@@ -3545,7 +3489,6 @@
             return baseLabel;
         }
 
-        // Distribuye automáticamente los porcentajes para que siempre sumen 100%
         function redistributeGoalPercentagesAuto() {
             const count = goalDraftRows.length;
             if (count <= 0) return;
@@ -3594,7 +3537,6 @@
                 `;
                 wrapper.appendChild(topRow);
 
-                // Si selecciona Cripto, Acciones o ETF, despliega sub-panel solo con los activos > 0 en su portafolio
                 if (['crypto', 'acciones', 'etf'].includes(row.topGroup)) {
                     const ownedItems = getOwnedAssetsByGroup(row.topGroup);
                     const subPanel = document.createElement('div');
@@ -3662,7 +3604,6 @@
             const entered = Math.max(0, Math.min(100, parseFloat(val) || 0));
             goalDraftRows[idx].percentage = entered;
 
-            // Ajusta automáticamente el resto para mantener el total en 100%
             const others = goalDraftRows.filter((_, i) => i !== idx);
             const remaining = Math.max(0, 100 - entered);
             if (others.length > 0) {
@@ -3854,7 +3795,6 @@
             document.getElementById('kpiPortfolioVal').textContent = formatUSD(b.portfolioTotal);
             document.getElementById('kpiPortfolioSub').textContent = `${b.activeHoldingsCount} activo(s) con saldo`;
 
-            // Un solo resultado consolidado de ahorro en pestaña/KPI
             document.getElementById('kpiAhorroVal').textContent = formatUSD(b.ahorroTotal);
             document.getElementById('kpiAhorroSub').textContent = `${b.ahorroMonthlyPct}% mes • ${b.weightedApr.toFixed(1)}% anual`;
 
@@ -3951,7 +3891,6 @@
             recalculateTradePreview();
             renderPortfolioSimulator();
 
-            // Ahorro consolidado y fuentes en columna
             const factor = getDisplayCurrencyFactor() || 1;
             if (document.activeElement?.id !== 'ahorroMonthlyPctInput') {
                 document.getElementById('ahorroMonthlyPctInput').value = b.ahorroMonthlyPct;
@@ -4054,7 +3993,10 @@
         }
 
         function bootApp() {
-            runStartupRender();
+            loadState();
+            initHeaderAndQuote();
+            populateBrokerSelect('hapi');
+            renderAll();
             if (!state.regionConfigured) {
                 openRegionCurrencyModal();
             }
