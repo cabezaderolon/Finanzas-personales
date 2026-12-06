@@ -6,11 +6,8 @@
     <title>Mi Control Financiero, Inversiones &amp; Ahorro</title>
     <meta name="theme-color" content="#0b1020">
     <meta name="mobile-web-app-capable" content="yes">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js';s.onload=function(){if(typeof safeRenderIcons==='function')safeRenderIcons();};document.head.appendChild(s);"></script>
     <script>
         tailwind.config = {
@@ -77,31 +74,26 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Country / Currency Selector Button -->
                 <button type="button" onclick="openRegionCurrencyModal()" title="Cambiar país y moneda" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-300 border border-sky-500/30 text-[11px] font-bold transition cursor-pointer">
                     <i data-lucide="globe" class="w-3.5 h-3.5"></i>
                     <span id="headerRegionCurrencyLabel">USD</span>
                 </button>
 
-                <!-- Saved Status Badge -->
                 <div id="saveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
                     <span id="saveDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
                     <span id="saveText">Guardado</span>
                 </div>
 
-                <!-- Top Import Portfolio Button -->
                 <button type="button" onclick="openImportPortfolioModal()" title="Importar Portafolio" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-300 border border-emerald-500/35 text-xs font-bold transition cursor-pointer">
                     <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
                     <span>Portafolio</span>
                 </button>
 
-                <!-- Export / Import JSON Button -->
                 <button type="button" onclick="openBackupModal()" title="Respaldo JSON" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-slate-200 transition border border-slate-700 cursor-pointer">
                     <i data-lucide="database-backup" class="w-4 h-4"></i>
                 </button>
 
-                <!-- Close Month Button -->
-                <button type="button" onclick="openCloseMonthModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/35 text-xs font-bold transition cursor-pointer">
+                <button type="button" id="btnCloseMonthAlways" onclick="openCloseMonthModal()" title="Cerrar Mes manualmente" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/35 text-xs font-bold transition cursor-pointer">
                     <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
                     <span>Cerrar Mes</span>
                 </button>
@@ -132,7 +124,7 @@
             </div>
         </section>
 
-        <!-- Efectivo Disponible (Liquidez con Arrastre Automático) -->
+        <!-- Efectivo Disponible -->
         <section class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/35">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1 min-w-0">
@@ -155,7 +147,7 @@
                     <div id="topAvailableCash" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight break-words">
                         $0.00
                     </div>
-                    <span class="text-[11px] text-slate-400">Arrastre automático mes a mes en <span class="active-currency-code">USD</span></span>
+                    <span class="text-[11px] text-slate-400">Arrastre al pulsar Cerrar Mes en <span class="active-currency-code">USD</span></span>
                 </div>
             </div>
         </section>
@@ -288,8 +280,8 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base sm:text-lg font-bold text-white">Detalle de Gastos Mensuales (<span class="active-currency-code">USD</span>)</h2>
-                        <p class="text-xs text-slate-400">
-                            Gastos fijos, variables y comisiones de brokers o retiros en <span class="active-currency-code">USD</span>.
+                        <p id="gastosSummaryBreakdown" class="text-xs text-slate-400">
+                            Fijos $0.00 + Variables $0.00 • Comisiones de brokers o retiros en <span class="active-currency-code">USD</span>.
                         </p>
                     </div>
                     <span id="gastosTabTotalBadge" class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold">
@@ -338,7 +330,7 @@
                                 </span>
                             </div>
                             <p id="marketLastSyncText" class="text-xs text-slate-400 mt-1">
-                                S&amp;P 500 completo, ETFs sectoriales (Salud, Medicina, Agricultura, Semiconductores, Petróleo, Minerales) y todas las Criptos/Altcoins en vivo.
+                                Posiciones acumulativas mes a mes • S&amp;P 500, ETFs sectoriales y Criptos en vivo.
                             </p>
                         </div>
 
@@ -368,11 +360,11 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="bg-slate-950/85 rounded-xl p-3.5 border border-slate-800">
-                        <span class="text-[11px] text-slate-400">Valor Actual Portafolio (<span class="active-currency-code">USD</span>)</span>
+                        <span class="text-[11px] text-slate-400">Valor Acumulado Portafolio (<span class="active-currency-code">USD</span>)</span>
                         <div id="invTotalValueDisplay" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-0.5">$0.00</div>
                     </div>
                     <div class="bg-slate-950/85 rounded-xl p-3.5 border border-slate-800">
-                        <span class="text-[11px] text-slate-400">Inversión Neta del Mes</span>
+                        <span class="text-[11px] text-slate-400">Flujo Neto del Mes</span>
                         <div id="invMonthFlowDisplay" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">$0.00</div>
                     </div>
                     <div class="bg-slate-950/85 rounded-xl p-3.5 border border-slate-800">
@@ -382,7 +374,6 @@
                 </div>
             </div>
 
-            <!-- Panel de Vender y Retirar + Mercado y Mis Activos -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 border-sky-500/30 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -439,7 +430,7 @@
                             <span id="tradeEstSecondaryVal" class="font-bold text-sky-300">0.00</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-slate-400">Posición actual:</span>
+                            <span class="text-slate-400">Posición acumulada:</span>
                             <span id="tradeCurrentPosition" class="font-semibold text-slate-300">0.00</span>
                         </div>
                     </div>
@@ -487,7 +478,7 @@
                 <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-base font-bold text-white">Mercado &amp; Mis Activos (<span class="active-currency-code">USD</span>)</h3>
+                            <h3 class="text-base font-bold text-white">Mercado &amp; Mis Activos Acumulados (<span class="active-currency-code">USD</span>)</h3>
                             <p id="marketCatalogCountLabel" class="text-[11px] text-slate-400">Cargando catálogo completo en vivo...</p>
                         </div>
                     </div>
@@ -499,39 +490,17 @@
                         </div>
 
                         <div class="flex flex-wrap gap-1.5" id="sectorFilterBar">
-                            <button type="button" onclick="setAssetCategoryFilter('all')" data-cat="all" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35 cursor-pointer">
-                                Todos
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('holdings')" data-cat="holdings" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                Con Saldo
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('crypto')" data-cat="crypto" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                Cripto &amp; Altcoins
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('sp500')" data-cat="sp500" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                S&amp;P 500
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('salud')" data-cat="salud" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                Salud
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('medicina')" data-cat="medicina" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                Medicina
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('semiconductores')" data-cat="semiconductores" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                Semiconductores
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('petroleo')" data-cat="petroleo" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                Petróleo
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('minerales')" data-cat="minerales" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                Minerales
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('agricultura')" data-cat="agricultura" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                Agricultura
-                            </button>
-                            <button type="button" onclick="setAssetCategoryFilter('etf')" data-cat="etf" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">
-                                ETFs
-                            </button>
+                            <button type="button" onclick="setAssetCategoryFilter('all')" data-cat="all" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35 cursor-pointer">Todos</button>
+                            <button type="button" onclick="setAssetCategoryFilter('holdings')" data-cat="holdings" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Con Saldo</button>
+                            <button type="button" onclick="setAssetCategoryFilter('crypto')" data-cat="crypto" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Cripto &amp; Altcoins</button>
+                            <button type="button" onclick="setAssetCategoryFilter('sp500')" data-cat="sp500" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">S&amp;P 500</button>
+                            <button type="button" onclick="setAssetCategoryFilter('salud')" data-cat="salud" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Salud</button>
+                            <button type="button" onclick="setAssetCategoryFilter('medicina')" data-cat="medicina" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Medicina</button>
+                            <button type="button" onclick="setAssetCategoryFilter('semiconductores')" data-cat="semiconductores" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Semiconductores</button>
+                            <button type="button" onclick="setAssetCategoryFilter('petroleo')" data-cat="petroleo" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Petróleo</button>
+                            <button type="button" onclick="setAssetCategoryFilter('minerales')" data-cat="minerales" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Minerales</button>
+                            <button type="button" onclick="setAssetCategoryFilter('agricultura')" data-cat="agricultura" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Agricultura</button>
+                            <button type="button" onclick="setAssetCategoryFilter('etf')" data-cat="etf" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">ETFs</button>
                         </div>
                     </div>
 
@@ -547,7 +516,7 @@
                             <span>Simulador de Crecimiento de Portafolio (<span class="active-currency-code">USD</span>)</span>
                         </h3>
                         <p class="text-xs text-slate-400 mt-0.5">
-                            Proyección compuesta basada en el valor vivo de tu portafolio y tus aportes mensuales.
+                            Proyección compuesta basada en el valor acumulado de tu portafolio y tus aportes mensuales.
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
@@ -584,10 +553,9 @@
             </div>
         </section>
 
-        <!-- TAB 4: AHORRO (REDISEÑADO LIMPIO Y CLARO) -->
+        <!-- TAB 4: AHORRO -->
         <section id="panel-ahorro" class="hidden space-y-4 scroll-mt-24">
             <div class="glass-card rounded-2xl p-4 sm:p-6 border-amber-500/30 space-y-5">
-                <!-- Encabezado consolidado + Botón Agregar Ahorro -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
@@ -597,20 +565,25 @@
                             </span>
                         </div>
                         <p class="text-xs text-slate-400 mt-1">
-                            Ingreso fijo base: <strong id="ahorroBaseSalaryRef" class="text-white">$0.00</strong> • Aporte mensual total a ahorro: <strong id="ahorroMonthlyAmt" class="text-amber-300">$0.00</strong> (<span id="ahorroPctInline">10%</span>)
+                            Ingreso fijo base: <strong id="ahorroBaseSalaryRef" class="text-white">$0.00</strong> • Aporte mensual calculado: <strong id="ahorroMonthlyAmt" class="text-amber-300">$0.00</strong> (<span id="ahorroPctInline">10%</span>)
                         </p>
                     </div>
 
-                    <button type="button" onclick="addSavingsAccount()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-950/40 transition cursor-pointer shrink-0">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Agregar Ahorro</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" id="btnAddMonthlySavings" onclick="applyMonthlySavingsForCurrentMonth()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-950/40 transition cursor-pointer">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            <span id="btnAddMonthlySavingsLabel">Agregar ahorro de mes</span>
+                        </button>
+
+                        <button type="button" onclick="addSavingsAccount()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-950/40 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Agregar Ahorro</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Lista de Cuentas de Ahorro (Ahorro 1 predeterminado + los agregados) -->
                 <div id="savingsAccountsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
-                <!-- Retirar Fondos de Ahorro como Liquidez -->
                 <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="text-xs">
                         <span class="font-bold text-white block">Retirar Fondos de Ahorro (Pasa a Efectivo Disponible)</span>
@@ -624,7 +597,6 @@
                     </div>
                 </div>
 
-                <!-- Proyección Consolidada -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Proyección de Crecimiento Consolidado</h3>
@@ -708,8 +680,6 @@
     </main>
 
     <!-- MODALS -->
-
-    <!-- MODAL PAÍS Y MONEDA NATIVA -->
     <div id="regionCurrencyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-slate-900 border border-sky-500/35 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -760,7 +730,6 @@
         </div>
     </div>
 
-    <!-- MODAL IMPORTAR PORTAFOLIO POR ACTIVO -->
     <div id="importPortfolioModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -849,7 +818,6 @@
         </div>
     </div>
 
-    <!-- MODAL AGREGAR FONDOS CON BROKER Y COMISIONES -->
     <div id="addFundsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1001,7 +969,15 @@
                     <span id="closeMonthCashPreview" class="font-extrabold text-emerald-400">$0.00</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-400">Aporte total de Ahorro del mes:</span>
+                    <span class="text-slate-400">Gastos del mes (Fijos + Variables):</span>
+                    <span id="closeMonthExpensesPreview" class="font-bold text-rose-400">$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Portafolio acumulado (se conserva):</span>
+                    <span id="closeMonthPortfolioPreview" class="font-bold text-sky-400">$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Aporte mensual de Ahorro (botón manual):</span>
                     <span id="closeMonthAhorroPreview" class="font-bold text-amber-300">$0.00</span>
                 </div>
             </div>
@@ -1009,8 +985,9 @@
             <p class="text-xs text-slate-300 leading-relaxed">
                 Al cerrar el mes:
                 <br>• Tu <strong class="text-white">Efectivo Disponible</strong> se arrastra automáticamente al próximo mes.
-                <br>• El aporte mensual de cada cuenta de <strong class="text-amber-300">Ahorro</strong> se suma a su saldo acumulado.
-                <br>• Se limpia el historial variable del mes manteniendo intactos tu salario fijo, gastos fijos, portafolio, cuentas de ahorro y metas.
+                <br>• Se limpian ingresos extras y gastos <strong class="text-rose-300">Variables</strong>, conservando gastos <strong class="text-sky-300">Fijos</strong> y salario fijo.
+                <br>• Tus <strong class="text-sky-300">Inversiones</strong> acumuladas se conservan mes a mes sin reiniciarse.
+                <br>• El <strong class="text-emerald-300">Ahorro mensual</strong> se agrega desde el botón <strong>"Agregar ahorro de [mes]"</strong> manteniendo iguales los demás parámetros.
             </p>
 
             <div class="flex justify-end gap-2 pt-1">
@@ -1075,7 +1052,7 @@
             console.warn('Aviso de red/promesa:', reason);
         });
 
-        const STORAGE_KEY = 'finanzas_ahorro_pwa_native_v8';
+        const STORAGE_KEY = 'finanzas_ahorro_pwa_native_v10';
         const QUOTE_BAG_KEY = 'finanzas_quote_shuffle_bag_v1';
 
         const AMERICAS_COUNTRIES = [
@@ -1178,9 +1155,6 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // ==========================================
-        // CATÁLOGO COMPLETO DE CRIPTOMONEDAS Y ALTCOINS
-        // ==========================================
         const TOP_CRYPTOS_CATALOG = [
             { sym: 'PEPE', id: 'pepe', name: 'Pepe (PEPE)', fallbackUsd: 0.0000185 },
             { sym: 'BTC', id: 'bitcoin', name: 'Bitcoin', fallbackUsd: 96500.00 },
@@ -1201,619 +1175,39 @@
             { sym: 'BCH', id: 'bitcoin-cash', name: 'Bitcoin Cash', fallbackUsd: 540.00 },
             { sym: 'LTC', id: 'litecoin', name: 'Litecoin', fallbackUsd: 122.00 },
             { sym: 'NEAR', id: 'near', name: 'NEAR Protocol', fallbackUsd: 7.20 },
-            { sym: 'UNI', id: 'uniswap', name: 'Uniswap', fallbackUsd: 15.80 },
-            { sym: 'HBAR', id: 'hedera-hashgraph', name: 'Hedera', fallbackUsd: 0.31 },
-            { sym: 'APT', id: 'aptos', name: 'Aptos', fallbackUsd: 13.40 },
-            { sym: 'ICP', id: 'internet-computer', name: 'Internet Computer', fallbackUsd: 12.90 },
-            { sym: 'POL', id: 'polygon-ecosystem-token', name: 'Polygon (POL)', fallbackUsd: 0.64 },
-            { sym: 'RENDER', id: 'render-token', name: 'Render', fallbackUsd: 9.10 },
-            { sym: 'FET', id: 'fetch-ai', name: 'Artificial Superintelligence (FET)', fallbackUsd: 1.85 },
-            { sym: 'ARB', id: 'arbitrum', name: 'Arbitrum', fallbackUsd: 1.05 },
-            { sym: 'OP', id: 'optimism', name: 'Optimism', fallbackUsd: 2.45 },
-            { sym: 'VET', id: 'vechain', name: 'VeChain', fallbackUsd: 0.058 },
-            { sym: 'FIL', id: 'filecoin', name: 'Filecoin', fallbackUsd: 6.80 },
-            { sym: 'ATOM', id: 'cosmos', name: 'Cosmos', fallbackUsd: 8.90 },
-            { sym: 'AAVE', id: 'aave', name: 'Aave', fallbackUsd: 275.00 },
-            { sym: 'MKR', id: 'maker', name: 'Maker', fallbackUsd: 1980.00 },
-            { sym: 'INJ', id: 'injective-protocol', name: 'Injective', fallbackUsd: 29.50 },
-            { sym: 'STX', id: 'blockstack', name: 'Stacks', fallbackUsd: 2.35 },
-            { sym: 'IMX', id: 'immutable-x', name: 'Immutable', fallbackUsd: 1.92 },
-            { sym: 'GRT', id: 'the-graph', name: 'The Graph', fallbackUsd: 0.29 },
-            { sym: 'ALGO', id: 'algorand', name: 'Algorand', fallbackUsd: 0.44 },
-            { sym: 'WIF', id: 'dogwifcoin', name: 'dogwifhat (WIF)', fallbackUsd: 3.25 },
-            { sym: 'BONK', id: 'bonk', name: 'Bonk', fallbackUsd: 0.000042 },
-            { sym: 'FLOKI', id: 'floki', name: 'FLOKI', fallbackUsd: 0.000235 },
-            { sym: 'TIA', id: 'celestia', name: 'Celestia', fallbackUsd: 7.90 },
-            { sym: 'SEI', id: 'sei-network', name: 'Sei', fallbackUsd: 0.63 },
-            { sym: 'JUP', id: 'jupiter-exchange-solana', name: 'Jupiter', fallbackUsd: 1.24 },
-            { sym: 'PYTH', id: 'pyth-network', name: 'Pyth Network', fallbackUsd: 0.49 },
-            { sym: 'KAS', id: 'kaspa', name: 'Kaspa', fallbackUsd: 0.165 },
-            { sym: 'TAO', id: 'bittensor', name: 'Bittensor', fallbackUsd: 595.00 },
-            { sym: 'ONDO', id: 'ondo-finance', name: 'Ondo', fallbackUsd: 1.72 },
-            { sym: 'ENA', id: 'ethena', name: 'Ethena', fallbackUsd: 0.98 },
-            { sym: 'PENDLE', id: 'pendle', name: 'Pendle', fallbackUsd: 5.85 }
+            { sym: 'UNI', id: 'uniswap', name: 'Uniswap', fallbackUsd: 15.80 }
         ];
 
-        // ==========================================
-        // ETFs POPULARES POR SECTORES SOLICITADOS
-        // ==========================================
         const SECTOR_ETFS_CATALOG = [
             { sym: 'SPY', name: 'SPDR S&P 500 ETF Trust', sector: 'etf', fallbackUsd: 598.50 },
             { sym: 'VOO', name: 'Vanguard S&P 500 ETF', sector: 'etf', fallbackUsd: 549.20 },
-            { sym: 'IVV', name: 'iShares Core S&P 500 ETF', sector: 'etf', fallbackUsd: 601.10 },
             { sym: 'QQQ', name: 'Invesco QQQ Trust (Nasdaq 100)', sector: 'etf', fallbackUsd: 515.40 },
-            { sym: 'VTI', name: 'Vanguard Total Stock Market ETF', sector: 'etf', fallbackUsd: 296.00 },
-            { sym: 'DIA', name: 'SPDR Dow Jones Industrial Average ETF', sector: 'etf', fallbackUsd: 440.10 },
-            { sym: 'IWM', name: 'iShares Russell 2000 ETF', sector: 'etf', fallbackUsd: 230.40 },
-            { sym: 'SCHD', name: 'Schwab U.S. Dividend Equity ETF', sector: 'etf', fallbackUsd: 85.40 },
             { sym: 'XLV', name: 'Health Care Select Sector SPDR Fund', sector: 'salud', fallbackUsd: 147.20 },
-            { sym: 'VHT', name: 'Vanguard Health Care ETF', sector: 'salud', fallbackUsd: 274.80 },
-            { sym: 'IYH', name: 'iShares U.S. Healthcare ETF', sector: 'salud', fallbackUsd: 61.90 },
-            { sym: 'IXJ', name: 'iShares Global Healthcare ETF', sector: 'salud', fallbackUsd: 92.40 },
-            { sym: 'FHLC', name: 'Fidelity MSCI Health Care Index ETF', sector: 'salud', fallbackUsd: 68.50 },
             { sym: 'IBB', name: 'iShares Biotechnology ETF', sector: 'medicina', fallbackUsd: 141.80 },
-            { sym: 'XBI', name: 'SPDR S&P Biotech ETF', sector: 'medicina', fallbackUsd: 98.40 },
-            { sym: 'BBH', name: 'VanEck Biotech ETF', sector: 'medicina', fallbackUsd: 175.10 },
-            { sym: 'IHE', name: 'iShares U.S. Pharmaceuticals ETF', sector: 'medicina', fallbackUsd: 71.20 },
-            { sym: 'XPH', name: 'SPDR S&P Pharmaceuticals ETF', sector: 'medicina', fallbackUsd: 47.60 },
-            { sym: 'ARKG', name: 'ARK Genomic Revolution ETF', sector: 'medicina', fallbackUsd: 26.80 },
-            { sym: 'IHI', name: 'iShares U.S. Medical Devices ETF', sector: 'medicina', fallbackUsd: 62.30 },
             { sym: 'SMH', name: 'VanEck Semiconductor ETF', sector: 'semiconductores', fallbackUsd: 248.60 },
-            { sym: 'SOXX', name: 'iShares Semiconductor ETF', sector: 'semiconductores', fallbackUsd: 224.30 },
-            { sym: 'XSD', name: 'SPDR S&P Semiconductor ETF', sector: 'semiconductores', fallbackUsd: 251.90 },
-            { sym: 'SOXL', name: 'Direxion Daily Semiconductor Bull 3X', sector: 'semiconductores', fallbackUsd: 31.40 },
-            { sym: 'PSI', name: 'Invesco Semiconductors ETF', sector: 'semiconductores', fallbackUsd: 59.80 },
             { sym: 'XLE', name: 'Energy Select Sector SPDR Fund', sector: 'petroleo', fallbackUsd: 94.20 },
-            { sym: 'VDE', name: 'Vanguard Energy ETF', sector: 'petroleo', fallbackUsd: 131.50 },
-            { sym: 'XOP', name: 'SPDR S&P Oil & Gas Exploration & Production', sector: 'petroleo', fallbackUsd: 141.90 },
-            { sym: 'OIH', name: 'VanEck Oil Services ETF', sector: 'petroleo', fallbackUsd: 298.40 },
-            { sym: 'USO', name: 'United States Oil Fund LP', sector: 'petroleo', fallbackUsd: 74.60 },
-            { sym: 'IXC', name: 'iShares Global Energy ETF', sector: 'petroleo', fallbackUsd: 42.10 },
             { sym: 'XME', name: 'SPDR S&P Metals & Mining ETF', sector: 'minerales', fallbackUsd: 64.80 },
-            { sym: 'GDX', name: 'VanEck Gold Miners ETF', sector: 'minerales', fallbackUsd: 38.90 },
-            { sym: 'GDXJ', name: 'VanEck Junior Gold Miners ETF', sector: 'minerales', fallbackUsd: 49.20 },
-            { sym: 'SIL', name: 'Global X Silver Miners ETF', sector: 'minerales', fallbackUsd: 36.40 },
-            { sym: 'COPX', name: 'Global X Copper Miners ETF', sector: 'minerales', fallbackUsd: 43.70 },
-            { sym: 'PICK', name: 'iShares MSCI Global Metals & Mining Producers', sector: 'minerales', fallbackUsd: 40.50 },
-            { sym: 'LIT', name: 'Global X Lithium & Battery Tech ETF', sector: 'minerales', fallbackUsd: 44.10 },
-            { sym: 'REMX', name: 'VanEck Rare Earth and Strategic Metals ETF', sector: 'minerales', fallbackUsd: 45.80 },
-            { sym: 'GLD', name: 'SPDR Gold Shares ETF', sector: 'minerales', fallbackUsd: 249.50 },
-            { sym: 'SLV', name: 'iShares Silver Trust ETF', sector: 'minerales', fallbackUsd: 28.90 },
-            { sym: 'MOO', name: 'VanEck Agribusiness ETF', sector: 'agricultura', fallbackUsd: 73.40 },
-            { sym: 'DBA', name: 'Invesco DB Agriculture Fund', sector: 'agricultura', fallbackUsd: 25.80 },
-            { sym: 'VEGI', name: 'iShares MSCI Agriculture Producers ETF', sector: 'agricultura', fallbackUsd: 38.90 },
-            { sym: 'CORN', name: 'Teucrium Corn Fund', sector: 'agricultura', fallbackUsd: 18.70 },
-            { sym: 'WEAT', name: 'Teucrium Wheat Fund', sector: 'agricultura', fallbackUsd: 5.25 },
-            { sym: 'SOYB', name: 'Teucrium Soybean Fund', sector: 'agricultura', fallbackUsd: 22.40 }
+            { sym: 'MOO', name: 'VanEck Agribusiness ETF', sector: 'agricultura', fallbackUsd: 73.40 }
         ];
 
-        // ==========================================
-        // EMPRESAS DEL S&P 500 + EMPRESAS CLAVE DE CADA SECTOR
-        // ==========================================
         const SP500_AND_SECTOR_COMPANIES = [
             ['NVDA', 'NVIDIA Corporation', 'semiconductores', 139.50],
             ['AVGO', 'Broadcom Inc.', 'semiconductores', 178.40],
             ['AMD', 'Advanced Micro Devices Inc.', 'semiconductores', 142.80],
-            ['QCOM', 'QUALCOMM Incorporated', 'semiconductores', 162.30],
-            ['TXN', 'Texas Instruments Incorporated', 'semiconductores', 201.50],
-            ['AMAT', 'Applied Materials Inc.', 'semiconductores', 176.90],
-            ['LRCX', 'Lam Research Corporation', 'semiconductores', 76.40],
-            ['MU', 'Micron Technology Inc.', 'semiconductores', 104.20],
-            ['ADI', 'Analog Devices Inc.', 'semiconductores', 221.80],
-            ['INTC', 'Intel Corporation', 'semiconductores', 24.10],
-            ['KLAC', 'KLA Corporation', 'semiconductores', 668.00],
-            ['MRVL', 'Marvell Technology Inc.', 'semiconductores', 112.40],
-            ['NXPI', 'NXP Semiconductors N.V.', 'semiconductores', 231.00],
-            ['MCHP', 'Microchip Technology Inc.', 'semiconductores', 69.80],
-            ['ON', 'ON Semiconductor Corporation', 'semiconductores', 71.20],
-            ['MPWR', 'Monolithic Power Systems Inc.', 'semiconductores', 615.00],
-            ['TER', 'Teradyne Inc.', 'semiconductores', 118.40],
-            ['SWKS', 'Skyworks Solutions Inc.', 'semiconductores', 89.60],
-            ['QRVO', 'Qorvo Inc.', 'semiconductores', 72.30],
-            ['ENPH', 'Enphase Energy Inc.', 'semiconductores', 71.50],
-            ['FSLR', 'First Solar Inc.', 'semiconductores', 194.20],
-            ['TSM', 'Taiwan Semiconductor Manufacturing (TSMC)', 'semiconductores', 196.80],
-            ['ASML', 'ASML Holding N.V.', 'semiconductores', 712.00],
-            ['ARM', 'Arm Holdings plc', 'semiconductores', 144.60],
             ['UNH', 'UnitedHealth Group Incorporated', 'salud', 598.40],
-            ['ELV', 'Elevance Health Inc.', 'salud', 412.60],
-            ['CI', 'The Cigna Group', 'salud', 332.80],
-            ['CVS', 'CVS Health Corporation', 'salud', 58.90],
-            ['HUM', 'Humana Inc.', 'salud', 284.50],
-            ['CNC', 'Centene Corporation', 'salud', 62.40],
-            ['MOH', 'Molina Healthcare Inc.', 'salud', 302.10],
-            ['HCA', 'HCA Healthcare Inc.', 'salud', 336.70],
-            ['UHS', 'Universal Health Services Inc.', 'salud', 196.40],
-            ['DVA', 'DaVita Inc.', 'salud', 164.80],
-            ['THC', 'Tenet Healthcare Corporation', 'salud', 148.20],
-            ['ABT', 'Abbott Laboratories', 'salud', 116.90],
-            ['TMO', 'Thermo Fisher Scientific Inc.', 'salud', 534.20],
-            ['DHR', 'Danaher Corporation', 'salud', 238.60],
-            ['ISRG', 'Intuitive Surgical Inc.', 'salud', 542.00],
-            ['SYK', 'Stryker Corporation', 'salud', 386.40],
-            ['BSX', 'Boston Scientific Corporation', 'salud', 91.20],
-            ['MDT', 'Medtronic plc', 'salud', 86.70],
-            ['EW', 'Edwards Lifesciences Corporation', 'salud', 73.40],
-            ['BDX', 'Becton Dickinson and Company', 'salud', 228.90],
-            ['ZBH', 'Zimmer Biomet Holdings Inc.', 'salud', 111.40],
-            ['DXCM', 'DexCom Inc.', 'salud', 79.80],
-            ['PODD', 'Insulet Corporation', 'salud', 268.50],
-            ['RMD', 'ResMed Inc.', 'salud', 246.30],
-            ['ALGN', 'Align Technology Inc.', 'salud', 224.10],
-            ['IDXX', 'IDEXX Laboratories Inc.', 'salud', 432.80],
-            ['A', 'Agilent Technologies Inc.', 'salud', 138.40],
-            ['IQV', 'IQVIA Holdings Inc.', 'salud', 206.70],
-            ['MTD', 'Mettler-Toledo International Inc.', 'salud', 1285.00],
-            ['WAT', 'Waters Corporation', 'salud', 382.40],
-            ['STE', 'STERIS plc', 'salud', 214.60],
-            ['HOLX', 'Hologic Inc.', 'salud', 78.90],
-            ['BAX', 'Baxter International Inc.', 'salud', 33.40],
-            ['COO', 'The Cooper Companies Inc.', 'salud', 102.50],
-            ['WST', 'West Pharmaceutical Services Inc.', 'salud', 324.80],
-            ['CRL', 'Charles River Laboratories', 'salud', 194.20],
-            ['LH', 'Labcorp Holdings Inc.', 'salud', 236.40],
-            ['DGX', 'Quest Diagnostics Incorporated', 'salud', 162.80],
-            ['GEHC', 'GE HealthCare Technologies Inc.', 'salud', 84.90],
-            ['SOLV', 'Solventum Corporation', 'salud', 71.20],
-            ['HSIC', 'Henry Schein Inc.', 'salud', 74.60],
-            ['MCK', 'McKesson Corporation', 'salud', 612.40],
-            ['COR', 'Cencora Inc.', 'salud', 244.80],
-            ['CAH', 'Cardinal Health Inc.', 'salud', 121.30],
-            ['RVTY', 'Revvity Inc.', 'salud', 118.60],
-            ['TECH', 'Bio-Techne Corporation', 'salud', 74.20],
             ['LLY', 'Eli Lilly and Company', 'medicina', 815.00],
             ['JNJ', 'Johnson & Johnson', 'medicina', 156.40],
-            ['ABBV', 'AbbVie Inc.', 'medicina', 178.90],
-            ['MRK', 'Merck & Co. Inc.', 'medicina', 102.40],
-            ['AMGN', 'Amgen Inc.', 'medicina', 284.60],
-            ['PFE', 'Pfizer Inc.', 'medicina', 26.40],
-            ['GILD', 'Gilead Sciences Inc.', 'medicina', 92.80],
-            ['VRTX', 'Vertex Pharmaceuticals Incorporated', 'medicina', 468.20],
-            ['REGN', 'Regeneron Pharmaceuticals Inc.', 'medicina', 762.40],
-            ['BMY', 'Bristol-Myers Squibb Company', 'medicina', 58.90],
-            ['ZTS', 'Zoetis Inc.', 'medicina', 176.30],
-            ['BIIB', 'Biogen Inc.', 'medicina', 162.40],
-            ['MRNA', 'Moderna Inc.', 'medicina', 44.80],
-            ['INCY', 'Incyte Corporation', 'medicina', 74.60],
-            ['VTRS', 'Viatris Inc.', 'medicina', 12.80],
-            ['ALNY', 'Alnylam Pharmaceuticals Inc.', 'medicina', 258.40],
-            ['BMRN', 'BioMarin Pharmaceutical Inc.', 'medicina', 68.90],
-            ['EXEL', 'Exelixis Inc.', 'medicina', 36.40],
-            ['UTHR', 'United Therapeutics Corporation', 'medicina', 376.80],
-            ['NVO', 'Novo Nordisk A/S', 'medicina', 108.40],
-            ['AZN', 'AstraZeneca PLC', 'medicina', 68.20],
-            ['NVS', 'Novartis AG', 'medicina', 102.90],
-            ['SNY', 'Sanofi', 'medicina', 51.40],
-            ['GSK', 'GSK plc', 'medicina', 35.80],
             ['XOM', 'Exxon Mobil Corporation', 'petroleo', 118.40],
             ['CVX', 'Chevron Corporation', 'petroleo', 161.20],
-            ['COP', 'ConocoPhillips', 'petroleo', 106.80],
-            ['EOG', 'EOG Resources Inc.', 'petroleo', 132.40],
-            ['SLB', 'SLB (Schlumberger)', 'petroleo', 43.80],
-            ['MPC', 'Marathon Petroleum Corporation', 'petroleo', 154.60],
-            ['PSX', 'Phillips 66', 'petroleo', 128.90],
-            ['VLO', 'Valero Energy Corporation', 'petroleo', 138.40],
-            ['OXY', 'Occidental Petroleum Corporation', 'petroleo', 51.20],
-            ['WMB', 'The Williams Companies Inc.', 'petroleo', 56.80],
-            ['KMI', 'Kinder Morgan Inc.', 'petroleo', 27.90],
-            ['OKE', 'ONEOK Inc.', 'petroleo', 108.40],
-            ['HES', 'Hess Corporation', 'petroleo', 142.60],
-            ['FANG', 'Diamondback Energy Inc.', 'petroleo', 174.80],
-            ['BKR', 'Baker Hughes Company', 'petroleo', 43.20],
-            ['HAL', 'Halliburton Company', 'petroleo', 30.80],
-            ['DVN', 'Devon Energy Corporation', 'petroleo', 37.90],
-            ['TRGP', 'Targa Resources Corp.', 'petroleo', 196.40],
-            ['EQT', 'EQT Corporation', 'petroleo', 45.60],
-            ['CTRA', 'Coterra Energy Inc.', 'petroleo', 26.40],
-            ['APA', 'APA Corporation', 'petroleo', 23.80],
-            ['SHEL', 'Shell plc', 'petroleo', 66.40],
-            ['BP', 'BP p.l.c.', 'petroleo', 30.20],
-            ['TTE', 'TotalEnergies SE', 'petroleo', 59.80],
-            ['PBR', 'Petróleo Brasileiro S.A. - Petrobras', 'petroleo', 14.20],
-            ['LIN', 'Linde plc', 'minerales', 456.80],
-            ['SHW', 'The Sherwin-Williams Company', 'minerales', 382.40],
-            ['ECL', 'Ecolab Inc.', 'minerales', 248.60],
-            ['APD', 'Air Products and Chemicals Inc.', 'minerales', 324.50],
-            ['FCX', 'Freeport-McMoRan Inc.', 'minerales', 44.80],
             ['NEM', 'Newmont Corporation', 'minerales', 43.20],
-            ['NUE', 'Nucor Corporation', 'minerales', 146.90],
-            ['STLD', 'Steel Dynamics Inc.', 'minerales', 136.40],
-            ['VMC', 'Vulcan Materials Company', 'minerales', 278.90],
-            ['MLM', 'Martin Marietta Materials Inc.', 'minerales', 584.20],
-            ['DD', 'DuPont de Nemours Inc.', 'minerales', 84.60],
-            ['DOW', 'Dow Inc.', 'minerales', 44.90],
-            ['PPG', 'PPG Industries Inc.', 'minerales', 124.80],
-            ['LYB', 'LyondellBasell Industries N.V.', 'minerales', 82.40],
-            ['ALB', 'Albemarle Corporation (Litio)', 'minerales', 102.60],
-            ['IFF', 'International Flavors & Fragrances', 'minerales', 91.40],
-            ['EMN', 'Eastman Chemical Company', 'minerales', 101.80],
-            ['CE', 'Celanese Corporation', 'minerales', 74.20],
-            ['FMC', 'FMC Corporation', 'minerales', 58.60],
-            ['BHP', 'BHP Group Limited', 'minerales', 53.40],
-            ['RIO', 'Rio Tinto Group', 'minerales', 63.80],
-            ['VALE', 'Vale S.A.', 'minerales', 10.20],
-            ['SCCO', 'Southern Copper Corporation', 'minerales', 102.40],
-            ['GOLD', 'Barrick Gold Corporation', 'minerales', 17.80],
-            ['AA', 'Alcoa Corporation', 'minerales', 42.60],
-            ['CLF', 'Cleveland-Cliffs Inc.', 'minerales', 12.40],
-            ['MP', 'MP Materials Corp. (Tierras Raras)', 'minerales', 20.80],
+            ['FCX', 'Freeport-McMoRan Inc.', 'minerales', 44.80],
             ['DE', 'Deere & Company (John Deere)', 'agricultura', 448.60],
-            ['CAT', 'Caterpillar Inc.', 'agricultura', 396.40],
-            ['CTVA', 'Corteva Inc.', 'agricultura', 61.80],
-            ['ADM', 'Archer-Daniels-Midland Company', 'agricultura', 53.40],
-            ['BG', 'Bunge Global SA', 'agricultura', 86.20],
-            ['CF', 'CF Industries Holdings Inc.', 'agricultura', 89.40],
-            ['MOS', 'The Mosaic Company', 'agricultura', 26.80],
-            ['TSN', 'Tyson Foods Inc.', 'agricultura', 63.90],
-            ['HRL', 'Hormel Foods Corporation', 'agricultura', 31.80],
-            ['CAG', 'Conagra Brands Inc.', 'agricultura', 28.40],
-            ['CPB', 'The Campbell’s Company', 'agricultura', 45.20],
-            ['GIS', 'General Mills Inc.', 'agricultura', 66.80],
-            ['K', 'Kellanova', 'agricultura', 81.20],
-            ['KHC', 'The Kraft Heinz Company', 'agricultura', 32.40],
-            ['MKC', 'McCormick & Company Incorporated', 'agricultura', 78.60],
-            ['SJM', 'The J.M. Smucker Company', 'agricultura', 114.80],
-            ['LW', 'Lamb Weston Holdings Inc.', 'agricultura', 76.40],
-            ['TSCO', 'Tractor Supply Company', 'agricultura', 56.80],
-            ['NTR', 'Nutrien Ltd.', 'agricultura', 48.90],
-            ['AGCO', 'AGCO Corporation', 'agricultura', 98.40],
-            ['CNH', 'CNH Industrial N.V.', 'agricultura', 11.80],
             ['AAPL', 'Apple Inc.', 'sp500', 238.50],
             ['MSFT', 'Microsoft Corporation', 'sp500', 432.00],
             ['AMZN', 'Amazon.com Inc.', 'sp500', 214.80],
             ['GOOGL', 'Alphabet Inc. (Class A)', 'sp500', 176.40],
-            ['GOOG', 'Alphabet Inc. (Class C)', 'sp500', 177.90],
             ['META', 'Meta Platforms Inc.', 'sp500', 592.00],
-            ['TSLA', 'Tesla Inc.', 'sp500', 352.00],
-            ['BRK-B', 'Berkshire Hathaway Inc. (Class B)', 'sp500', 472.50],
-            ['WMT', 'Walmart Inc.', 'sp500', 92.40],
-            ['JPM', 'JPMorgan Chase & Co.', 'sp500', 246.80],
-            ['V', 'Visa Inc.', 'sp500', 312.40],
-            ['MA', 'Mastercard Incorporated', 'sp500', 526.80],
-            ['ORCL', 'Oracle Corporation', 'sp500', 184.60],
-            ['COST', 'Costco Wholesale Corporation', 'sp500', 964.00],
-            ['HD', 'The Home Depot Inc.', 'sp500', 422.50],
-            ['PG', 'The Procter & Gamble Company', 'sp500', 174.80],
-            ['NFLX', 'Netflix Inc.', 'sp500', 892.00],
-            ['BAC', 'Bank of America Corporation', 'sp500', 46.80],
-            ['CRM', 'Salesforce Inc.', 'sp500', 338.40],
-            ['KO', 'The Coca-Cola Company', 'sp500', 64.20],
-            ['PEP', 'PepsiCo Inc.', 'sp500', 162.80],
-            ['CSCO', 'Cisco Systems Inc.', 'sp500', 58.90],
-            ['ACN', 'Accenture plc', 'sp500', 358.40],
-            ['WFC', 'Wells Fargo & Company', 'sp500', 74.20],
-            ['ADBE', 'Adobe Inc.', 'sp500', 518.60],
-            ['IBM', 'International Business Machines', 'sp500', 224.80],
-            ['GE', 'GE Aerospace', 'sp500', 182.40],
-            ['MCD', 'McDonald’s Corporation', 'sp500', 294.60],
-            ['DIS', 'The Walt Disney Company', 'sp500', 114.80],
-            ['PM', 'Philip Morris International Inc.', 'sp500', 131.40],
-            ['NOW', 'ServiceNow Inc.', 'sp500', 1042.00],
-            ['GS', 'The Goldman Sachs Group Inc.', 'sp500', 594.00],
-            ['AXP', 'American Express Company', 'sp500', 298.40],
-            ['MS', 'Morgan Stanley', 'sp500', 131.60],
-            ['SPGI', 'S&P Global Inc.', 'sp500', 514.20],
-            ['INTU', 'Intuit Inc.', 'sp500', 642.80],
-            ['RTX', 'RTX Corporation', 'sp500', 121.40],
-            ['VZ', 'Verizon Communications Inc.', 'sp500', 43.20],
-            ['T', 'AT&T Inc.', 'sp500', 23.10],
-            ['TMUS', 'T-Mobile US Inc.', 'sp500', 242.80],
-            ['CMCSA', 'Comcast Corporation', 'sp500', 42.60],
-            ['NEE', 'NextEra Energy Inc.', 'sp500', 76.40],
-            ['LOW', 'Lowe’s Companies Inc.', 'sp500', 268.90],
-            ['UNP', 'Union Pacific Corporation', 'sp500', 241.60],
-            ['HON', 'Honeywell International Inc.', 'sp500', 226.40],
-            ['BLK', 'BlackRock Inc.', 'sp500', 1024.00],
-            ['C', 'Citigroup Inc.', 'sp500', 70.40],
-            ['SCHW', 'The Charles Schwab Corporation', 'sp500', 81.20],
-            ['UBER', 'Uber Technologies Inc.', 'sp500', 71.80],
-            ['ETN', 'Eaton Corporation plc', 'sp500', 364.20],
-            ['LMT', 'Lockheed Martin Corporation', 'sp500', 534.80],
-            ['BA', 'The Boeing Company', 'sp500', 154.60],
-            ['PLD', 'Prologis Inc.', 'sp500', 114.20],
-            ['AMT', 'American Tower Corporation', 'sp500', 206.40],
-            ['CB', 'Chubb Limited', 'sp500', 286.40],
-            ['MMC', 'Marsh & McLennan Companies', 'sp500', 228.90],
-            ['PGR', 'The Progressive Corporation', 'sp500', 262.40],
-            ['FI', 'Fiserv Inc.', 'sp500', 216.80],
-            ['PANW', 'Palo Alto Networks Inc.', 'sp500', 388.40],
-            ['CRWD', 'CrowdStrike Holdings Inc.', 'sp500', 356.20],
-            ['ANET', 'Arista Networks Inc.', 'sp500', 412.80],
-            ['PLTR', 'Palantir Technologies Inc.', 'sp500', 66.40],
-            ['SBUX', 'Starbucks Corporation', 'sp500', 99.80],
-            ['NKE', 'NIKE Inc.', 'sp500', 78.40],
-            ['TJX', 'The TJX Companies Inc.', 'sp500', 124.60],
-            ['BKNG', 'Booking Holdings Inc.', 'sp500', 5140.00],
-            ['ABNB', 'Airbnb Inc.', 'sp500', 136.80],
-            ['MAR', 'Marriott International Inc.', 'sp500', 284.20],
-            ['HLT', 'Hilton Worldwide Holdings Inc.', 'sp500', 252.60],
-            ['CMG', 'Chipotle Mexican Grill Inc.', 'sp500', 61.40],
-            ['ORLY', 'O’Reilly Automotive Inc.', 'sp500', 1234.00],
-            ['AZO', 'AutoZone Inc.', 'sp500', 3240.00],
-            ['ROST', 'Ross Stores Inc.', 'sp500', 154.20],
-            ['TGT', 'Target Corporation', 'sp500', 132.40],
-            ['KR', 'The Kroger Co.', 'sp500', 59.80],
-            ['SYY', 'Sysco Corporation', 'sp500', 76.40],
-            ['MO', 'Altria Group Inc.', 'sp500', 56.20],
-            ['CL', 'Colgate-Palmolive Company', 'sp500', 94.80],
-            ['EL', 'The Estée Lauder Companies Inc.', 'sp500', 74.20],
-            ['KMB', 'Kimberly-Clark Corporation', 'sp500', 136.40],
-            ['CHD', 'Church & Dwight Co. Inc.', 'sp500', 106.80],
-            ['CLX', 'The Clorox Company', 'sp500', 164.20],
-            ['MNST', 'Monster Beverage Corporation', 'sp500', 54.60],
-            ['KDP', 'Keurig Dr Pepper Inc.', 'sp500', 33.40],
-            ['STZ', 'Constellation Brands Inc.', 'sp500', 238.40],
-            ['BF-B', 'Brown-Forman Corporation', 'sp500', 41.80],
-            ['TAP', 'Molson Coors Beverage Company', 'sp500', 61.20],
-            ['MDLZ', 'Mondelez International Inc.', 'sp500', 64.80],
-            ['HSY', 'The Hershey Company', 'sp500', 176.40],
-            ['DG', 'Dollar General Corporation', 'sp500', 78.90],
-            ['DLTR', 'Dollar Tree Inc.', 'sp500', 68.40],
-            ['BBY', 'Best Buy Co. Inc.', 'sp500', 89.60],
-            ['EBAY', 'eBay Inc.', 'sp500', 63.40],
-            ['ETSY', 'Etsy Inc.', 'sp500', 54.20],
-            ['GM', 'General Motors Company', 'sp500', 54.80],
-            ['F', 'Ford Motor Company', 'sp500', 10.90],
-            ['APTV', 'Aptiv PLC', 'sp500', 56.40],
-            ['BWA', 'BorgWarner Inc.', 'sp500', 33.80],
-            ['LEN', 'Lennar Corporation', 'sp500', 168.40],
-            ['DHI', 'D.R. Horton Inc.', 'sp500', 164.20],
-            ['PHM', 'PulteGroup Inc.', 'sp500', 128.60],
-            ['NVR', 'NVR Inc.', 'sp500', 9120.00],
-            ['GRMN', 'Garmin Ltd.', 'sp500', 212.40],
-            ['POOL', 'Pool Corporation', 'sp500', 368.40],
-            ['SWK', 'Stanley Black & Decker Inc.', 'sp500', 86.20],
-            ['MAS', 'Masco Corporation', 'sp500', 79.40],
-            ['LKQ', 'LKQ Corporation', 'sp500', 38.60],
-            ['GPC', 'Genuine Parts Company', 'sp500', 124.80],
-            ['KMX', 'CarMax Inc.', 'sp500', 81.40],
-            ['DRI', 'Darden Restaurants Inc.', 'sp500', 168.90],
-            ['YUM', 'Yum! Brands Inc.', 'sp500', 136.40],
-            ['DPZ', 'Domino’s Pizza Inc.', 'sp500', 464.20],
-            ['RCL', 'Royal Caribbean Cruises Ltd.', 'sp500', 238.60],
-            ['CCL', 'Carnival Corporation', 'sp500', 25.40],
-            ['NCLH', 'Norwegian Cruise Line Holdings', 'sp500', 26.80],
-            ['EXPE', 'Expedia Group Inc.', 'sp500', 184.20],
-            ['LVS', 'Las Vegas Sands Corp.', 'sp500', 52.40],
-            ['MGM', 'MGM Resorts International', 'sp500', 37.80],
-            ['WYNN', 'Wynn Resorts Limited', 'sp500', 94.60],
-            ['CZR', 'Caesars Entertainment Inc.', 'sp500', 38.20],
-            ['HAS', 'Hasbro Inc.', 'sp500', 64.80],
-            ['RL', 'Ralph Lauren Corporation', 'sp500', 224.60],
-            ['TPR', 'Tapestry Inc.', 'sp500', 58.40],
-            ['LULU', 'lululemon athletica inc.', 'sp500', 324.80],
-            ['DECK', 'Deckers Outdoor Corporation', 'sp500', 194.20],
-            ['ULTA', 'Ulta Beauty Inc.', 'sp500', 386.40],
-            ['WBA', 'Walgreens Boots Alliance Inc.', 'sp500', 9.20],
-            ['USB', 'U.S. Bancorp', 'sp500', 51.40],
-            ['PNC', 'The PNC Financial Services Group', 'sp500', 206.80],
-            ['TFC', 'Truist Financial Corporation', 'sp500', 46.20],
-            ['COF', 'Capital One Financial Corporation', 'sp500', 186.40],
-            ['BK', 'The Bank of New York Mellon', 'sp500', 80.20],
-            ['STT', 'State Street Corporation', 'sp500', 96.80],
-            ['NTRS', 'Northern Trust Corporation', 'sp500', 106.40],
-            ['FITB', 'Fifth Third Bancorp', 'sp500', 46.80],
-            ['HBAN', 'Huntington Bancshares Incorporated', 'sp500', 17.40],
-            ['RF', 'Regions Financial Corporation', 'sp500', 25.80],
-            ['KEY', 'KeyCorp', 'sp500', 18.60],
-            ['CFG', 'Citizens Financial Group Inc.', 'sp500', 46.40],
-            ['MTB', 'M&T Bank Corporation', 'sp500', 206.20],
-            ['SYF', 'Synchrony Financial', 'sp500', 65.40],
-            ['DFS', 'Discover Financial Services', 'sp500', 178.60],
-            ['PYPL', 'PayPal Holdings Inc.', 'sp500', 86.80],
-            ['FIS', 'Fidelity National Information Services', 'sp500', 84.20],
-            ['GPN', 'Global Payments Inc.', 'sp500', 114.60],
-            ['CPAY', 'Corpay Inc.', 'sp500', 364.80],
-            ['JKHY', 'Jack Henry & Associates Inc.', 'sp500', 178.40],
-            ['MCO', 'Moody’s Corporation', 'sp500', 488.60],
-            ['ICE', 'Intercontinental Exchange Inc.', 'sp500', 158.40],
-            ['CME', 'CME Group Inc.', 'sp500', 234.60],
-            ['NDAQ', 'Nasdaq Inc.', 'sp500', 80.40],
-            ['CBOE', 'Cboe Global Markets Inc.', 'sp500', 212.80],
-            ['MSCI', 'MSCI Inc.', 'sp500', 608.40],
-            ['FDS', 'FactSet Research Systems Inc.', 'sp500', 476.20],
-            ['TROW', 'T. Rowe Price Group Inc.', 'sp500', 118.40],
-            ['BEN', 'Franklin Resources Inc.', 'sp500', 21.60],
-            ['IVZ', 'Invesco Ltd.', 'sp500', 18.20],
-            ['AMP', 'Ameriprise Financial Inc.', 'sp500', 554.80],
-            ['RJF', 'Raymond James Financial Inc.', 'sp500', 162.40],
-            ['AFL', 'Aflac Incorporated', 'sp500', 106.80],
-            ['MET', 'MetLife Inc.', 'sp500', 84.20],
-            ['PRU', 'Prudential Financial Inc.', 'sp500', 124.60],
-            ['AIG', 'American International Group Inc.', 'sp500', 76.40],
-            ['ALL', 'The Allstate Corporation', 'sp500', 202.80],
-            ['TRV', 'The Travelers Companies Inc.', 'sp500', 258.40],
-            ['HIG', 'The Hartford Financial Services', 'sp500', 118.60],
-            ['CINF', 'Cincinnati Financial Corporation', 'sp500', 152.40],
-            ['ACGL', 'Arch Capital Group Ltd.', 'sp500', 98.60],
-            ['EG', 'Everest Group Ltd.', 'sp500', 376.40],
-            ['AJG', 'Arthur J. Gallagher & Co.', 'sp500', 306.80],
-            ['AON', 'Aon plc', 'sp500', 384.20],
-            ['WTW', 'Willis Towers Watson plc', 'sp500', 318.60],
-            ['BRO', 'Brown & Brown Inc.', 'sp500', 108.40],
-            ['ERIE', 'Erie Indemnity Company', 'sp500', 432.60],
-            ['GL', 'Globe Life Inc.', 'sp500', 112.40],
-            ['L', 'Loews Corporation', 'sp500', 85.60],
-            ['AIZ', 'Assurant Inc.', 'sp500', 216.40],
-            ['MKTX', 'MarketAxess Holdings Inc.', 'sp500', 248.60],
-            ['ADP', 'Automatic Data Processing Inc.', 'sp500', 302.40],
-            ['PAYX', 'Paychex Inc.', 'sp500', 144.60],
-            ['PAYC', 'Paycom Software Inc.', 'sp500', 224.80],
-            ['DAY', 'Dayforce Inc.', 'sp500', 76.40],
-            ['CTAS', 'Cintas Corporation', 'sp500', 218.60],
-            ['WM', 'Waste Management Inc.', 'sp500', 222.40],
-            ['RSG', 'Republic Services Inc.', 'sp500', 214.80],
-            ['VRSK', 'Verisk Analytics Inc.', 'sp500', 288.40],
-            ['EFX', 'Equifax Inc.', 'sp500', 264.20],
-            ['TRU', 'TransUnion', 'sp500', 98.60],
-            ['BR', 'Broadridge Financial Solutions', 'sp500', 232.40],
-            ['LDOS', 'Leidos Holdings Inc.', 'sp500', 164.80],
-            ['J', 'Jacobs Solutions Inc.', 'sp500', 138.40],
-            ['CSX', 'CSX Corporation', 'sp500', 36.40],
-            ['NSC', 'Norfolk Southern Corporation', 'sp500', 262.80],
-            ['UPS', 'United Parcel Service Inc.', 'sp500', 132.40],
-            ['FDX', 'FedEx Corporation', 'sp500', 294.60],
-            ['ODFL', 'Old Dominion Freight Line Inc.', 'sp500', 214.80],
-            ['JBHT', 'J.B. Hunt Transport Services', 'sp500', 184.20],
-            ['CHRW', 'C.H. Robinson Worldwide Inc.', 'sp500', 106.40],
-            ['EXPD', 'Expeditors International', 'sp500', 118.60],
-            ['DAL', 'Delta Air Lines Inc.', 'sp500', 64.80],
-            ['UAL', 'United Airlines Holdings Inc.', 'sp500', 96.40],
-            ['AAL', 'American Airlines Group Inc.', 'sp500', 14.80],
-            ['LUV', 'Southwest Airlines Co.', 'sp500', 32.60],
-            ['NOC', 'Northrop Grumman Corporation', 'sp500', 494.80],
-            ['GD', 'General Dynamics Corporation', 'sp500', 278.40],
-            ['LHX', 'L3Harris Technologies Inc.', 'sp500', 234.60],
-            ['TDG', 'TransDigm Group Incorporated', 'sp500', 1284.00],
-            ['HWM', 'Howmet Aerospace Inc.', 'sp500', 114.80],
-            ['TXT', 'Textron Inc.', 'sp500', 84.20],
-            ['HII', 'Huntington Ingalls Industries', 'sp500', 194.60],
-            ['AXON', 'Axon Enterprise Inc.', 'sp500', 612.40],
-            ['EMR', 'Emerson Electric Co.', 'sp500', 128.60],
-            ['ROK', 'Rockwell Automation Inc.', 'sp500', 284.20],
-            ['ITW', 'Illinois Tool Works Inc.', 'sp500', 274.80],
-            ['PH', 'Parker-Hannifin Corporation', 'sp500', 684.20],
-            ['CMI', 'Cummins Inc.', 'sp500', 364.80],
-            ['PCAR', 'PACCAR Inc', 'sp500', 114.60],
-            ['GWW', 'W.W. Grainger Inc.', 'sp500', 1148.00],
-            ['FAST', 'Fastenal Company', 'sp500', 82.40],
-            ['URI', 'United Rentals Inc.', 'sp500', 814.60],
-            ['PWR', 'Quanta Services Inc.', 'sp500', 338.40],
-            ['TT', 'Trane Technologies plc', 'sp500', 406.80],
-            ['CARR', 'Carrier Global Corporation', 'sp500', 76.40],
-            ['OTIS', 'Otis Worldwide Corporation', 'sp500', 102.80],
-            ['JCI', 'Johnson Controls International', 'sp500', 84.20],
-            ['IR', 'Ingersoll Rand Inc.', 'sp500', 101.60],
-            ['DOV', 'Dover Corporation', 'sp500', 198.40],
-            ['AME', 'AMETEK Inc.', 'sp500', 188.60],
-            ['FTV', 'Fortive Corporation', 'sp500', 78.40],
-            ['XYL', 'Xylem Inc.', 'sp500', 126.80],
-            ['ROP', 'Roper Technologies Inc.', 'sp500', 558.40],
-            ['TDY', 'Teledyne Technologies Inc.', 'sp500', 474.20],
-            ['MMM', '3M Company', 'sp500', 132.80],
-            ['GEV', 'GE Vernova Inc.', 'sp500', 334.60],
-            ['HUBB', 'Hubbell Incorporated', 'sp500', 446.80],
-            ['ALLE', 'Allegion plc', 'sp500', 142.40],
-            ['AOS', 'A. O. Smith Corporation', 'sp500', 74.80],
-            ['PNR', 'Pentair plc', 'sp500', 106.40],
-            ['NDSN', 'Nordson Corporation', 'sp500', 254.60],
-            ['SNA', 'Snap-on Incorporated', 'sp500', 354.80],
-            ['IEX', 'IDEX Corporation', 'sp500', 224.60],
-            ['BLDR', 'Builders FirstSource Inc.', 'sp500', 176.40],
-            ['GNRC', 'Generac Holdings Inc.', 'sp500', 178.20],
-            ['VLTO', 'Veralto Corporation', 'sp500', 106.80],
-            ['CSGP', 'CoStar Group Inc.', 'sp500', 78.40],
-            ['EQIX', 'Equinix Inc.', 'sp500', 948.60],
-            ['DLR', 'Digital Realty Trust Inc.', 'sp500', 184.20],
-            ['WELL', 'Welltower Inc.', 'sp500', 136.80],
-            ['SPG', 'Simon Property Group Inc.', 'sp500', 178.40],
-            ['O', 'Realty Income Corporation', 'sp500', 57.60],
-            ['PSA', 'Public Storage', 'sp500', 332.40],
-            ['EXR', 'Extra Space Storage Inc.', 'sp500', 164.80],
-            ['CCI', 'Crown Castle Inc.', 'sp500', 104.20],
-            ['SBAC', 'SBA Communications Corporation', 'sp500', 224.60],
-            ['VICI', 'VICI Properties Inc.', 'sp500', 31.40],
-            ['AVB', 'AvalonBay Communities Inc.', 'sp500', 228.60],
-            ['EQR', 'Equity Residential', 'sp500', 74.80],
-            ['ESS', 'Essex Property Trust Inc.', 'sp500', 302.40],
-            ['MAA', 'Mid-America Apartment Communities', 'sp500', 158.60],
-            ['UDR', 'UDR Inc.', 'sp500', 44.80],
-            ['CPT', 'Camden Property Trust', 'sp500', 122.40],
-            ['INVH', 'Invitation Homes Inc.', 'sp500', 34.20],
-            ['IRM', 'Iron Mountain Incorporated', 'sp500', 118.60],
-            ['WY', 'Weyerhaeuser Company', 'sp500', 31.80],
-            ['ARE', 'Alexandria Real Estate Equities', 'sp500', 108.40],
-            ['VTR', 'Ventas Inc.', 'sp500', 62.80],
-            ['DOC', 'Healthpeak Properties Inc.', 'sp500', 21.40],
-            ['KIM', 'Kimco Realty Corporation', 'sp500', 24.80],
-            ['REG', 'Regency Centers Corporation', 'sp500', 74.20],
-            ['FRT', 'Federal Realty Investment Trust', 'sp500', 114.60],
-            ['HST', 'Host Hotels & Resorts Inc.', 'sp500', 18.40],
-            ['BXP', 'BXP Inc.', 'sp500', 78.60],
-            ['SO', 'The Southern Company', 'sp500', 86.40],
-            ['DUK', 'Duke Energy Corporation', 'sp500', 114.80],
-            ['CEG', 'Constellation Energy Corporation', 'sp500', 254.60],
-            ['SRE', 'Sempra', 'sp500', 88.40],
-            ['AEP', 'American Electric Power Company', 'sp500', 98.60],
-            ['D', 'Dominion Energy Inc.', 'sp500', 57.40],
-            ['VST', 'Vistra Corp.', 'sp500', 154.80],
-            ['EXC', 'Exelon Corporation', 'sp500', 39.40],
-            ['PCG', 'PG&E Corporation', 'sp500', 20.80],
-            ['PEG', 'Public Service Enterprise Group', 'sp500', 91.20],
-            ['XEL', 'Xcel Energy Inc.', 'sp500', 68.40],
-            ['ED', 'Consolidated Edison Inc.', 'sp500', 98.20],
-            ['EIX', 'Edison International', 'sp500', 84.60],
-            ['WEC', 'WEC Energy Group Inc.', 'sp500', 98.80],
-            ['AWK', 'American Water Works Company', 'sp500', 132.40],
-            ['DTE', 'DTE Energy Company', 'sp500', 124.60],
-            ['ETR', 'Entergy Corporation', 'sp500', 152.40],
-            ['FE', 'FirstEnergy Corp.', 'sp500', 41.80],
-            ['PPL', 'PPL Corporation', 'sp500', 33.40],
-            ['ES', 'Eversource Energy', 'sp500', 62.80],
-            ['AEE', 'Ameren Corporation', 'sp500', 91.40],
-            ['CMS', 'CMS Energy Corporation', 'sp500', 68.20],
-            ['CNP', 'CenterPoint Energy Inc.', 'sp500', 31.40],
-            ['ATO', 'Atmos Energy Corporation', 'sp500', 144.60],
-            ['NI', 'NiSource Inc.', 'sp500', 36.80],
-            ['LNT', 'Alliant Energy Corporation', 'sp500', 61.20],
-            ['EVRG', 'Evergy Inc.', 'sp500', 62.40],
-            ['PNW', 'Pinnacle West Capital Corporation', 'sp500', 89.60],
-            ['NRG', 'NRG Energy Inc.', 'sp500', 94.80],
-            ['AES', 'The AES Corporation', 'sp500', 13.80],
-            ['TTWO', 'Take-Two Interactive Software', 'sp500', 184.60],
-            ['EA', 'Electronic Arts Inc.', 'sp500', 162.40],
-            ['WBD', 'Warner Bros. Discovery Inc.', 'sp500', 10.40],
-            ['PARA', 'Paramount Global', 'sp500', 10.80],
-            ['FOX', 'Fox Corporation (Class B)', 'sp500', 44.20],
-            ['FOXA', 'Fox Corporation (Class A)', 'sp500', 46.80],
-            ['NWS', 'News Corporation (Class B)', 'sp500', 32.40],
-            ['NWSA', 'News Corporation (Class A)', 'sp500', 29.80],
-            ['OMC', 'Omnicom Group Inc.', 'sp500', 104.20],
-            ['IPG', 'The Interpublic Group of Companies', 'sp500', 30.40],
-            ['LYV', 'Live Nation Entertainment Inc.', 'sp500', 134.60],
-            ['MTCH', 'Match Group Inc.', 'sp500', 33.80],
-            ['CHTR', 'Charter Communications Inc.', 'sp500', 384.20],
-            ['TPL', 'Texas Pacific Land Corporation', 'sp500', 1480.00],
-            ['APP', 'AppLovin Corporation', 'sp500', 334.60],
-            ['WDAY', 'Workday Inc.', 'sp500', 268.40],
-            ['SNPS', 'Synopsys Inc.', 'sp500', 548.60],
-            ['CDNS', 'Cadence Design Systems Inc.', 'sp500', 304.80],
-            ['ADSK', 'Autodesk Inc.', 'sp500', 298.40],
-            ['FTNT', 'Fortinet Inc.', 'sp500', 96.80],
-            ['FICO', 'Fair Isaac Corporation', 'sp500', 2280.00],
-            ['IT', 'Gartner Inc.', 'sp500', 518.40],
-            ['CTSH', 'Cognizant Technology Solutions', 'sp500', 79.80],
-            ['MSI', 'Motorola Solutions Inc.', 'sp500', 488.60],
-            ['APH', 'Amphenol Corporation', 'sp500', 72.40],
-            ['TEL', 'TE Connectivity plc', 'sp500', 151.20],
-            ['GLW', 'Corning Incorporated', 'sp500', 48.60],
-            ['KEYS', 'Keysight Technologies Inc.', 'sp500', 164.80],
-            ['HPQ', 'HP Inc.', 'sp500', 36.40],
-            ['HPE', 'Hewlett Packard Enterprise Co.', 'sp500', 21.80],
-            ['DELL', 'Dell Technologies Inc.', 'sp500', 124.60],
-            ['NTAP', 'NetApp Inc.', 'sp500', 126.40],
-            ['STX', 'Seagate Technology Holdings', 'sp500', 98.60],
-            ['WDC', 'Western Digital Corporation', 'sp500', 66.80],
-            ['SMCI', 'Super Micro Computer Inc.', 'sp500', 38.40],
-            ['CDW', 'CDW Corporation', 'sp500', 184.20],
-            ['EPAM', 'EPAM Systems Inc.', 'sp500', 238.60],
-            ['GDDY', 'GoDaddy Inc.', 'sp500', 194.20],
-            ['GEN', 'Gen Digital Inc.', 'sp500', 29.80],
-            ['FFIV', 'F5 Inc.', 'sp500', 246.40],
-            ['AKAM', 'Akamai Technologies Inc.', 'sp500', 96.80],
-            ['JNPR', 'Juniper Networks Inc.', 'sp500', 37.40],
-            ['TRMB', 'Trimble Inc.', 'sp500', 71.20],
-            ['TYL', 'Tyler Technologies Inc.', 'sp500', 614.80],
-            ['PTC', 'PTC Inc.', 'sp500', 194.60],
-            ['ANSS', 'ANSYS Inc.', 'sp500', 342.80],
-            ['ZBRA', 'Zebra Technologies Corporation', 'sp500', 394.20],
-            ['JBL', 'Jabil Inc.', 'sp500', 132.40],
-            ['PKG', 'Packaging Corporation of America', 'sp500', 238.60],
-            ['IP', 'International Paper Company', 'sp500', 56.80],
-            ['AVY', 'Avery Dennison Corporation', 'sp500', 198.40],
-            ['BALL', 'Ball Corporation', 'sp500', 61.20],
-            ['AMCR', 'Amcor plc', 'sp500', 10.40],
-            ['SW', 'Smurfit Westrock plc', 'sp500', 52.80]
+            ['TSLA', 'Tesla Inc.', 'sp500', 352.00]
         ];
 
         const pwaDiscoveredCoinIds = {};
@@ -1895,9 +1289,6 @@
             return usd * getUsdToActiveCurrencyRate();
         }
 
-        // ==========================================
-        // ESTADO DE LA APLICACIÓN Y CUENTAS DE AHORRO
-        // ==========================================
         function getDefaultSavingsAccounts() {
             return [
                 {
@@ -1923,6 +1314,7 @@
                 inversionesMes: 0.00,
                 historialInversionesMes: [],
                 savingsAccounts: getDefaultSavingsAccounts(),
+                lastManualSavingsMonth: null,
                 assets: buildFullDefaultAssets(),
                 metas: [],
                 lastMarketSync: null
@@ -1957,7 +1349,9 @@
 
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('finanzas_ahorro_pwa_native_v7');
+                const raw = localStorage.getItem(STORAGE_KEY)
+                    || localStorage.getItem('finanzas_ahorro_pwa_native_v9')
+                    || localStorage.getItem('finanzas_ahorro_pwa_native_v8');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') {
@@ -1997,6 +1391,7 @@
                         state = {
                             ...getDefaultState(),
                             ...parsed,
+                            lastManualSavingsMonth: parsed.lastManualSavingsMonth || null,
                             ingresosExtras: Array.isArray(parsed.ingresosExtras) ? parsed.ingresosExtras : [],
                             gastos: Array.isArray(parsed.gastos) ? parsed.gastos : [],
                             historialInversionesMes: Array.isArray(parsed.historialInversionesMes) ? parsed.historialInversionesMes : [],
@@ -2024,7 +1419,55 @@
         }
 
         // ==========================================
-        // SELECTOR DE MONEDA NATIVA DE TODA LA WEB
+        // AHORRO MENSUAL MANUAL POR MES ACTUAL
+        // ==========================================
+        function getCurrentMonthKeyAndName() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const monthIdx = now.getMonth();
+            const monthKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+            const rawMonthName = now.toLocaleDateString('es-ES', { month: 'long' });
+            const monthName = rawMonthName.charAt(0).toUpperCase() + rawMonthName.slice(1);
+            return { monthKey, monthName };
+        }
+
+        function updateManualSavingsButtonLabel() {
+            const lbl = document.getElementById('btnAddMonthlySavingsLabel');
+            if (!lbl) return;
+            const { monthName } = getCurrentMonthKeyAndName();
+            lbl.textContent = `Agregar ahorro de ${monthName.toLowerCase()}`;
+        }
+
+        function applyMonthlySavingsForCurrentMonth() {
+            const { monthKey, monthName } = getCurrentMonthKeyAndName();
+            const sav = computeSavingsSummary();
+
+            if (sav.totalMonthlyContribution <= 0) {
+                alert(`El aporte mensual calculado es ${formatMoney(0)}. Configura tu salario fijo o el % sobre ingreso en tus cuentas de ahorro.`);
+                return;
+            }
+
+            if (state.lastManualSavingsMonth === monthKey) {
+                const ok = confirm(`Ya registraste el ahorro manual de ${monthName}. ¿Deseas agregarlo nuevamente por ${formatMoney(sav.totalMonthlyContribution)}?`);
+                if (!ok) return;
+            }
+
+            state.savingsAccounts = sav.accounts.map(acc => ({
+                id: acc.id,
+                name: acc.name,
+                salaryPct: acc.salaryPct,
+                annualPct: acc.annualPct,
+                balancePrev: Number((acc.balancePrev + acc.monthlyContrib).toFixed(2)),
+                isDefault: Boolean(acc.isDefault)
+            }));
+
+            state.lastManualSavingsMonth = monthKey;
+            saveState();
+            renderAll();
+        }
+
+        // ==========================================
+        // PAÍS Y MONEDA
         // ==========================================
         function openRegionCurrencyModal() {
             const sel = document.getElementById('countrySelectInput');
@@ -2087,7 +1530,7 @@
         }
 
         // ==========================================
-        // CÁLCULOS DE AHORRO (CUENTAS INDIVIDUALES + CONSOLIDADO)
+        // CÁLCULOS DE AHORRO Y BALANCES
         // ==========================================
         function computeSavingsSummary() {
             const salarioFijo = Number(state.salarioFijo) || 0;
@@ -2170,7 +1613,7 @@
             }
 
             saveState();
-            renderAll(id);
+            renderAll();
         }
 
         function deleteSavingsAccount(id) {
@@ -2212,7 +1655,7 @@
             renderAll();
         }
 
-        function renderSavingsAccountsPanel(skipInputFocusId = null) {
+        function renderSavingsAccountsPanel() {
             const container = document.getElementById('savingsAccountsList');
             if (!container) return;
 
@@ -2321,9 +1764,6 @@
             safeRenderIcons();
         }
 
-        // ==========================================
-        // BALANCE GLOBAL EN MONEDA NATIVA
-        // ==========================================
         function computeBalances() {
             const saldoAnterior = Number(state.saldoAnterior) || 0;
             const salarioFijo = Number(state.salarioFijo) || 0;
@@ -2331,7 +1771,14 @@
             const totalIncome = salarioFijo + extrasIncome;
 
             const sav = computeSavingsSummary();
-            const totalExpenses = state.gastos.reduce((acc, g) => acc + (Number(g.amount) || 0), 0);
+            const fixedExpenses = state.gastos
+                .filter(g => g.type === 'Fijo')
+                .reduce((acc, g) => acc + (Number(g.amount) || 0), 0);
+            const variableExpenses = state.gastos
+                .filter(g => g.type !== 'Fijo')
+                .reduce((acc, g) => acc + (Number(g.amount) || 0), 0);
+            const totalExpenses = fixedExpenses + variableExpenses;
+
             const inversionesMes = Number(state.inversionesMes) || 0;
 
             const monthBalance = totalIncome - sav.totalMonthlyContribution - inversionesMes - totalExpenses;
@@ -2363,6 +1810,8 @@
                 ahorroMonthly: sav.totalMonthlyContribution,
                 ahorroPrev: sav.totalPrevBalance,
                 ahorroTotal: sav.totalCurrentSavings,
+                fixedExpenses,
+                variableExpenses,
                 totalExpenses,
                 inversionesMes,
                 monthBalance,
@@ -2515,41 +1964,21 @@
         }
 
         // ==========================================
-        // BROKERS Y COMISIONES REALES DIFERENCIADAS (COMPRA VS VENTA VS RETIRO)
+        // BROKERS Y COMISIONES DIFERENCIADAS
         // ==========================================
         const BROKER_PROFILES = [
             { id: 'sin_comision', name: 'Sin comisión', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'hapi', name: 'Hapi', buyPct: 0.00, buyFixedUsd: 0.10, sellPct: 0.00206, sellFixedUsd: 0.10, withdrawPct: 0.00, withdrawFixedUsd: 5.99 },
             { id: 'gbm', name: 'GBM+', buyPct: 0.25, buyFixedUsd: 0.00, sellPct: 0.250206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'bursanet', name: 'Bursanet', buyPct: 0.25, buyFixedUsd: 0.00, sellPct: 0.250206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'kuspit', name: 'Kuspit', buyPct: 0.20, buyFixedUsd: 0.00, sellPct: 0.200206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'finamex', name: 'Finamex', buyPct: 0.25, buyFixedUsd: 0.00, sellPct: 0.250206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'fintual', name: 'Fintual', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'ditobanx', name: 'DitoBanx', buyPct: 1.00, buyFixedUsd: 0.00, sellPct: 1.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'trii', name: 'trii', buyPct: 0.15, buyFixedUsd: 0.00, sellPct: 0.150206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'racional', name: 'Racional', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'tyba', name: 'tyba', buyPct: 0.50, buyFixedUsd: 0.00, sellPct: 0.50206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'iol', name: 'InvertirOnline', buyPct: 0.50, buyFixedUsd: 0.00, sellPct: 0.50206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'balanz', name: 'Balanz', buyPct: 0.50, buyFixedUsd: 0.00, sellPct: 0.50206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'xp', name: 'XP Investimentos', buyPct: 0.20, buyFixedUsd: 0.00, sellPct: 0.200206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'nuinvest', name: 'NuInvest', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'charles_schwab', name: 'Charles Schwab', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'fidelity', name: 'Fidelity', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'robinhood', name: 'Robinhood', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'etrade', name: 'E*TRADE', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'webull', name: 'Webull', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'vanguard', name: 'Vanguard', buyPct: 0.00, buyFixedUsd: 0.00, sellPct: 0.00206, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'ibkr', name: 'Interactive Brokers', buyPct: 0.05, buyFixedUsd: 0.35, sellPct: 0.050206, sellFixedUsd: 0.35, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'tastytrade', name: 'tastytrade', buyPct: 0.00, buyFixedUsd: 1.00, sellPct: 0.00206, sellFixedUsd: 1.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'binance', name: 'Binance', buyPct: 0.10, buyFixedUsd: 0.00, sellPct: 0.10, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
             { id: 'bitso', name: 'Bitso', buyPct: 0.65, buyFixedUsd: 0.00, sellPct: 0.65, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'coinbase', name: 'Coinbase', buyPct: 0.60, buyFixedUsd: 0.00, sellPct: 0.60, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'kraken', name: 'Kraken', buyPct: 0.26, buyFixedUsd: 0.00, sellPct: 0.26, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'bybit', name: 'Bybit', buyPct: 0.10, buyFixedUsd: 0.00, sellPct: 0.10, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'okx', name: 'OKX', buyPct: 0.10, buyFixedUsd: 0.00, sellPct: 0.10, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'kucoin', name: 'KuCoin', buyPct: 0.10, buyFixedUsd: 0.00, sellPct: 0.10, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'gemini', name: 'Gemini', buyPct: 0.40, buyFixedUsd: 0.00, sellPct: 0.40, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 },
-            { id: 'crypto_com', name: 'Crypto.com', buyPct: 0.40, buyFixedUsd: 0.00, sellPct: 0.40, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 }
+            { id: 'coinbase', name: 'Coinbase', buyPct: 0.60, buyFixedUsd: 0.00, sellPct: 0.60, sellFixedUsd: 0.00, withdrawPct: 0.00, withdrawFixedUsd: 0.00 }
         ];
 
         const BROKER_PAYMENT_METHODS = [
@@ -2637,7 +2066,6 @@
                 return (grossNative * (sPct / 100)) + sFixedNative + methodExtra;
             }
 
-            // side === 'buy'
             const bPct = Number(profile.buyPct) || 0;
             const bFixedNative = (Number(profile.buyFixedUsd) || 0) * fxRate;
             let methodExtra = 0;
@@ -2652,7 +2080,7 @@
         // ==========================================
         // AGREGAR FONDOS & IMPORTAR PORTAFOLIO
         // ==========================================
-        function openAddFundsModal(defaultSide = 'buy') {
+        function openAddFundsModal() {
             const fb = document.getElementById('fundsModalFeedback');
             if (fb) fb.classList.add('hidden');
 
@@ -2866,7 +2294,7 @@
             renderAll();
             pickAssetToTrade(asset.symbol);
             closeAddFundsModal();
-            showTradeStatus(`Fondos agregados a ${asset.symbol}: +${formatUnits(addedUnits)} ${asset.ticker}${feeNative > 0 ? ` · Comisión compra ${formatMoney(feeNative)} sumada a Gastos` : ''}.`);
+            showTradeStatus(`Fondos acumulados en ${asset.symbol}: +${formatUnits(addedUnits)} ${asset.ticker}${feeNative > 0 ? ` · Comisión compra ${formatMoney(feeNative)} sumada a Gastos` : ''}.`);
         }
 
         function openImportPortfolioModal() {
@@ -3039,18 +2467,9 @@
             const customPrice = parseFloat(document.getElementById('importAvgCostInput').value);
             const unitCost = (!isNaN(customPrice) && customPrice > 0) ? customPrice : livePrice;
 
-            if (rawAmt <= 0) {
+            if (rawAmt <= 0 || unitCost <= 0) {
                 if (fb) {
-                    fb.textContent = 'Ingresa un monto o cantidad mayor a 0.';
-                    fb.className = 'text-xs font-semibold text-rose-400';
-                    fb.classList.remove('hidden');
-                }
-                return;
-            }
-
-            if (unitCost <= 0) {
-                if (fb) {
-                    fb.textContent = 'Ingresa el precio de compra para calcular la posición.';
+                    fb.textContent = 'Ingresa un monto/cantidad mayor a 0 y su precio de compra.';
                     fb.className = 'text-xs font-semibold text-rose-400';
                     fb.classList.remove('hidden');
                 }
@@ -3366,7 +2785,7 @@
         }
 
         // ==========================================
-        // BÚSQUEDA Y COTIZACIONES EN VIVO (CRIPTOS, S&P 500, ETFs SECTORIALES)
+        // MERCADO EN VIVO
         // ==========================================
         function normalizeCryptoBaseSymbol(symbol) {
             return String(symbol || '').trim().toUpperCase().replace(/(-USD|USD|USDT)$/i, '');
@@ -3711,7 +3130,7 @@
         }
 
         // ==========================================
-        // PANEL DE VENTA Y RETIRO EN MONEDA NATIVA
+        // PANEL DE VENTA Y RETIRO
         // ==========================================
         function setTradeSide(side) {
             tradeSide = side === 'withdraw' ? 'withdraw' : 'sell';
@@ -3983,7 +3402,7 @@
         }
 
         // ==========================================
-        // FILTROS DE SECTORES, MERCADO Y SIMULADOR
+        // FILTROS Y SIMULADOR
         // ==========================================
         function setAssetCategoryFilter(cat) {
             assetCategoryFilter = cat;
@@ -4025,7 +3444,7 @@
 
             if (countLbl) {
                 const holdingsCount = state.assets.filter(a => (Number(a.quantity) || 0) > 0).length;
-                countLbl.textContent = `${state.assets.length} activos en catálogo (S&P 500, Salud, Medicina, Semiconductores, Petróleo, Minerales, Agricultura, ETFs y Criptos) • ${holdingsCount} con saldo`;
+                countLbl.textContent = `${state.assets.length} activos en catálogo • ${holdingsCount} con saldo acumulado`;
             }
 
             if (!filtered.length) {
@@ -4033,9 +3452,7 @@
                 return;
             }
 
-            const maxItems = 120;
-            const toRender = filtered.slice(0, maxItems);
-
+            const toRender = filtered.slice(0, 120);
             container.innerHTML = '';
             toRender.forEach(a => {
                 const qty = Number(a.quantity) || 0;
@@ -4052,20 +3469,10 @@
                 }`;
                 row.onclick = () => pickAssetToTrade(a.symbol);
 
-                const priceStr = priceNative > 0
-                    ? formatMoney(priceNative, priceNative < 10 ? 4 : 2)
-                    : '—';
-
+                const priceStr = priceNative > 0 ? formatMoney(priceNative, priceNative < 10 ? 4 : 2) : '—';
                 const catBadgeMap = {
-                    crypto: 'Cripto',
-                    salud: 'Salud',
-                    medicina: 'Medicina',
-                    semiconductores: 'Semi',
-                    petroleo: 'Petróleo',
-                    minerales: 'Minerales',
-                    agricultura: 'Agro',
-                    etf: 'ETF',
-                    sp500: 'S&P 500'
+                    crypto: 'Cripto', salud: 'Salud', medicina: 'Medicina', semiconductores: 'Semi',
+                    petroleo: 'Petróleo', minerales: 'Minerales', agricultura: 'Agro', etf: 'ETF', sp500: 'S&P 500'
                 };
                 const catLabel = catBadgeMap[a.category] || 'S&P 500';
 
@@ -4081,7 +3488,7 @@
                     </div>
                     <div class="text-right shrink-0">
                         <div class="text-sm font-extrabold ${qty > 0 ? 'text-sky-400' : 'text-slate-500'}">${formatMoney(valNative)}</div>
-                        <span class="text-[10px] text-slate-500">Valor actual</span>
+                        <span class="text-[10px] text-slate-500">Valor acumulado</span>
                     </div>
                 `;
                 container.appendChild(row);
@@ -4134,7 +3541,7 @@
         }
 
         // ==========================================
-        // METAS CON CUADRE AUTOMÁTICO AL 100%
+        // METAS
         // ==========================================
         function getGoalSourceOptions() {
             const opts = [
@@ -4264,13 +3671,8 @@
             const name = nameInput.value.trim();
             const target = parseFloat(targetInput.value);
 
-            if (!name) {
-                errEl.textContent = 'Escribe un nombre para la meta.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (isNaN(target) || target <= 0) {
-                errEl.textContent = 'Ingresa un monto objetivo mayor a 0.';
+            if (!name || isNaN(target) || target <= 0) {
+                errEl.textContent = 'Completa un nombre y un monto objetivo mayor a 0.';
                 errEl.classList.remove('hidden');
                 return;
             }
@@ -4386,6 +3788,8 @@
         function openCloseMonthModal() {
             const b = computeBalances();
             document.getElementById('closeMonthCashPreview').textContent = formatMoney(b.efectivoDisponible);
+            document.getElementById('closeMonthExpensesPreview').textContent = formatMoney(b.totalExpenses);
+            document.getElementById('closeMonthPortfolioPreview').textContent = formatMoney(b.portfolioTotal);
             document.getElementById('closeMonthAhorroPreview').textContent = formatMoney(b.ahorroMonthly);
             const m = document.getElementById('closeMonthModal');
             m.classList.remove('hidden');
@@ -4400,17 +3804,11 @@
 
         function confirmCloseMonth() {
             const b = computeBalances();
-            const sav = computeSavingsSummary();
 
-            state.savingsAccounts = sav.accounts.map(acc => ({
-                id: acc.id,
-                name: acc.name,
-                salaryPct: acc.salaryPct,
-                annualPct: acc.annualPct,
-                balancePrev: Number((acc.balancePrev + acc.monthlyContrib).toFixed(2)),
-                isDefault: Boolean(acc.isDefault)
-            }));
-
+            // Arrastra el efectivo disponible al nuevo mes, limpia ingresos extras y gastos Variables
+            // conservando gastos Fijos y salario fijo.
+            // Las inversiones acumuladas en state.assets se conservan mes a mes.
+            // El ahorro mensual se agrega desde el botón "Agregar ahorro de [mes]".
             state.saldoAnterior = Number(b.efectivoDisponible.toFixed(2));
             state.ingresosExtras = [];
             state.gastos = state.gastos.filter(g => g.type === 'Fijo');
@@ -4475,8 +3873,9 @@
         // ==========================================
         // RENDER GENERAL
         // ==========================================
-        function renderAll(skipSavingsInputFocusId = null) {
+        function renderAll() {
             updateRegionCurrencyHeaderLabel();
+            updateManualSavingsButtonLabel();
             const b = computeBalances();
             const sav = computeSavingsSummary();
             const activeCode = getActiveCurrencyCode();
@@ -4491,10 +3890,10 @@
             document.getElementById('kpiIncomeSub').textContent = `Fijo ${formatMoney(b.salarioFijo)} + Extras ${formatMoney(b.extrasIncome)}`;
 
             document.getElementById('kpiTotalExpenses').textContent = formatMoney(b.totalExpenses);
-            document.getElementById('kpiExpensesSub').textContent = `${state.gastos.length} gastos registrados`;
+            document.getElementById('kpiExpensesSub').textContent = `${state.gastos.length} gastos (Fijos ${formatMoney(b.fixedExpenses)} + Var ${formatMoney(b.variableExpenses)})`;
 
             document.getElementById('kpiPortfolioVal').textContent = formatMoney(b.portfolioTotal);
-            document.getElementById('kpiPortfolioSub').textContent = `${b.activeHoldingsCount} activos con saldo`;
+            document.getElementById('kpiPortfolioSub').textContent = `${b.activeHoldingsCount} activos acumulados`;
 
             const pctDisplay = Number(b.ahorroMonthlyPct.toFixed(1));
             const aprDisplay = Number(b.weightedApr.toFixed(1));
@@ -4529,6 +3928,11 @@
             }
 
             document.getElementById('gastosTabTotalBadge').textContent = `Total: ${formatMoney(b.totalExpenses)}`;
+            const expBreakdownEl = document.getElementById('gastosSummaryBreakdown');
+            if (expBreakdownEl) {
+                expBreakdownEl.textContent = `Fijos ${formatMoney(b.fixedExpenses)} + Variables ${formatMoney(b.variableExpenses)} • Comisiones de brokers o retiros en ${activeCode}.`;
+            }
+
             const expEl = document.getElementById('expensesListContainer');
             expEl.innerHTML = '';
             if (!state.gastos.length) {
@@ -4571,8 +3975,8 @@
             const syncTxt = document.getElementById('marketLastSyncText');
             if (syncTxt) {
                 syncTxt.textContent = state.lastMarketSync
-                    ? `S&P 500, ETFs sectoriales y Criptos en vivo (${activeCode}) • Última sincronización: ${state.lastMarketSync}`
-                    : `S&P 500, ETFs sectoriales y Criptos en vivo (${activeCode}) • Sincronizando precios...`;
+                    ? `Posiciones acumulativas mes a mes • S&P 500, ETFs y Criptos (${activeCode}) • Sync: ${state.lastMarketSync}`
+                    : `Posiciones acumulativas mes a mes • S&P 500, ETFs y Criptos (${activeCode}) • Sincronizando precios...`;
             }
 
             const prevTradeSel = document.getElementById('tradeAssetSelect')?.value || 'PEPEUSD';
@@ -4581,7 +3985,6 @@
             recalculateTradePreview();
             renderPortfolioSimulator();
 
-            // Panel Ahorro consolidado + cuentas
             document.getElementById('ahorroHeaderTitle').textContent = `Ahorro Total: ${formatMoney(b.ahorroTotal)}`;
             document.getElementById('ahorroAvgAprBadge').textContent = `${aprDisplay}% Anual Prom.`;
             document.getElementById('ahorroBaseSalaryRef').textContent = formatMoney(b.salarioFijo);
@@ -4589,9 +3992,8 @@
             document.getElementById('ahorroPctInline').textContent = `${pctDisplay}%`;
             document.getElementById('ahorroWithdrawAvailLabel').textContent = formatMoney(b.ahorroTotal);
 
-            renderSavingsAccountsPanel(skipSavingsInputFocusId);
+            renderSavingsAccountsPanel();
 
-            // Proyección consolidada sumando cada cuenta con su propio % anual
             const projBody = document.getElementById('ahorroProjectionTable');
             projBody.innerHTML = '';
             const horizons = [
