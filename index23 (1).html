@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Control Financiero, Inversiones &amp; Ahorro</title>
+    <meta name="theme-color" content="#0b1020">
+    <meta name="mobile-web-app-capable" content="yes">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js';s.onload=function(){if(typeof safeRenderIcons==='function')safeRenderIcons();};document.head.appendChild(s);"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#162032',
+                            900: '#0f172a',
+                            950: '#0b1020',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1020;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1020;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-14 selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-[#0b1020]/95 backdrop-blur-md border-b border-slate-800/90">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+                    <i data-lucide="candlestick-chart" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm sm:text-lg tracking-tight text-white leading-tight truncate">
+                        Finanzas, Inversiones &amp; Ahorro
+                    </h1>
+                    <p id="currentDateLabel" class="text-[11px] text-slate-400 font-medium capitalize truncate">
+                        Cargando fecha...
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="openRegionCurrencyModal()" title="Cambiar país y moneda" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-300 border border-sky-500/30 text-[11px] font-bold transition cursor-pointer">
+                    <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                    <span id="headerRegionCurrencyLabel">USD</span>
+                </button>
+
+                <div id="saveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                    <span id="saveDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="saveText">Guardado</span>
+                </div>
+
+                <button type="button" onclick="openImportPortfolioModal()" title="Importar Portafolio" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-300 border border-emerald-500/35 text-xs font-bold transition cursor-pointer">
+                    <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                    <span>Portafolio</span>
+                </button>
+
+                <button type="button" onclick="openBackupModal()" title="Respaldo JSON" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-slate-200 transition border border-slate-700 cursor-pointer">
+                    <i data-lucide="database-backup" class="w-4 h-4"></i>
+                </button>
+
+                <button type="button" id="btnCloseMonthAlways" onclick="openCloseMonthModal()" title="Cerrar Mes manualmente" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/35 text-xs font-bold transition cursor-pointer">
+                    <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                    <span>Cerrar Mes</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 space-y-4 sm:space-y-5">
+
+        <!-- Daily Patience & Self-Improvement Card -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 border-amber-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1 max-w-2xl">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-semibold">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                        <span>Mensaje Diario de Paciencia y Superación</span>
+                    </div>
+                    <blockquote id="dailyQuoteText" class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed pt-0.5">
+                        "Si Dios hubiera sabido que no lo ibas a lograr, no hubiera puesto los sueños que están en ti."
+                    </blockquote>
+                    <p id="dailyQuoteAuthor" class="text-[11px] text-slate-400 font-medium">— Fe, Propósito &amp; Superación</p>
+                </div>
+                <button type="button" onclick="nextQuote()" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-amber-300 border border-amber-500/25 transition cursor-pointer shrink-0">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Otra frase</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Efectivo Disponible -->
+        <section id="cashHeroCard" class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/35">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="cashHeroIconBox" class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="coins" class="w-4 h-4"></i>
+                        </span>
+                        <h2 id="cashHeroTitle" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-300">
+                            Efectivo Disponible (<span class="active-currency-code">USD</span>)
+                        </h2>
+                    </div>
+                    <p id="topCarryoverLine" class="text-xs font-semibold text-amber-300 break-words">
+                        Flujo del mes en <span class="active-currency-code">USD</span> (excluye saldo previo de ahorro y portafolio acumulado)
+                    </p>
+                    <p id="topFormulaLine" class="text-[11px] sm:text-xs text-slate-300 break-words leading-relaxed">
+                        (Salario fijo $0.00 + Extras $0.00) − Ahorro mes ($0.00) − Inv. Mes ($0.00) − Gastos ($0.00)
+                    </p>
+                </div>
+                <div class="sm:text-right shrink-0">
+                    <div id="topAvailableCash" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight break-words">
+                        $0.00
+                    </div>
+                    <span id="cashStatusSubLabel" class="text-[11px] text-emerald-400 font-medium">Saldo disponible en <span class="active-currency-code">USD</span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick KPI Row -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div onclick="switchTab('ingresos', true)" class="glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-emerald-500/40 active:scale-[0.98] transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase">Ingresos</span>
+                    <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                <div id="kpiTotalIncome" class="text-lg sm:text-xl font-extrabold text-white">$0.00</div>
+                <p id="kpiIncomeSub" class="text-[11px] text-emerald-400 mt-0.5 truncate">Fijo $0.00 + Extras $0.00</p>
+            </div>
+
+            <div onclick="switchTab('gastos', true)" class="glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-rose-500/40 active:scale-[0.98] transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase">Gastos Mes</span>
+                    <i data-lucide="receipt" class="w-4 h-4 text-rose-400"></i>
+                </div>
+                <div id="kpiTotalExpenses" class="text-lg sm:text-xl font-extrabold text-rose-400">$0.00</div>
+                <p id="kpiExpensesSub" class="text-[11px] text-slate-400 mt-0.5 truncate">0 gastos registrados</p>
+            </div>
+
+            <div onclick="switchTab('inversiones', true)" class="glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-sky-500/40 active:scale-[0.98] transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase">Inversiones</span>
+                    <i data-lucide="trending-up" class="w-4 h-4 text-sky-400"></i>
+                </div>
+                <div id="kpiPortfolioVal" class="text-lg sm:text-xl font-extrabold text-sky-400">$0.00</div>
+                <p id="kpiPortfolioSub" class="text-[11px] text-slate-400 mt-0.5 truncate">0 activos con saldo</p>
+            </div>
+
+            <div onclick="switchTab('ahorro', true)" class="glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-amber-500/40 active:scale-[0.98] transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase">Ahorro</span>
+                    <i data-lucide="piggy-bank" class="w-4 h-4 text-amber-400"></i>
+                </div>
+                <div id="kpiAhorroVal" class="text-lg sm:text-xl font-extrabold text-amber-400">$0.00</div>
+                <p id="kpiAhorroSub" class="text-[11px] text-slate-400 mt-0.5 truncate">10% mes • 5% anual</p>
+            </div>
+        </section>
+
+        <!-- 5 Navigation Tabs -->
+        <nav id="mainNavBar" aria-label="Navegación principal" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 p-1.5 rounded-2xl bg-slate-900/95 border border-slate-800 scroll-mt-20">
+            <button type="button" onclick="switchTab('ingresos', true)" id="tab-ingresos" class="flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+                <span>Ingresos</span>
+            </button>
+            <button type="button" onclick="switchTab('gastos', true)" id="tab-gastos" class="flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-white border border-transparent">
+                <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+                <span>Gastos</span>
+            </button>
+            <button type="button" onclick="switchTab('inversiones', true)" id="tab-inversiones" class="flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-white border border-transparent">
+                <i data-lucide="trending-up" class="w-4 h-4 shrink-0"></i>
+                <span>Inversiones</span>
+            </button>
+            <button type="button" onclick="switchTab('ahorro', true)" id="tab-ahorro" class="flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-white border border-transparent">
+                <i data-lucide="piggy-bank" class="w-4 h-4 shrink-0"></i>
+                <span>Ahorro</span>
+            </button>
+            <button type="button" onclick="switchTab('metas', true)" id="tab-metas" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-400 hover:text-white border border-transparent">
+                <i data-lucide="target" class="w-4 h-4 shrink-0"></i>
+                <span>Metas</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: INGRESOS -->
+        <section id="panel-ingresos" class="space-y-4 scroll-mt-24">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/25 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Detalle de Ingresos (<span class="active-currency-code">USD</span>)</h2>
+                        <p class="text-xs text-slate-400">
+                            Configura tu salario base mensual fijo y registra ingresos extras variables en <span class="active-currency-code">USD</span>.
+                        </p>
+                    </div>
+                    <span id="ingresosTabTotalBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+                        Total: $0.00
+                    </span>
+                </div>
+
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/90 border border-emerald-500/30">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-white truncate">Salario Base Mensual</p>
+                            <span class="inline-block text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold">
+                                Ingreso Fijo (<span class="active-currency-code">USD</span>)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="fixedSalaryDisplay" class="text-base sm:text-lg font-extrabold text-emerald-400">$0.00</span>
+                        <button type="button" onclick="openEditSalaryModal()" title="Editar salario fijo" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800/80 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Agregar Ingreso Extra del Mes</h3>
+                    <form onsubmit="addExtraIncome(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-7">
+                            <input type="text" id="extraIncomeName" required placeholder="Concepto (ej. Bono, Freelance, Venta...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-sm">$</span>
+                                <input type="number" id="extraIncomeAmount" required step="0.01" min="0.01" placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-7 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                            </div>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-sm py-2.5 px-3 rounded-xl transition cursor-pointer">
+                                Agregar
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="extraIncomesList" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: GASTOS -->
+        <section id="panel-gastos" class="hidden space-y-4 scroll-mt-24">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 border-rose-500/25 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Detalle de Gastos Mensuales (<span class="active-currency-code">USD</span>)</h2>
+                        <p id="gastosSummaryBreakdown" class="text-xs text-slate-400">
+                            Fijos $0.00 + Variables $0.00 • Comisiones de brokers o retiros en <span class="active-currency-code">USD</span>.
+                        </p>
+                    </div>
+                    <span id="gastosTabTotalBadge" class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold">
+                        Total: $0.00
+                    </span>
+                </div>
+
+                <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="sm:col-span-6">
+                        <input type="text" id="newExpenseName" required placeholder="Nombre del gasto (ej. Renta, Internet, Comida...)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-slate-400 text-sm">$</span>
+                            <input type="number" id="newExpenseAmount" required step="0.01" min="0.01" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-7 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400">
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <select id="newExpenseType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-rose-400">
+                            <option value="Fijo">Fijo</option>
+                            <option value="Variable">Variable</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-semibold text-sm py-2.5 px-3 rounded-xl transition cursor-pointer">
+                            Añadir
+                        </button>
+                    </div>
+                </form>
+
+                <div id="expensesListContainer" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: INVERSIONES -->
+        <section id="panel-inversiones" class="hidden space-y-5 scroll-mt-24">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 border-sky-500/25 space-y-4">
+                <div class="space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 class="text-base sm:text-lg font-bold text-white">Portafolio &amp; Mercado en Vivo (<span class="active-currency-code">USD</span>)</h2>
+                                <span id="marketSyncPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                                    <span id="marketSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span id="marketSyncLabel">En vivo 30s</span>
+                                </span>
+                            </div>
+                            <p id="marketLastSyncText" class="text-xs text-slate-400 mt-1">
+                                Posiciones acumulativas mes a mes • S&amp;P 500, Medicina, Agricultura, Semiconductores, Combustible, Robótica, IA y ETFs EE. UU. / Europa.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+                            <button type="button" onclick="openAddFundsModal('buy')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-bold transition cursor-pointer">
+                                <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+                                <span>Agregar Fondos</span>
+                            </button>
+
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleMarketAutoSync()" id="btnToggleSync" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+                                    Pausar 30s
+                                </button>
+                                <button type="button" onclick="refreshMarketPrices(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-semibold transition cursor-pointer">
+                                    <i data-lucide="refresh-cw" id="iconRefreshMarket" class="w-3.5 h-3.5"></i>
+                                    <span>Actualizar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="openImportPortfolioModal()" class="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white text-sm sm:text-base font-extrabold shadow-lg shadow-emerald-950/60 border border-emerald-400/30 transition cursor-pointer">
+                        <i data-lucide="briefcase" class="w-5 h-5 shrink-0"></i>
+                        <span>Importar Portafolio</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-slate-950/85 rounded-xl p-3.5 border border-slate-800">
+                        <span class="text-[11px] text-slate-400">Valor Acumulado Portafolio (<span class="active-currency-code">USD</span>)</span>
+                        <div id="invTotalValueDisplay" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-0.5">$0.00</div>
+                    </div>
+                    <div class="bg-slate-950/85 rounded-xl p-3.5 border border-slate-800">
+                        <span class="text-[11px] text-slate-400">Depósitos / Compras del Mes</span>
+                        <div id="invMonthFlowDisplay" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">$0.00</div>
+                    </div>
+                    <div class="bg-slate-950/85 rounded-xl p-3.5 border border-slate-800">
+                        <span class="text-[11px] text-slate-400">Ganancia / Pérdida Total</span>
+                        <div id="invTotalPnLDisplay" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-0.5">$0.00 (0.00%)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 border-sky-500/30 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h3 id="tradeCardTitle" class="text-base font-bold text-white">Vender Activo</h3>
+                            <p class="text-xs text-slate-400">
+                                Liquidez actual: <strong id="tradeAvailableCash" class="text-emerald-400">$0.00</strong>
+                            </p>
+                        </div>
+
+                        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                            <button type="button" onclick="setTradeSide('sell')" id="btnTradeSell" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition cursor-pointer">
+                                Vender
+                            </button>
+                            <button type="button" onclick="setTradeSide('withdraw')" id="btnTradeWithdraw" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+                                Retirar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="tradeAssetRow">
+                        <label for="tradeAssetSelect" class="block text-xs font-semibold text-slate-300 mb-1">Activo a Vender</label>
+                        <select id="tradeAssetSelect" onchange="pickAssetToTrade(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-400"></select>
+                    </div>
+
+                    <div id="withdrawAssetRow" class="hidden">
+                        <label for="withdrawAssetSelect" class="block text-xs font-semibold text-amber-300 mb-1">Nombre del activo</label>
+                        <select id="withdrawAssetSelect" onchange="recalculateTradePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-amber-400"></select>
+                    </div>
+
+                    <div id="tradeCustomPriceRow" class="space-y-1.5 bg-slate-950/75 border border-slate-800 rounded-xl p-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="tradeCustomPriceInput" class="text-xs font-semibold text-amber-300">
+                                Precio de Venta Editable (<span class="active-currency-code">USD</span>)
+                            </label>
+                            <button type="button" onclick="resetTradePriceToLive()" class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 cursor-pointer">
+                                Usar Vivo
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-amber-300 font-bold text-sm">$</span>
+                            <input type="number" id="tradeCustomPriceInput" step="any" min="0" placeholder="Escribe precio o deja vacío para usar precio en vivo" oninput="recalculateTradePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-7 pr-3 py-2 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        </div>
+                        <p id="tradeLiveRefHint" class="text-[11px] text-slate-400">
+                            Referencia en vivo: $0.00 (si dejas vacío o 0, usa este valor)
+                        </p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="tradeInputAmount" id="tradeAmountLabel" class="text-xs font-semibold text-slate-300">Monto (<span class="active-currency-code">USD</span>)</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="setTradeUnitMode('usd')" id="btnModeUsd" class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 cursor-pointer">
+                                    Monto ($)
+                                </button>
+                                <button type="button" onclick="setTradeUnitMode('units')" id="btnModeUnits" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 cursor-pointer">
+                                    Unidades
+                                </button>
+                                <button type="button" onclick="setTradeMax()" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer">
+                                    Max
+                                </button>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <span id="tradeInputSymbol" class="absolute left-3.5 top-2.5 text-sky-400 font-bold text-sm">$</span>
+                            <input type="number" id="tradeInputAmount" step="any" min="0" placeholder="0.00" oninput="recalculateTradePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-3.5 py-2.5 text-base font-bold text-white focus:outline-none focus:border-sky-400">
+                        </div>
+                    </div>
+
+                    <div id="tradeAssetMetricsBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Precio aplicado (<span class="active-currency-code">USD</span>):</span>
+                            <span id="tradeEstPrice" class="font-bold text-white">$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span id="tradeEstSecondaryLabel" class="text-slate-400">Unidades estimadas:</span>
+                            <span id="tradeEstSecondaryVal" class="font-bold text-sky-300">0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Posición acumulada:</span>
+                            <span id="tradeCurrentPosition" class="font-semibold text-slate-300">0.00</span>
+                        </div>
+                    </div>
+
+                    <div id="withdrawChannelBox" class="hidden bg-slate-950/90 border border-amber-500/30 rounded-xl p-3.5 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <label for="withdrawChannelSelect" class="font-bold text-amber-300">Vía de retiro y comisión</label>
+                            <span id="withdrawChannelRateHint" class="text-[11px] text-slate-400"></span>
+                        </div>
+                        <select id="withdrawChannelSelect" onchange="recalculateTradePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+                            <option value="bancaria">Bancaria</option>
+                            <option value="airtm">Airtm</option>
+                            <option value="swift">SWIFT</option>
+                            <option value="transferencia">Transferencia</option>
+                        </select>
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+                            <span class="text-slate-300 font-semibold">Comisión (<span class="active-currency-code">USD</span>):</span>
+                            <span id="withdrawCommissionDisplay" class="text-sm font-extrabold text-rose-400">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div id="tradeCommissionAccordion" class="rounded-xl bg-slate-950/90 border border-slate-800/90 overflow-hidden">
+                        <button type="button" onclick="toggleTradeCommissionPanel()" class="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-900/80 transition cursor-pointer">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <span>Comisión (<span class="active-currency-code">USD</span>)</span>
+                            </span>
+                            <span class="flex items-center gap-2">
+                                <span id="tradeFeeBadge" class="text-rose-400 font-bold">$0.00</span>
+                                <i data-lucide="chevron-down" id="tradeFeeChevron" class="w-4 h-4 text-slate-400 transition-transform"></i>
+                            </span>
+                        </button>
+
+                        <div id="tradeFeeDropdownBody" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-slate-800/80 space-y-2.5 text-xs">
+                            <div>
+                                <label for="tradeBrokerPreset" class="block text-[11px] text-slate-400 mb-1">Broker o exchange</label>
+                                <select id="tradeBrokerPreset" onchange="onBrokerSelectionChange('trade')" class="w-full bg-slate-900 border border-slate-700/90 rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-sky-400"></select>
+                            </div>
+
+                            <div id="tradeMethodSection" class="space-y-1.5 pt-1">
+                                <label for="tradeMethodSelect" class="block text-[11px] text-slate-400">Método</label>
+                                <select id="tradeMethodSelect" onchange="recalculateTradePreview()" class="w-full bg-slate-900 border border-slate-700/90 rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-sky-400"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-800">
+                        <div>
+                            <span id="tradeNetLabel" class="text-xs font-bold text-slate-300 block">Fondos líquidos a recibir</span>
+                            <span class="text-[11px] text-slate-500">Comisión pasa a Gastos en <span class="active-currency-code">USD</span></span>
+                        </div>
+                        <span id="tradeNetTotal" class="text-lg font-extrabold text-emerald-400">$0.00</span>
+                    </div>
+
+                    <button type="button" onclick="submitTradeOrder()" id="btnSubmitTrade" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer">
+                        Confirmar Venta
+                    </button>
+
+                    <p id="tradeStatusMsg" class="text-xs font-semibold text-center hidden"></p>
+                </div>
+
+                <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Mercado &amp; Mis Activos Acumulados (<span class="active-currency-code">USD</span>)</h3>
+                            <p id="marketCatalogCountLabel" class="text-[11px] text-slate-400">Cargando catálogo completo en vivo...</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                            <input type="text" id="assetSearchInput" oninput="renderAssetsListOnly()" placeholder="Buscar SPY, VOO, IVV, SPYM, VZ, LLY, ADM, NVDA, XOM, BOTZ, AIQ, VGK, BTC..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5" id="sectorFilterBar">
+                            <button type="button" onclick="setAssetCategoryFilter('all')" data-cat="all" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35 cursor-pointer">Todos</button>
+                            <button type="button" onclick="setAssetCategoryFilter('holdings')" data-cat="holdings" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Con Saldo</button>
+                            <button type="button" onclick="setAssetCategoryFilter('sp500')" data-cat="sp500" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">S&amp;P 500</button>
+                            <button type="button" onclick="setAssetCategoryFilter('medicina')" data-cat="medicina" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Medicina / Salud</button>
+                            <button type="button" onclick="setAssetCategoryFilter('agricultura')" data-cat="agricultura" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Agricultura</button>
+                            <button type="button" onclick="setAssetCategoryFilter('semiconductores')" data-cat="semiconductores" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Semiconductores</button>
+                            <button type="button" onclick="setAssetCategoryFilter('combustible')" data-cat="combustible" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Combustible</button>
+                            <button type="button" onclick="setAssetCategoryFilter('robotica')" data-cat="robotica" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Robótica</button>
+                            <button type="button" onclick="setAssetCategoryFilter('ia')" data-cat="ia" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">IA</button>
+                            <button type="button" onclick="setAssetCategoryFilter('etf_eeuu')" data-cat="etf_eeuu" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">ETFs EE. UU.</button>
+                            <button type="button" onclick="setAssetCategoryFilter('etf_europa')" data-cat="etf_europa" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">ETFs Europa</button>
+                            <button type="button" onclick="setAssetCategoryFilter('crypto')" data-cat="crypto" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Cripto</button>
+                        </div>
+                    </div>
+
+                    <div id="assetsCardsContainer" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 sm:p-5 border-sky-500/20 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="line-chart" class="w-4 h-4 text-sky-400"></i>
+                            <span>Simulador de Crecimiento de Portafolio (<span class="active-currency-code">USD</span>)</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            Proyección compuesta basada en el valor acumulado de tu portafolio y tus aportes mensuales.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="setSimRate(6)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">6% Conservador</button>
+                        <button type="button" onclick="setSimRate(8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 cursor-pointer">8% Moderado</button>
+                        <button type="button" onclick="setSimRate(10)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 cursor-pointer">10% Optimista</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="simMonthlyContrib" class="block text-xs font-semibold text-slate-300 mb-1">Aporte Mensual Estimado (<span class="active-currency-code">USD</span>)</label>
+                        <input type="number" id="simMonthlyContrib" step="0.01" min="0" value="50" oninput="renderPortfolioSimulator()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-white">
+                    </div>
+                    <div>
+                        <label for="simAnnualRate" class="block text-xs font-semibold text-slate-300 mb-1">Rendimiento Anual Estimado (%)</label>
+                        <input type="number" id="simAnnualRate" step="0.1" min="0" max="100" value="8" oninput="renderPortfolioSimulator()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-white">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto bg-slate-950/70 rounded-xl border border-slate-800">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                <th class="py-2.5 px-3">Plazo</th>
+                                <th class="py-2.5 px-3">Capital Total</th>
+                                <th class="py-2.5 px-3">Ganancia Est.</th>
+                                <th class="py-2.5 px-3 text-right">Saldo Proyectado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="portfolioSimTableBody" class="divide-y divide-slate-800/70 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: AHORRO -->
+        <section id="panel-ahorro" class="hidden space-y-4 scroll-mt-24">
+            <div class="glass-card rounded-2xl p-4 sm:p-6 border-amber-500/30 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="ahorroHeaderTitle" class="text-base sm:text-lg font-bold text-white">Ahorro Total: $0.00</h2>
+                            <span id="ahorroAvgAprBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                                5.0% Anual Prom.
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">
+                            Ingreso fijo base: <strong id="ahorroBaseSalaryRef" class="text-white">$0.00</strong> • Aporte mensual calculado: <strong id="ahorroMonthlyAmt" class="text-amber-300">$0.00</strong> (<span id="ahorroPctInline">10%</span>)
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" id="btnAddMonthlySavings" onclick="applyMonthlySavingsForCurrentMonth()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-950/40 transition cursor-pointer">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            <span id="btnAddMonthlySavingsLabel">Agregar ahorro de mes</span>
+                        </button>
+
+                        <button type="button" onclick="addSavingsAccount()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-950/40 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Agregar Ahorro</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="savingsAccountsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs">
+                        <span class="font-bold text-white block">Retirar Fondos de Ahorro (Pasa a Liquidez del Mes)</span>
+                        <span class="text-slate-400">Saldo total disponible: <strong id="ahorroWithdrawAvailLabel" class="text-amber-300">$0.00</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="ahorroWithdrawAmountInput" step="0.01" min="0.01" placeholder="0.00" class="w-32 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+                        <button type="button" onclick="withdrawFromSavings()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">
+                            Retirar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Proyección de Crecimiento Consolidado</h3>
+                        <span id="ahorroYear1Badge" class="text-xs font-bold text-emerald-400">1 Año: $0.00</span>
+                    </div>
+                    <div class="overflow-x-auto bg-slate-950/70 rounded-xl border border-slate-800">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                    <th class="py-3 px-3">Plazo</th>
+                                    <th class="py-3 px-3">Capital Aportado</th>
+                                    <th id="ahorroTableYieldCol" class="py-3 px-3">Rendimiento Est.</th>
+                                    <th class="py-3 px-3 text-right">Saldo Proyectado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ahorroProjectionTable" class="divide-y divide-slate-800/70 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: METAS -->
+        <section id="panel-metas" class="hidden space-y-5 scroll-mt-24">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 border-violet-500/30 space-y-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="target" class="w-5 h-5 text-violet-400"></i>
+                        <span>Nueva Meta Financiera (Cuadre Automático al 100%)</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Al agregar fuentes, el reparto porcentual se ajusta automáticamente para sumar <strong class="text-violet-300">100%</strong>. En activos solo se muestran los que tienes con saldo.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="goalNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Nombre de la Meta</label>
+                        <input type="text" id="goalNameInput" placeholder="Ej. Fondo de Emergencia, Auto, Casa..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400">
+                    </div>
+                    <div>
+                        <label for="goalTargetInput" class="block text-xs font-semibold text-slate-300 mb-1">Monto Objetivo (<span class="active-currency-code">USD</span>)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-violet-400 font-bold text-sm">$</span>
+                            <input type="number" id="goalTargetInput" step="0.01" min="1" placeholder="5000.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-violet-400">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Selección de Fuente</span>
+                        <span id="goalAllocationSumBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            Suma: 100%
+                        </span>
+                    </div>
+
+                    <div id="goalDraftRowsContainer" class="space-y-2.5"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <button type="button" onclick="addGoalDraftRow()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Agregar fuente</span>
+                        </button>
+
+                        <button type="button" onclick="saveNewGoal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-95 text-white text-xs font-bold transition cursor-pointer">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Guardar Meta</span>
+                        </button>
+                    </div>
+                    <p id="goalFormErrorMsg" class="text-xs font-semibold text-rose-400 hidden"></p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Mis Metas Activas</h3>
+                <div id="activeGoalsList" class="space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS -->
+    <div id="regionCurrencyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-sky-500/35 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="globe" class="w-4 h-4 text-sky-400"></i>
+                    <span>Seleccionar Moneda de la Aplicación</span>
+                </h3>
+                <button type="button" onclick="closeRegionCurrencyModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Elige tu país y moneda. <strong class="text-sky-300">Toda la aplicación funcionará directamente en esa moneda</strong>: ingresos, gastos, ahorros, comisiones y precios en vivo de acciones, ETFs y criptomonedas.
+            </p>
+
+            <div class="space-y-3">
+                <div>
+                    <label for="countrySelectInput" class="block text-xs font-semibold text-slate-300 mb-1">País y Moneda</label>
+                    <select id="countrySelectInput" onchange="onCountryOrCurrencySelectChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-sky-400"></select>
+                </div>
+
+                <div>
+                    <label for="currencyDisplayModeSelect" class="block text-xs font-semibold text-slate-300 mb-1">Moneda Activa</label>
+                    <select id="currencyDisplayModeSelect" onchange="onCountryOrCurrencySelectChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-sky-400">
+                        <option value="local">Moneda Local del País Seleccionado</option>
+                        <option value="usd">Dólar Estadounidense (USD)</option>
+                    </select>
+                </div>
+
+                <div id="regionDualPreviewBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Moneda activa de toda la web:</span>
+                        <span id="previewLocalCurrencyCode" class="font-bold text-sky-300">USD</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Tipo de cambio en vivo:</span>
+                        <span id="previewUsdEquivalent" class="font-bold text-emerald-400">1 USD = $1.00 USD</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="applyRegionCurrencySelection()" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition cursor-pointer">
+                    Usar Esta Moneda en Toda la Web
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="importPortfolioModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="briefcase" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Importar Portafolio (<span class="active-currency-code">USD</span>)</span>
+                </h3>
+                <button type="button" onclick="closeImportPortfolioModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="importStagingSection" class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Activos agregados al portafolio</span>
+                    <button type="button" id="btnShowImportForm" onclick="expandImportAssetForm()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35 text-xs font-bold cursor-pointer">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Agregar otro activo</span>
+                    </button>
+                </div>
+                <div id="importStagingList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div id="importAssetFormPanel" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-emerald-300">Nuevo Activo a Importar</span>
+                    <span id="importSelectedAssetBadge" class="text-[11px] font-semibold text-slate-400">Selecciona un activo</span>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="importSearchInput" class="block text-xs font-semibold text-slate-300">Buscar ETF S&amp;P 500, Sector, ETF EE. UU./Europa o Cripto</label>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                        <input type="text" id="importSearchInput" oninput="onImportSearchInput()" placeholder="Ej. SPY, VOO, IVV, SPYM, VZ, LLY, ADM, NVDA, XOM, BOTZ, AIQ, VGK, BTC..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                    </div>
+                    <div id="importSearchResults" class="hidden max-h-40 overflow-y-auto rounded-xl bg-slate-900 border border-slate-700 divide-y divide-slate-800"></div>
+                </div>
+
+                <div>
+                    <label for="importAssetSelect" class="block text-xs font-semibold text-slate-300 mb-1">Activo Seleccionado</label>
+                    <select id="importAssetSelect" onchange="onImportAssetSelectChange(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-400"></select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="importAmountInput" id="importAmountLabel" class="text-xs font-semibold text-slate-300">Monto Invertido ($)</label>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="setImportInputMode('usd')" id="btnImportModeUsd" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 cursor-pointer">Monto</button>
+                                <button type="button" onclick="setImportInputMode('units')" id="btnImportModeUnits" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 cursor-pointer">Unid.</button>
+                            </div>
+                        </div>
+                        <input type="number" id="importAmountInput" step="any" min="0" placeholder="0.00" oninput="updateImportFormPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div>
+                        <label for="importAvgCostInput" class="block text-xs font-semibold text-slate-300 mb-1">Precio Compra (<span class="active-currency-code">USD</span>)</label>
+                        <input type="number" id="importAvgCostInput" step="any" min="0" placeholder="Precio actual est." oninput="updateImportFormPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800">
+                    <span class="text-slate-400">Precio mercado: <strong id="importLivePriceTag" class="text-sky-300">$0.00</strong></span>
+                    <span class="text-slate-400">Equivalente: <strong id="importCalcSummaryTag" class="text-emerald-300">0.00 unid.</strong></span>
+                </div>
+
+                <button type="button" onclick="saveStagedImportAsset()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Guardar Activo</span>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="bulkPortfolioReplaceExisting" class="rounded bg-slate-950 border-slate-700 text-emerald-500">
+                    <span>Reemplazar cantidades previas en vez de sumar</span>
+                </label>
+            </div>
+
+            <p id="bulkPortfolioFeedback" class="text-xs font-semibold text-emerald-400 hidden"></p>
+
+            <div class="flex justify-end gap-2 border-t border-slate-800 pt-3">
+                <button type="button" onclick="closeImportPortfolioModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Cerrar</button>
+                <button type="button" onclick="commitStagedPortfolio()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Confirmar e Importar Todo</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addFundsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="coins" class="w-4 h-4 text-sky-400"></i>
+                    <span>Agregar Fondos a Activo (<span class="active-currency-code">USD</span>)</span>
+                </h3>
+                <button type="button" onclick="closeAddFundsModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="space-y-1.5">
+                    <label for="fundsSearchInput" class="block text-xs font-semibold text-slate-300">Buscar Activo, ETF S&amp;P 500 o Criptomoneda</label>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                        <input type="text" id="fundsSearchInput" oninput="onFundsSearchInput()" placeholder="Ej. SPY, VOO, IVV, SPYM, VZ, LLY, ADM, NVDA, XOM, BOTZ, AIQ, VGK, BTC..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+                    </div>
+                    <div id="fundsSearchResults" class="hidden max-h-36 overflow-y-auto rounded-xl bg-slate-950 border border-slate-700 divide-y divide-slate-800"></div>
+                </div>
+
+                <div>
+                    <label for="fundsAssetSelect" class="block text-xs font-semibold text-slate-300 mb-1">Activo Seleccionado</label>
+                    <select id="fundsAssetSelect" onchange="onFundsAssetSelectChange(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-sky-400"></select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="fundsAmountInput" id="fundsAmountLabel" class="text-xs font-semibold text-slate-300">Monto ($)</label>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="setFundsInputMode('usd')" id="btnFundsModeUsd" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/35 cursor-pointer">Monto</button>
+                                <button type="button" onclick="setFundsInputMode('units')" id="btnFundsModeUnits" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 cursor-pointer">Unid.</button>
+                            </div>
+                        </div>
+                        <input type="number" id="fundsAmountInput" step="any" min="0" placeholder="0.00" oninput="updateFundsModalPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
+                    </div>
+
+                    <div>
+                        <label for="fundsBuyPriceInput" class="block text-xs font-semibold text-slate-300 mb-1">Precio Compra (<span class="active-currency-code">USD</span>)</label>
+                        <input type="number" id="fundsBuyPriceInput" step="any" min="0" placeholder="0.00" oninput="updateFundsModalPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2.5 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="fundsBrokerSelect" class="block text-[11px] text-slate-400 mb-1">Broker / Exchange</label>
+                            <select id="fundsBrokerSelect" onchange="onBrokerSelectionChange('funds')" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-sky-400"></select>
+                        </div>
+                        <div>
+                            <label for="fundsMethodSelect" class="block text-[11px] text-slate-400 mb-1">Método de Fondos</label>
+                            <select id="fundsMethodSelect" onchange="updateFundsModalPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-sky-400"></select>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between pt-1 border-t border-slate-800/80">
+                        <span class="text-slate-400">Precio en vivo (<span class="active-currency-code">USD</span>):</span>
+                        <span id="fundsMarketPriceDisplay" class="font-bold text-sky-300">$0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span id="fundsCalculatedLabel" class="text-slate-400">Unidades / Monedas a agregar:</span>
+                        <span id="fundsCalculatedValue" class="font-extrabold text-emerald-400">0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Comisión compra (se suma a Gastos en <span class="active-currency-code">USD</span>):</span>
+                        <span id="fundsFeeDisplay" class="font-bold text-rose-400">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <p id="fundsModalFeedback" class="text-xs font-semibold text-rose-400 hidden"></p>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeAddFundsModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer">Cancelar</button>
+                <button type="button" id="btnSaveAddedFunds" onclick="saveAddedFundsToAsset()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Guardar Fondos</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editHoldingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-sky-500/35 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-white">Editar Posición del Activo</h3>
+                <button type="button" onclick="closeEditHoldingModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <input type="hidden" id="editHoldingSymbol">
+            <div class="space-y-3">
+                <div>
+                    <span class="text-xs text-slate-400 block">Activo</span>
+                    <p id="editHoldingTitle" class="text-sm font-extrabold text-sky-300 mt-0.5"></p>
+                </div>
+                <div>
+                    <label for="editHoldingQtyInput" class="block text-xs font-semibold text-slate-300 mb-1">Unidades / Cantidad Acumulada</label>
+                    <input type="number" id="editHoldingQtyInput" step="any" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div>
+                    <label for="editHoldingAvgCostInput" class="block text-xs font-semibold text-slate-300 mb-1">Precio Promedio de Compra (<span class="active-currency-code">USD</span>)</label>
+                    <input type="number" id="editHoldingAvgCostInput" step="any" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" onclick="clearHoldingFromModal()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold cursor-pointer">
+                    Borrar Posición
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeEditHoldingModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer">Cancelar</button>
+                    <button type="button" onclick="saveEditedHolding()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="editExpenseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Editar Gasto</h3>
+                <button type="button" onclick="closeEditExpenseModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <input type="hidden" id="editExpenseId">
+            <div class="space-y-3">
+                <div>
+                    <label for="editExpenseNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Nombre</label>
+                    <input type="text" id="editExpenseNameInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div>
+                    <label for="editExpenseAmountInput" class="block text-xs font-semibold text-slate-300 mb-1">Monto (<span class="active-currency-code">USD</span>)</label>
+                    <input type="number" id="editExpenseAmountInput" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div>
+                    <label for="editExpenseTypeInput" class="block text-xs font-semibold text-slate-300 mb-1">Tipo</label>
+                    <select id="editExpenseTypeInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                        <option value="Fijo">Fijo</option>
+                        <option value="Variable">Variable</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeEditExpenseModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer">Cancelar</button>
+                <button type="button" onclick="saveEditedExpense()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editSalaryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Ajustar Salario Base Fijo</h3>
+                <button type="button" onclick="closeEditSalaryModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div>
+                <label for="modalSalaryInput" class="block text-xs font-semibold text-slate-300 mb-1">Salario Mensual (<span class="active-currency-code">USD</span>)</label>
+                <input type="number" id="modalSalaryInput" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-base font-bold text-white">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeEditSalaryModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer">Cancelar</button>
+                <button type="button" onclick="saveEditedSalary()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="closeMonthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-amber-500/35 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-amber-400">
+                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                    <h3 class="text-base sm:text-lg font-bold text-white">Cerrar Mes</h3>
+                </div>
+                <button type="button" onclick="closeCloseMonthModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs space-y-1.5">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Efectivo disponible del mes:</span>
+                    <span id="closeMonthCashPreview" class="font-extrabold text-emerald-400">$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Gastos del mes (Fijos + Variables):</span>
+                    <span id="closeMonthExpensesPreview" class="font-bold text-rose-400">$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Portafolio acumulado (se conserva):</span>
+                    <span id="closeMonthPortfolioPreview" class="font-bold text-sky-400">$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Aporte mensual de Ahorro (botón manual):</span>
+                    <span id="closeMonthAhorroPreview" class="font-bold text-amber-300">$0.00</span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Al cerrar el mes:
+                <br>• Se limpian ingresos extras y gastos <strong class="text-rose-300">Variables</strong>, conservando gastos <strong class="text-sky-300">Fijos</strong> y salario fijo.
+                <br>• Se reinician los depósitos/compras manuales de inversiones del mes y el <strong class="text-emerald-300">Efectivo Disponible</strong> queda listo para el nuevo mes.
+                <br>• Tus <strong class="text-sky-300">Inversiones</strong> y <strong class="text-amber-300">Ahorros</strong> acumulados se conservan sin alterar la liquidez del mes.
+            </p>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeCloseMonthModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmCloseMonth()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">
+                    Confirmar Cierre
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="database-backup" class="w-5 h-5 text-sky-400"></i>
+                    <span>Respaldo JSON</span>
+                </h3>
+                <button type="button" onclick="closeBackupModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Exporta o importa tus datos guardados localmente en cualquier momento.
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="exportJsonData()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Exportar JSON</span>
+                </button>
+                <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span>Importar JSON</span>
+                    <input type="file" accept=".json,application/json" onchange="importJsonData(event)" class="hidden">
+                </label>
+            </div>
+            <p id="backupModalFeedback" class="text-xs text-center font-semibold text-emerald-400 hidden"></p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
