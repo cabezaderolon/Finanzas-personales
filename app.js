@@ -19,7 +19,7 @@ window.addEventListener('unhandledrejection', (event) => {
     console.warn('Aviso de red/promesa:', reason);
 });
 
-const STORAGE_KEY = 'finanzas_ahorro_pwa_native_v16';
+const STORAGE_KEY = 'finanzas_ahorro_pwa_native_v17';
 const QUOTE_BAG_KEY = 'finanzas_quote_shuffle_bag_v150';
 const SPY_REF_USD = 723.28;
 
@@ -179,9 +179,6 @@ function escapeHTML(str) {
         .replace(/"/g, '&quot;');
 }
 
-// ==========================================
-// CATÁLOGO COMPLETO DE MERCADO Y SECTORES
-// ==========================================
 const TOP_CRYPTOS_CATALOG = [
     { sym: 'PEPE', id: 'pepe', name: 'Pepe (PEPE)', fallbackUsd: 0.0000185 },
     { sym: 'BTC', id: 'bitcoin', name: 'Bitcoin', fallbackUsd: 96500.00 },
@@ -641,6 +638,12 @@ let assetCategoryFilter = 'all';
 let isSavingAddedFunds = false;
 let goalFormExpanded = false;
 
+let feeModes = {
+    funds: 'amount',
+    trade: 'amount',
+    withdraw: 'amount'
+};
+
 let stagedPortfolioItems = [];
 let importInputMode = 'usd';
 let fundsInputMode = 'usd';
@@ -662,6 +665,7 @@ function safeRenderIcons() {
 function loadState() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY)
+            || localStorage.getItem('finanzas_ahorro_pwa_native_v16')
             || localStorage.getItem('finanzas_ahorro_pwa_native_v15')
             || localStorage.getItem('finanzas_ahorro_pwa_native_v14')
             || localStorage.getItem('finanzas_ahorro_pwa_native_v13')
@@ -739,6 +743,104 @@ function saveState() {
     } catch (e) {
         console.warn('Error guardando localStorage:', e);
     }
+}
+
+// ==========================================
+// COMISIONES EDITABLES POR MONTO ($) O PORCENTAJE (%)
+// ==========================================
+function setCustomFeeMode(context, mode) {
+    feeModes[context] = mode === 'percent' ? 'percent' : 'amount';
+
+    const mapBtns = {
+        funds: ['btnFundsFeeModeAmt', 'btnFundsFeeModePct', 'fundsCustomFeeInput'],
+        trade: ['btnTradeFeeModeAmt', 'btnTradeFeeModePct', 'tradeCustomFeeInput'],
+        withdraw: ['btnWdFeeModeAmt', 'btnWdFeeModePct', 'withdrawCustomFeeInput']
+    };
+
+    const cfg = mapBtns[context];
+    if (!cfg) return;
+    const amtBtn = document.getElementById(cfg[0]);
+    const pctBtn = document.getElementById(cfg[1]);
+    const inp = document.getElementById(cfg[2]);
+
+    const activeClass = context === 'withdraw'
+        ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/25 text-amber-300 cursor-pointer'
+        : 'px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/25 text-sky-300 cursor-pointer';
+    const inactiveClass = 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white cursor-pointer';
+
+    if (amtBtn && pctBtn) {
+        if (feeModes[context] === 'amount') {
+            amtBtn.className = activeClass;
+            pctBtn.className = inactiveClass;
+        } else {
+            pctBtn.className = activeClass;
+            amtBtn.className = inactiveClass;
+        }
+    }
+
+    if (inp) {
+        inp.placeholder = feeModes[context] === 'percent' ? '% comisión (ej. 0.5)' : 'Monto comisión ($)';
+    }
+
+    if (context === 'funds') {
+        updateFundsModalPreview();
+    } else {
+        recalculateTradePreview();
+    }
+}
+
+function getDefaultFeeValueForContext(context, grossNative) {
+    const fxRate = getUsdToActiveCurrencyRate();
+    if (context === 'withdraw') {
+        const channelId = document.getElementById('withdrawChannelSelect')?.value || 'bancaria';
+        return calculateWithdrawChannelCommission(grossNative, channelId);
+    }
+    if (context === 'trade') {
+        const brokerId = document.getElementById('tradeBrokerPreset')?.value || 'hapi';
+        const methodId = document.getElementById('tradeMethodSelect')?.value || 'tarjeta';
+        return calculateBrokerMethodFee(grossNative, brokerId, methodId, 'sell');
+    }
+    const brokerId = document.getElementById('fundsBrokerSelect')?.value || 'hapi';
+    const methodId = document.getElementById('fundsMethodSelect')?.value || 'tarjeta';
+    return calculateBrokerMethodFee(grossNative, brokerId, methodId, 'buy');
+}
+
+function syncFeeInputToDefault(context, grossNative) {
+    const inputMap = {
+        funds: 'fundsCustomFeeInput',
+        trade: 'tradeCustomFeeInput',
+        withdraw: 'withdrawCustomFeeInput'
+    };
+    const inp = document.getElementById(inputMap[context]);
+    if (!inp) return;
+
+    const defaultFeeNative = getDefaultFeeValueForContext(context, grossNative);
+    if (feeModes[context] === 'percent') {
+        const pct = grossNative > 0 ? (defaultFeeNative / grossNative) * 100 : 0;
+        inp.value = pct > 0 ? Number(pct.toFixed(4)).toString() : '0';
+    } else {
+        inp.value = defaultFeeNative > 0 ? Number(defaultFeeNative.toFixed(2)).toString() : '0';
+    }
+}
+
+function computeEffectiveFeeNative(context, grossNative) {
+    if (!(grossNative > 0)) return 0;
+    const inputMap = {
+        funds: 'fundsCustomFeeInput',
+        trade: 'tradeCustomFeeInput',
+        withdraw: 'withdrawCustomFeeInput'
+    };
+    const inp = document.getElementById(inputMap[context]);
+    const rawVal = inp ? parseFloat(inp.value) : NaN;
+
+    if (!isNaN(rawVal) && rawVal >= 0) {
+        if (feeModes[context] === 'percent') {
+            return grossNative * (rawVal / 100);
+        }
+        return rawVal;
+    }
+
+    return getDefaultFeeValueForContext(context, grossNative);
 }
 
 // ==========================================
@@ -1653,10 +1755,29 @@ function populateMethodSelect(selectId, defaultMethod = 'tarjeta') {
 
 function onBrokerSelectionChange(context) {
     if (context === 'funds') {
+        const rawAmt = parseFloat(document.getElementById('fundsAmountInput')?.value) || 0;
+        const buyPrice = parseFloat(document.getElementById('fundsBuyPriceInput')?.value) || 0;
+        const gross = fundsInputMode === 'usd' ? rawAmt : rawAmt * buyPrice;
+        syncFeeInputToDefault('funds', gross);
         updateFundsModalPreview();
     } else {
+        const rawVal = parseFloat(document.getElementById('tradeInputAmount')?.value) || 0;
+        const asset = getActiveTradeAsset();
+        const price = getEffectiveSellPriceNative(asset);
+        const gross = tradeUnitMode === 'usd' ? rawVal : rawVal * price;
+        syncFeeInputToDefault('trade', gross);
         recalculateTradePreview();
     }
+}
+
+function onMethodSelectionChange(context) {
+    onBrokerSelectionChange(context);
+}
+
+function onWithdrawChannelChange() {
+    const gross = Math.max(0, parseFloat(document.getElementById('tradeInputAmount')?.value) || 0);
+    syncFeeInputToDefault('withdraw', gross);
+    recalculateTradePreview();
 }
 
 function calculateBrokerMethodFee(grossNative, brokerId, methodId, side = 'buy') {
@@ -1726,6 +1847,8 @@ function openAddFundsModal() {
     document.getElementById('fundsSearchResults').classList.add('hidden');
     document.getElementById('fundsAmountInput').value = '';
     document.getElementById('fundsBuyPriceInput').value = '';
+    const feeInp = document.getElementById('fundsCustomFeeInput');
+    if (feeInp) feeInp.value = '';
 
     onFundsAssetSelectChange(document.getElementById('fundsAssetSelect').value);
 
@@ -1766,6 +1889,21 @@ function setFundsInputMode(mode) {
     updateFundsModalPreview();
 }
 
+function buildCustomTickerCandidate(rawQuery) {
+    const cleanSym = String(rawQuery || '').trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
+    if (!cleanSym) return null;
+    return {
+        symbol: cleanSym,
+        ticker: cleanSym,
+        name: `${cleanSym} (Ticker personalizado / en vivo)`,
+        kind: 'stock',
+        category: 'sp500',
+        assetClass: 'acciones',
+        usdPrice: 0,
+        isCustomCandidate: true
+    };
+}
+
 let fundsSearchDebounce = null;
 function onFundsSearchInput() {
     const q = document.getElementById('fundsSearchInput').value.trim();
@@ -1782,14 +1920,12 @@ function onFundsSearchInput() {
         const currentQ = document.getElementById('fundsSearchInput').value.trim();
         if (currentQ !== q) return;
 
-        if (!candidates.length) {
-            resBox.innerHTML = `<div class="p-2.5 text-xs text-slate-400">Sin resultados para "${escapeHTML(q)}".</div>`;
-            resBox.classList.remove('hidden');
-            return;
-        }
+        const listToRender = candidates.length > 0
+            ? candidates
+            : [buildCustomTickerCandidate(q)].filter(Boolean);
 
         resBox.innerHTML = '';
-        candidates.forEach(cand => {
+        listToRender.forEach(cand => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-slate-900 transition cursor-pointer';
@@ -1798,7 +1934,7 @@ function onFundsSearchInput() {
                     <span class="text-xs font-extrabold text-white">${escapeHTML(cand.symbol)}</span>
                     <span class="text-xs text-slate-300 ml-1.5 truncate">${escapeHTML(cand.name)}</span>
                 </div>
-                <span class="text-[11px] font-bold text-sky-400 shrink-0">${cand.kind === 'crypto' ? 'Cripto' : 'Acción/ETF'}</span>
+                <span class="text-[11px] font-bold ${cand.isCustomCandidate ? 'text-emerald-400' : 'text-sky-400'} shrink-0">${cand.isCustomCandidate ? '+ Agregar' : (cand.kind === 'crypto' ? 'Cripto' : 'Acción/ETF')}</span>
             `;
             btn.onclick = async () => {
                 await ensureAssetInCatalog(cand);
@@ -1810,7 +1946,7 @@ function onFundsSearchInput() {
             resBox.appendChild(btn);
         });
         resBox.classList.remove('hidden');
-    }, 200);
+    }, 180);
 }
 
 async function onFundsAssetSelectChange(symbol) {
@@ -1823,6 +1959,8 @@ async function onFundsAssetSelectChange(symbol) {
     if (nativePrice > 0) {
         const dec = nativePrice < 0.01 ? 8 : (nativePrice < 10 ? 4 : 2);
         document.getElementById('fundsBuyPriceInput').value = nativePrice.toFixed(dec);
+    } else {
+        document.getElementById('fundsBuyPriceInput').value = '';
     }
     updateFundsModalPreview();
 }
@@ -1832,8 +1970,6 @@ function updateFundsModalPreview() {
     const asset = state.assets.find(a => a.symbol === sym);
     const rawAmt = parseFloat(document.getElementById('fundsAmountInput').value) || 0;
     const buyPrice = parseFloat(document.getElementById('fundsBuyPriceInput').value) || 0;
-    const brokerId = document.getElementById('fundsBrokerSelect')?.value || 'hapi';
-    const methodId = document.getElementById('fundsMethodSelect')?.value || 'tarjeta';
 
     const outEl = document.getElementById('fundsCalculatedValue');
     const feeEl = document.getElementById('fundsFeeDisplay');
@@ -1855,7 +1991,7 @@ function updateFundsModalPreview() {
         outEl.textContent = formatMoney(grossNative);
     }
 
-    const feeNative = calculateBrokerMethodFee(grossNative, brokerId, methodId, 'buy');
+    const feeNative = computeEffectiveFeeNative('funds', grossNative);
     feeEl.textContent = formatMoney(feeNative);
 }
 
@@ -1896,11 +2032,11 @@ async function saveAddedFundsToAsset() {
             grossNative = rawAmt * buyPrice;
         }
 
-        const feeNative = Number(calculateBrokerMethodFee(grossNative, brokerId, methodId, 'buy').toFixed(2));
+        const feeNative = Number(computeEffectiveFeeNative('funds', grossNative).toFixed(2));
 
         await fetchExactMarketPrice(asset);
+        const fx = getUsdToActiveCurrencyRate() || 1;
         if (!(Number(asset.usdPrice) > 0)) {
-            const fx = getUsdToActiveCurrencyRate() || 1;
             asset.usdPrice = buyPrice / fx;
         }
 
@@ -1915,9 +2051,10 @@ async function saveAddedFundsToAsset() {
         state.inversionesMes = Number(((Number(state.inversionesMes) || 0) + grossNative).toFixed(2));
 
         if (feeNative > 0) {
+            const feeModeTag = feeModes.funds === 'percent' ? '%' : '$';
             state.gastos.push({
                 id: 'fee-' + Date.now(),
-                name: `Comisión Compra ${asset.symbol} (${brokerObj?.name || 'Broker'} - ${methodObj?.label || methodId})`,
+                name: `Comisión Compra ${asset.symbol} (${brokerObj?.name || 'Broker'} - ${methodObj?.label || methodId} [${feeModeTag}])`,
                 amount: feeNative,
                 type: 'Variable'
             });
@@ -2031,14 +2168,12 @@ function onImportSearchInput() {
         const currentQ = document.getElementById('importSearchInput').value.trim();
         if (currentQ !== q) return;
 
-        if (!candidates.length) {
-            resBox.innerHTML = `<div class="p-2.5 text-xs text-slate-400">Sin coincidencias exactas para "${escapeHTML(q)}".</div>`;
-            resBox.classList.remove('hidden');
-            return;
-        }
+        const listToRender = candidates.length > 0
+            ? candidates
+            : [buildCustomTickerCandidate(q)].filter(Boolean);
 
         resBox.innerHTML = '';
-        candidates.forEach(cand => {
+        listToRender.forEach(cand => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-slate-800 transition cursor-pointer';
@@ -2047,7 +2182,7 @@ function onImportSearchInput() {
                     <span class="text-xs font-extrabold text-white">${escapeHTML(cand.symbol)}</span>
                     <span class="text-xs text-slate-300 ml-1.5 truncate">${escapeHTML(cand.name)}</span>
                 </div>
-                <span class="text-[11px] font-bold text-emerald-400 shrink-0">${cand.kind === 'crypto' ? 'Cripto' : 'Acción/ETF'}</span>
+                <span class="text-[11px] font-bold text-emerald-400 shrink-0">${cand.isCustomCandidate ? '+ Agregar' : (cand.kind === 'crypto' ? 'Cripto' : 'Acción/ETF')}</span>
             `;
             btn.onclick = async () => {
                 await ensureAssetInCatalog(cand);
@@ -2059,7 +2194,7 @@ function onImportSearchInput() {
             resBox.appendChild(btn);
         });
         resBox.classList.remove('hidden');
-    }, 200);
+    }, 180);
 }
 
 async function onImportAssetSelectChange(symbol) {
@@ -2738,81 +2873,112 @@ async function fetchExactMarketPrice(asset) {
     const yahooHosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
     for (const host of yahooHosts) {
         const yData = await fetchProxiedJson(
-            `https://${host}/v8/finance/chart/${encodeURIComponent(asset.symbol)}?interval=1d&range=1d`,
+            `https://${host}/v8/finance/chart/${encodeURIComponent(symUpper)}?range=1d&interval=1m`,
             3800
         );
-        const meta = yData?.chart?.result?.[0]?.meta;
-        if (meta && Number(meta.regularMarketPrice) > 0) {
-            const p = Number(meta.regularMarketPrice);
-            asset.usdPrice = p;
+        const price = Number(yData?.chart?.result?.[0]?.meta?.regularMarketPrice);
+        if (price > 0) {
+            asset.usdPrice = price;
             asset.priceVerified = true;
-            pwaUsdPriceCache[symUpper] = p;
+            pwaUsdPriceCache[symUpper] = price;
             return true;
         }
     }
 
-    const stooqSym = asset.symbol.toLowerCase().includes('.')
-        ? asset.symbol.toLowerCase()
-        : `${asset.symbol.toLowerCase()}.us`;
-    const csvText = await fetchProxiedText(`https://stooq.com/q/l/?s=${encodeURIComponent(stooqSym)}&f=sd2t2ohlcv&h&e=csv`, 3800);
-    if (csvText) {
-        const lines = csvText.trim().split(/\r?\n/);
+    const stooqTicker = symUpper.includes('.') ? symUpper.toLowerCase() : `${symUpper.toLowerCase()}.us`;
+    const stooqCsv = await fetchProxiedText(`https://stooq.com/q/l/?s=${encodeURIComponent(stooqTicker)}&f=sd2t2ohlcv&h&e=csv`, 3800);
+    if (stooqCsv) {
+        const lines = stooqCsv.trim().split('\n');
         if (lines.length >= 2) {
             const cols = lines[1].split(',');
-            const closeVal = parseFloat(cols[6]);
-            if (!isNaN(closeVal) && closeVal > 0) {
-                asset.usdPrice = closeVal;
+            const closePrice = parseFloat(cols[6]);
+            if (!isNaN(closePrice) && closePrice > 0) {
+                asset.usdPrice = closePrice;
                 asset.priceVerified = true;
-                pwaUsdPriceCache[symUpper] = closeVal;
+                pwaUsdPriceCache[symUpper] = closePrice;
                 return true;
             }
         }
     }
 
-    const fallbackUsd = Number(pwaUsdPriceCache[symUpper] || pwaUsdPriceCache[base]);
-    if (fallbackUsd > 0) {
-        asset.usdPrice = fallbackUsd;
+    const cached = Number(pwaUsdPriceCache[symUpper]);
+    if (cached > 0) {
+        asset.usdPrice = cached;
         asset.priceVerified = true;
         return true;
     }
-
-    return Number(asset.usdPrice) > 0;
+    return false;
 }
 
-async function refreshMarketPrices(isManual = false) {
+function updateMarketSyncBadge(statusText, isLive = true) {
+    const label = document.getElementById('marketSyncLabel');
+    const dot = document.getElementById('marketSyncDot');
+    const syncInfo = document.getElementById('marketLastSyncText');
+    if (label) label.textContent = statusText;
+    if (dot) {
+        dot.className = isLive
+            ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+            : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+    if (syncInfo) {
+        const curCode = getActiveCurrencyCode();
+        const fxRate = getUsdToActiveCurrencyRate();
+        const fxText = curCode === 'USD'
+            ? 'Moneda: USD'
+            : `Moneda: ${curCode} (1 USD = ${fxRate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ${curCode})`;
+        syncInfo.textContent = state.lastMarketSync
+            ? `${fxText} • Última sync: ${state.lastMarketSync} • S&P 500, Medicina, Agricultura, Semiconductores, Combustible, Robótica, IA y ETFs EE. UU. / Europa.`
+            : `${fxText} • Sincronizando precios en vivo • S&P 500, Medicina, Agricultura, Semiconductores, Combustible, Robótica, IA y ETFs EE. UU. / Europa.`;
+    }
+}
+
+async function refreshMarketPrices(showFeedback = false) {
     const icon = document.getElementById('iconRefreshMarket');
     if (icon) icon.classList.add('animate-spin');
+    updateMarketSyncBadge('Sincronizando...', true);
 
     await refreshLiveFxRates();
-    await fetchBatchedCoinGeckoMarkets(state.assets);
 
-    const selectedSym = document.getElementById('tradeAssetSelect')?.value;
-    const visibleSubset = getFilteredAssetsList().slice(0, 25);
-    const priorityAssets = state.assets.filter(a =>
-        a.symbol === 'SPY' ||
-        (Number(a.quantity) || 0) > 0 ||
-        a.symbol === selectedSym ||
-        visibleSubset.some(v => v.symbol === a.symbol)
-    );
+    try {
+        await fetchBatchedCoinGeckoMarkets(state.assets);
 
-    await Promise.all(priorityAssets.map(asset => fetchExactMarketPrice(asset)));
+        const heldOrPriority = state.assets.filter(a =>
+            (Number(a.quantity) || 0) > 0 ||
+            ['SPY', 'VOO', 'IVV', 'SPYM', 'VZ', 'LLY', 'ADM', 'NVDA', 'XOM', 'BOTZ', 'AIQ', 'VGK'].includes(a.symbol)
+        );
+        const batchSize = 4;
+        for (let i = 0; i < heldOrPriority.length; i += batchSize) {
+            const slice = heldOrPriority.slice(i, i + batchSize);
+            await Promise.allSettled(slice.map(a => fetchExactMarketPrice(a)));
+        }
 
-    state.lastMarketSync = new Date().toLocaleTimeString('es-ES', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-    });
-
-    if (icon) icon.classList.remove('animate-spin');
-    if (isManual) saveState();
-    renderAll();
+        state.lastMarketSync = new Date().toLocaleTimeString('es-ES', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        saveState();
+        refreshComputedPanelsOnly();
+        recalculateTradePreview();
+        updateMarketSyncBadge(marketSyncActive ? 'En vivo 30s' : 'Pausado', marketSyncActive);
+    } catch (_) {
+        updateMarketSyncBadge('Reintentando...', false);
+    } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        if (showFeedback) {
+            const selSym = document.getElementById('tradeAssetSelect')?.value;
+            if (selSym) pickAssetToTrade(selSym);
+        }
+    }
 }
 
 function startMarketAutoSync() {
     stopMarketAutoSync();
     if (!marketSyncActive) return;
     marketSyncTimer = setInterval(() => {
-        refreshMarketPrices(false);
+        if (marketSyncActive && !document.hidden) {
+            refreshMarketPrices(false);
+        }
     }, 30000);
 }
 
@@ -2826,96 +2992,100 @@ function stopMarketAutoSync() {
 function toggleMarketAutoSync() {
     marketSyncActive = !marketSyncActive;
     const btn = document.getElementById('btnToggleSync');
-    const dot = document.getElementById('marketSyncDot');
-    const lbl = document.getElementById('marketSyncLabel');
-
+    if (btn) btn.textContent = marketSyncActive ? 'Pausar 30s' : 'Reanudar 30s';
+    updateMarketSyncBadge(marketSyncActive ? 'En vivo 30s' : 'Pausado', marketSyncActive);
     if (marketSyncActive) {
+        refreshMarketPrices(false);
         startMarketAutoSync();
-        btn.textContent = 'Pausar 30s';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        lbl.textContent = 'En vivo 30s';
     } else {
         stopMarketAutoSync();
-        btn.textContent = 'Reanudar 30s';
-        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-        lbl.textContent = 'Pausado';
     }
 }
 
 // ==========================================
-// PANEL DE VENTA Y RETIRO
+// TRADING (VENDER Y RETIRAR)
 // ==========================================
-function setTradeSide(side) {
-    tradeSide = side === 'withdraw' ? 'withdraw' : 'sell';
-    const sellBtn = document.getElementById('btnTradeSell');
-    const wdBtn = document.getElementById('btnTradeWithdraw');
-    const submitBtn = document.getElementById('btnSubmitTrade');
-    const titleEl = document.getElementById('tradeCardTitle');
-    const assetRow = document.getElementById('tradeAssetRow');
-    const withdrawAssetRow = document.getElementById('withdrawAssetRow');
-    const withdrawChannelBox = document.getElementById('withdrawChannelBox');
-    const commissionAccordion = document.getElementById('tradeCommissionAccordion');
-    const customPriceRow = document.getElementById('tradeCustomPriceRow');
-    const metricsBox = document.getElementById('tradeAssetMetricsBox');
-    const unitRowButtons = document.getElementById('btnModeUnits')?.parentElement;
+function getActiveTradeAsset() {
+    const sym = document.getElementById('tradeAssetSelect').value;
+    return state.assets.find(a => a.symbol === sym) || state.assets[0];
+}
 
-    const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
-    sellBtn.className = inactiveCls;
-    wdBtn.className = inactiveCls;
-
-    if (tradeSide === 'sell') {
-        sellBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition cursor-pointer';
-        submitBtn.textContent = 'Confirmar Venta';
-        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer';
-        titleEl.textContent = 'Vender Activo';
-        assetRow.classList.remove('hidden');
-        if (withdrawAssetRow) withdrawAssetRow.classList.add('hidden');
-        if (withdrawChannelBox) withdrawChannelBox.classList.add('hidden');
-        if (commissionAccordion) commissionAccordion.classList.remove('hidden');
-        if (customPriceRow) customPriceRow.classList.remove('hidden');
-        metricsBox.classList.remove('hidden');
-        if (unitRowButtons) unitRowButtons.classList.remove('hidden');
-    } else {
-        wdBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white transition cursor-pointer';
-        submitBtn.textContent = 'Confirmar Retiro';
-        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer';
-        titleEl.textContent = 'Retirar Fondos';
-        assetRow.classList.add('hidden');
-        populateWithdrawAssetSelect();
-        if (withdrawAssetRow) withdrawAssetRow.classList.remove('hidden');
-        if (withdrawChannelBox) withdrawChannelBox.classList.remove('hidden');
-        if (commissionAccordion) commissionAccordion.classList.add('hidden');
-        if (customPriceRow) customPriceRow.classList.add('hidden');
-        metricsBox.classList.add('hidden');
-        if (unitRowButtons) unitRowButtons.classList.add('hidden');
-        setTradeUnitMode('usd');
+function getEffectiveSellPriceNative(asset) {
+    const livePrice = getAssetLiveNativePrice(asset);
+    const customInput = document.getElementById('tradeCustomPriceInput');
+    const customVal = customInput ? parseFloat(customInput.value) : NaN;
+    if (!isNaN(customVal) && customVal > 0) {
+        return customVal;
     }
+    return livePrice;
+}
 
+function resetTradePriceToLive() {
+    const asset = getActiveTradeAsset();
+    const livePrice = getAssetLiveNativePrice(asset);
+    const inp = document.getElementById('tradeCustomPriceInput');
+    if (inp) {
+        inp.value = '';
+        inp.placeholder = livePrice > 0 ? livePrice.toFixed(livePrice < 10 ? 4 : 2) : 'Precio en vivo';
+    }
     recalculateTradePreview();
 }
 
-function setTradeUnitMode(mode) {
-    tradeUnitMode = tradeSide === 'withdraw' ? 'usd' : mode;
-    const usdBtn = document.getElementById('btnModeUsd');
-    const unitBtn = document.getElementById('btnModeUnits');
-    const lbl = document.getElementById('tradeAmountLabel');
-    const sym = document.getElementById('tradeInputSymbol');
-    const secLbl = document.getElementById('tradeEstSecondaryLabel');
-    const activeCode = getActiveCurrencyCode();
+function setTradeSide(side) {
+    tradeSide = side;
+    const btnSell = document.getElementById('btnTradeSell');
+    const btnWd = document.getElementById('btnTradeWithdraw');
+    const title = document.getElementById('tradeCardTitle');
+    const assetRow = document.getElementById('tradeAssetRow');
+    const wdAssetRow = document.getElementById('withdrawAssetRow');
+    const customPriceRow = document.getElementById('tradeCustomPriceRow');
+    const metricsBox = document.getElementById('tradeAssetMetricsBox');
+    const wdChannelBox = document.getElementById('withdrawChannelBox');
+    const commissionAcc = document.getElementById('tradeCommissionAccordion');
+    const netLabel = document.getElementById('tradeNetLabel');
+    const submitBtn = document.getElementById('btnSubmitTrade');
+    const unitBtns = document.getElementById('btnModeUsd').parentElement;
 
-    if (tradeUnitMode === 'usd') {
-        usdBtn.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 cursor-pointer';
-        unitBtn.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 cursor-pointer';
-        lbl.textContent = tradeSide === 'withdraw' ? `Monto (${activeCode})` : `Monto (${activeCode})`;
-        sym.textContent = '$';
-        secLbl.textContent = 'Unidades estimadas:';
+    const isWithdraw = side === 'withdraw';
+
+    if (isWithdraw) {
+        btnWd.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white transition cursor-pointer';
+        btnSell.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+        title.textContent = 'Retirar Fondos';
+        assetRow.classList.add('hidden');
+        wdAssetRow.classList.remove('hidden');
+        customPriceRow.classList.add('hidden');
+        metricsBox.classList.add('hidden');
+        wdChannelBox.classList.remove('hidden');
+        commissionAcc.classList.add('hidden');
+        unitBtns.classList.add('hidden');
+        setTradeUnitMode('usd');
+        populateWithdrawAssetSelect();
+        const chId = document.getElementById('withdrawChannelSelect')?.value || 'bancaria';
+        if (WITHDRAW_CHANNEL_INFO[chId]) {
+            document.getElementById('withdrawChannelRateHint').textContent = WITHDRAW_CHANNEL_INFO[chId].hint;
+        }
+        netLabel.textContent = 'Fondos líquidos a recibir';
+        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer';
+        submitBtn.textContent = 'Confirmar Retiro';
     } else {
-        unitBtn.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 cursor-pointer';
-        usdBtn.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 cursor-pointer';
-        lbl.textContent = 'Cantidad de Unidades';
-        sym.textContent = '#';
-        secLbl.textContent = `Monto estimado (${activeCode}):`;
+        btnSell.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition cursor-pointer';
+        btnWd.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+        title.textContent = 'Vender Activo';
+        assetRow.classList.remove('hidden');
+        wdAssetRow.classList.add('hidden');
+        customPriceRow.classList.remove('hidden');
+        metricsBox.classList.remove('hidden');
+        wdChannelBox.classList.add('hidden');
+        commissionAcc.classList.remove('hidden');
+        unitBtns.classList.remove('hidden');
+        netLabel.textContent = 'Fondos líquidos a recibir';
+        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer';
+        submitBtn.textContent = 'Confirmar Venta';
     }
+
+    const grossInit = parseFloat(document.getElementById('tradeInputAmount')?.value) || 0;
+    syncFeeInputToDefault(isWithdraw ? 'withdraw' : 'trade', grossInit);
     recalculateTradePreview();
 }
 
@@ -2923,26 +3093,29 @@ function toggleTradeCommissionPanel() {
     tradeFeeOpen = !tradeFeeOpen;
     const body = document.getElementById('tradeFeeDropdownBody');
     const chev = document.getElementById('tradeFeeChevron');
-    body.classList.toggle('hidden', !tradeFeeOpen);
-    chev.style.transform = tradeFeeOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    if (body) body.classList.toggle('hidden', !tradeFeeOpen);
+    if (chev) chev.style.transform = tradeFeeOpen ? 'rotate(180deg)' : 'rotate(0deg)';
 }
 
-function getActiveTradeAsset() {
-    const sym = document.getElementById('tradeAssetSelect').value;
-    return state.assets.find(a => a.symbol === sym) || state.assets[0];
-}
+function setTradeUnitMode(mode) {
+    tradeUnitMode = mode;
+    const btnUsd = document.getElementById('btnModeUsd');
+    const btnUnits = document.getElementById('btnModeUnits');
+    const symEl = document.getElementById('tradeInputSymbol');
+    const lblEl = document.getElementById('tradeAmountLabel');
+    const curCode = getActiveCurrencyCode();
 
-function getEffectiveSellPriceNative(asset) {
-    const customVal = parseFloat(document.getElementById('tradeCustomPriceInput')?.value);
-    if (!isNaN(customVal) && customVal > 0) {
-        return customVal;
+    if (mode === 'usd') {
+        btnUsd.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 cursor-pointer';
+        btnUnits.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 cursor-pointer';
+        symEl.textContent = '$';
+        lblEl.textContent = `Monto (${curCode})`;
+    } else {
+        btnUnits.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 cursor-pointer';
+        btnUsd.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 cursor-pointer';
+        symEl.textContent = '#';
+        lblEl.textContent = 'Unidades';
     }
-    return getAssetLiveNativePrice(asset);
-}
-
-function resetTradePriceToLive() {
-    const inp = document.getElementById('tradeCustomPriceInput');
-    if (inp) inp.value = '';
     recalculateTradePreview();
 }
 
@@ -2951,51 +3124,78 @@ function setTradeMax() {
     const inputEl = document.getElementById('tradeInputAmount');
 
     if (tradeSide === 'withdraw') {
-        const wdSource = document.getElementById('withdrawAssetSelect')?.value || '__CASH__';
-        if (wdSource === '__CASH__') {
+        const wdSym = document.getElementById('withdrawAssetSelect')?.value || '__CASH__';
+        if (wdSym === '__CASH__') {
             inputEl.value = Math.max(0, bal.efectivoDisponible).toFixed(2);
         } else {
-            const asset = state.assets.find(a => a.symbol === wdSource);
-            const valNative = (Number(asset?.quantity) || 0) * getAssetLiveNativePrice(asset);
-            inputEl.value = Math.max(0, valNative).toFixed(2);
+            const wAsset = state.assets.find(a => a.symbol === wdSym);
+            const p = getAssetLiveNativePrice(wAsset);
+            inputEl.value = Math.max(0, (Number(wAsset?.quantity) || 0) * p).toFixed(2);
         }
+        syncFeeInputToDefault('withdraw', parseFloat(inputEl.value) || 0);
         recalculateTradePreview();
         return;
     }
 
     const asset = getActiveTradeAsset();
     if (!asset) return;
+    const qty = Number(asset.quantity) || 0;
     const price = getEffectiveSellPriceNative(asset);
-    const heldUnits = Number(asset.quantity) || 0;
-
     if (tradeUnitMode === 'usd') {
-        inputEl.value = (heldUnits * price).toFixed(2);
+        inputEl.value = (qty * price).toFixed(2);
+        syncFeeInputToDefault('trade', parseFloat(inputEl.value) || 0);
     } else {
-        inputEl.value = heldUnits.toString();
+        inputEl.value = qty > 0 ? qty.toString() : '0';
+        syncFeeInputToDefault('trade', qty * price);
     }
     recalculateTradePreview();
 }
 
+function pickAssetToTrade(symbol) {
+    const asset = state.assets.find(a => a.symbol === symbol);
+    if (!asset) return;
+    const sel = document.getElementById('tradeAssetSelect');
+    if (sel && sel.value !== symbol) {
+        sel.value = symbol;
+    }
+    const customPriceInp = document.getElementById('tradeCustomPriceInput');
+    if (customPriceInp) {
+        customPriceInp.value = '';
+    }
+    if (tradeSide !== 'sell') {
+        setTradeSide('sell');
+    }
+    recalculateTradePreview();
+    fetchExactMarketPrice(asset).then(() => {
+        if (document.getElementById('tradeAssetSelect')?.value === symbol) {
+            recalculateTradePreview();
+        }
+    });
+}
+
 function recalculateTradePreview() {
     const bal = computeBalances();
-    const rawVal = parseFloat(document.getElementById('tradeInputAmount').value) || 0;
+    const cashEl = document.getElementById('tradeAvailableCash');
+    if (cashEl) {
+        cashEl.textContent = formatMoney(bal.efectivoDisponible);
+        cashEl.className = bal.efectivoDisponible >= 0 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold';
+    }
+
+    const rawVal = parseFloat(document.getElementById('tradeInputAmount')?.value) || 0;
 
     if (tradeSide === 'withdraw') {
         const channelId = document.getElementById('withdrawChannelSelect')?.value || 'bancaria';
-        const chInfo = WITHDRAW_CHANNEL_INFO[channelId] || WITHDRAW_CHANNEL_INFO.bancaria;
         const hintEl = document.getElementById('withdrawChannelRateHint');
-        if (hintEl) hintEl.textContent = chInfo.hint;
+        if (hintEl && WITHDRAW_CHANNEL_INFO[channelId]) {
+            hintEl.textContent = WITHDRAW_CHANNEL_INFO[channelId].hint;
+        }
+        const gross = Math.max(0, rawVal);
+        const fee = computeEffectiveFeeNative('withdraw', gross);
+        const net = Math.max(0, gross - fee);
 
-        const grossNative = Math.max(0, rawVal);
-        const feeNative = calculateWithdrawChannelCommission(grossNative, channelId);
-        const netNative = Math.max(0, grossNative - feeNative);
-
-        const wdCommEl = document.getElementById('withdrawCommissionDisplay');
-        if (wdCommEl) wdCommEl.textContent = formatMoney(feeNative);
-
-        document.getElementById('tradeFeeBadge').textContent = formatMoney(feeNative);
-        document.getElementById('tradeNetLabel').textContent = 'Fondos líquidos a recibir';
-        document.getElementById('tradeNetTotal').textContent = formatMoney(netNative);
+        const wdFeeDisp = document.getElementById('withdrawCommissionDisplay');
+        if (wdFeeDisp) wdFeeDisp.textContent = formatMoney(fee);
+        document.getElementById('tradeNetTotal').textContent = formatMoney(net);
         return;
     }
 
@@ -3004,439 +3204,342 @@ function recalculateTradePreview() {
 
     const livePrice = getAssetLiveNativePrice(asset);
     const price = getEffectiveSellPriceNative(asset);
-    const heldUnits = Number(asset.quantity) || 0;
+    const qtyHeld = Number(asset.quantity) || 0;
 
     const refHint = document.getElementById('tradeLiveRefHint');
     if (refHint) {
-        refHint.textContent = `Referencia en vivo: ${livePrice > 0 ? formatMoney(livePrice, livePrice < 10 ? 4 : 2) : '$0.00'} (si dejas vacío o 0, usa este valor)`;
+        refHint.textContent = livePrice > 0
+            ? `Referencia en vivo: ${formatMoney(livePrice, livePrice < 10 ? 4 : 2)} (si dejas vacío o 0, usa este valor)`
+            : 'Referencia en vivo: $0.00 (escribe el precio de venta si aún no carga)';
     }
 
-    const brokerId = document.getElementById('tradeBrokerPreset')?.value || 'hapi';
-    const methodId = document.getElementById('tradeMethodSelect')?.value || 'tarjeta';
-
-    let grossNative = 0;
-    let estUnits = 0;
+    let gross = 0;
+    let units = 0;
 
     if (tradeUnitMode === 'usd') {
-        grossNative = rawVal;
-        estUnits = price > 0 ? (rawVal / price) : 0;
+        gross = Math.max(0, rawVal);
+        units = price > 0 ? gross / price : 0;
+        document.getElementById('tradeEstSecondaryLabel').textContent = 'Unidades estimadas:';
+        document.getElementById('tradeEstSecondaryVal').textContent = `${formatUnits(units)} ${asset.ticker}`;
     } else {
-        estUnits = rawVal;
-        grossNative = rawVal * price;
+        units = Math.max(0, rawVal);
+        gross = units * price;
+        document.getElementById('tradeEstSecondaryLabel').textContent = `Monto estimado (${getActiveCurrencyCode()}):`;
+        document.getElementById('tradeEstSecondaryVal').textContent = formatMoney(gross);
     }
 
-    const feeNative = calculateBrokerMethodFee(grossNative, brokerId, methodId, 'sell');
-    const netNative = Math.max(0, grossNative - feeNative);
+    const fee = computeEffectiveFeeNative('trade', gross);
+    const net = Math.max(0, gross - fee);
 
     document.getElementById('tradeEstPrice').textContent = price > 0 ? formatMoney(price, price < 10 ? 4 : 2) : '$0.00';
-    document.getElementById('tradeEstSecondaryVal').textContent = tradeUnitMode === 'usd'
-        ? `${formatUnits(estUnits)} ${asset.ticker}`
-        : formatMoney(grossNative);
-    document.getElementById('tradeCurrentPosition').textContent = `${formatUnits(heldUnits)} ${asset.ticker} (${formatMoney(heldUnits * livePrice)})`;
-    document.getElementById('tradeFeeBadge').textContent = formatMoney(feeNative);
-    document.getElementById('tradeNetLabel').textContent = 'Fondos líquidos a recibir';
-    document.getElementById('tradeNetTotal').textContent = formatMoney(netNative);
+    document.getElementById('tradeCurrentPosition').textContent = `${formatUnits(qtyHeld)} ${asset.ticker} (${formatMoney(qtyHeld * livePrice)})`;
+    document.getElementById('tradeFeeBadge').textContent = formatMoney(fee);
+    document.getElementById('tradeNetTotal').textContent = formatMoney(net);
 }
 
 function showTradeStatus(msg, isError = false) {
     const el = document.getElementById('tradeStatusMsg');
     if (!el) return;
     el.textContent = msg;
-    el.className = isError
-        ? 'text-xs font-semibold text-center text-rose-400'
-        : 'text-xs font-semibold text-center text-emerald-400';
+    el.className = `text-xs font-semibold text-center ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
     el.classList.remove('hidden');
 }
 
-async function submitTradeOrder() {
-    const bal = computeBalances();
-    const rawVal = parseFloat(document.getElementById('tradeInputAmount').value) || 0;
+function submitTradeOrder() {
+    const rawVal = parseFloat(document.getElementById('tradeInputAmount')?.value) || 0;
     if (!(rawVal > 0)) {
         showTradeStatus('Ingresa un monto o cantidad mayor a 0.', true);
         return;
     }
 
     if (tradeSide === 'withdraw') {
-        const wdSource = document.getElementById('withdrawAssetSelect')?.value || '__CASH__';
+        const wdSymbol = document.getElementById('withdrawAssetSelect')?.value || '__CASH__';
         const channelId = document.getElementById('withdrawChannelSelect')?.value || 'bancaria';
-        const chInfo = WITHDRAW_CHANNEL_INFO[channelId] || WITHDRAW_CHANNEL_INFO.bancaria;
-        const grossNative = rawVal;
-        const feeNative = Number(calculateWithdrawChannelCommission(grossNative, channelId).toFixed(2));
-        const netNative = Math.max(0, Number((grossNative - feeNative).toFixed(2)));
+        const channelObj = WITHDRAW_CHANNEL_INFO[channelId] || { label: 'Bancaria' };
+        const gross = rawVal;
+        const fee = Number(computeEffectiveFeeNative('withdraw', gross).toFixed(2));
+        const net = Math.max(0, gross - fee);
 
-        if (wdSource === '__CASH__') {
-            if (grossNative > bal.efectivoDisponible + 1e-6) {
-                showTradeStatus(`Liquidez insuficiente (${formatMoney(bal.efectivoDisponible)}).`, true);
+        if (wdSymbol === '__CASH__') {
+            const bal = computeBalances();
+            if (gross > bal.efectivoDisponible + 1e-6) {
+                showTradeStatus(`Liquidez disponible insuficiente (${formatMoney(bal.efectivoDisponible)}).`, true);
                 return;
             }
-            state.gastos.push({
-                id: 'exp-wd-' + Date.now(),
-                name: feeNative > 0
-                    ? `Retiro Efectivo (${chInfo.label}) + Comisión ${formatMoney(feeNative)}`
-                    : `Retiro Efectivo (${chInfo.label})`,
-                amount: Number((netNative + feeNative).toFixed(2)),
-                type: 'Variable'
+            state.ingresosExtras.push({
+                id: 'wd-' + Date.now(),
+                name: `Retiro Efectivo (${channelObj.label})`,
+                amount: -gross
             });
         } else {
-            const asset = state.assets.find(a => a.symbol === wdSource);
-            if (!asset) return;
-            await fetchExactMarketPrice(asset);
-            const price = getAssetLiveNativePrice(asset);
-            const heldUnits = Number(asset.quantity) || 0;
-            const heldVal = heldUnits * price;
-
-            if (!(price > 0) || grossNative > heldVal + 1e-4) {
-                showTradeStatus(`Saldo insuficiente en ${asset.symbol} (${formatMoney(heldVal)}).`, true);
+            const wAsset = state.assets.find(a => a.symbol === wdSymbol);
+            const livePrice = getAssetLiveNativePrice(wAsset);
+            const qtyHeld = Number(wAsset?.quantity) || 0;
+            const posVal = qtyHeld * livePrice;
+            if (!wAsset || !(livePrice > 0) || gross > posVal + 1e-6) {
+                showTradeStatus(`Saldo insuficiente en ${wdSymbol} (${formatMoney(posVal)}).`, true);
                 return;
             }
-
-            const unitsToSell = Math.min(heldUnits, grossNative / price);
-            asset.quantity = Math.max(0, heldUnits - unitsToSell);
-            if (asset.quantity === 0) asset.avgCost = 0;
-
-            if (feeNative > 0) {
-                state.gastos.push({
-                    id: 'fee-wd-' + Date.now(),
-                    name: `Comisión Retiro ${asset.symbol} (${chInfo.label})`,
-                    amount: feeNative,
-                    type: 'Variable'
-                });
+            const unitsToRemove = gross / livePrice;
+            wAsset.quantity = Math.max(0, qtyHeld - unitsToRemove);
+            if (wAsset.quantity <= 1e-9) {
+                wAsset.quantity = 0;
+                wAsset.avgCost = 0;
             }
+        }
+
+        if (fee > 0) {
+            state.gastos.push({
+                id: 'wdfee-' + Date.now(),
+                name: `Comisión Retiro ${wdSymbol === '__CASH__' ? 'Efectivo' : wdSymbol} (${channelObj.label})`,
+                amount: fee,
+                type: 'Variable'
+            });
         }
 
         document.getElementById('tradeInputAmount').value = '';
         saveState();
         renderAll();
-        populateWithdrawAssetSelect();
         recalculateTradePreview();
-        showTradeStatus(`Retiro procesado por ${chInfo.label}: líquido ${formatMoney(netNative)}${feeNative > 0 ? ` · Comisión ${formatMoney(feeNative)} en Gastos` : ''}.`);
+        showTradeStatus(`Retiro (${channelObj.label}) registrado. Líquido: ${formatMoney(net)}${fee > 0 ? ` · Comisión ${formatMoney(fee)} en Gastos` : ''}.`);
         return;
     }
 
     const asset = getActiveTradeAsset();
     if (!asset) return;
 
-    await fetchExactMarketPrice(asset);
     const price = getEffectiveSellPriceNative(asset);
-    const heldUnits = Number(asset.quantity) || 0;
-
     if (!(price > 0)) {
-        showTradeStatus('No se pudo obtener un precio válido para vender.', true);
+        showTradeStatus('Ingresa o espera un precio de venta válido mayor a 0.', true);
         return;
     }
 
-    const brokerId = document.getElementById('tradeBrokerPreset')?.value || 'hapi';
-    const methodId = document.getElementById('tradeMethodSelect')?.value || 'tarjeta';
-    const brokerObj = BROKER_PROFILES.find(b => b.id === brokerId);
-    const methodObj = BROKER_PAYMENT_METHODS.find(m => m.id === methodId);
-
-    let unitsToSell = 0;
-    let grossNative = 0;
+    const qtyHeld = Number(asset.quantity) || 0;
+    let units = 0;
+    let gross = 0;
 
     if (tradeUnitMode === 'usd') {
-        grossNative = rawVal;
-        unitsToSell = rawVal / price;
+        gross = rawVal;
+        units = gross / price;
     } else {
-        unitsToSell = rawVal;
-        grossNative = rawVal * price;
+        units = rawVal;
+        gross = units * price;
     }
 
-    if (unitsToSell > heldUnits + 1e-8) {
-        showTradeStatus(`Solo tienes ${formatUnits(heldUnits)} ${asset.ticker} acumulados.`, true);
+    if (units > qtyHeld + 1e-8) {
+        showTradeStatus(`No tienes suficientes unidades de ${asset.symbol} (disponible: ${formatUnits(qtyHeld)}).`, true);
         return;
     }
 
-    const actualUnits = Math.min(heldUnits, unitsToSell);
-    const actualGross = actualUnits * price;
-    const feeNative = Number(calculateBrokerMethodFee(actualGross, brokerId, methodId, 'sell').toFixed(2));
-    const netReceived = Math.max(0, Number((actualGross - feeNative).toFixed(2)));
+    const fee = Number(computeEffectiveFeeNative('trade', gross).toFixed(2));
+    const net = Math.max(0, gross - fee);
 
-    asset.quantity = Math.max(0, heldUnits - actualUnits);
-    if (asset.quantity === 0) asset.avgCost = 0;
-
-    if (feeNative > 0) {
-        state.gastos.push({
-            id: 'fee-sell-' + Date.now(),
-            name: `Comisión Venta ${asset.symbol} (${brokerObj?.name || 'Broker'} - ${methodObj?.label || methodId})`,
-            amount: feeNative,
-            type: 'Variable'
-        });
+    asset.quantity = Math.max(0, qtyHeld - units);
+    if (asset.quantity <= 1e-9) {
+        asset.quantity = 0;
+        asset.avgCost = 0;
     }
 
     state.ingresosExtras.push({
-        id: 'inc-sell-' + Date.now(),
-        name: `Venta ${asset.symbol} (${formatUnits(actualUnits)} ${asset.ticker})`,
-        amount: netReceived
+        id: 'sell-' + Date.now(),
+        name: `Venta ${asset.symbol} (${formatUnits(units)} ${asset.ticker})`,
+        amount: net
     });
 
-    state.historialInversionesMes.push({
-        id: 'tr-sell-' + Date.now(),
-        side: 'Venta',
-        symbol: asset.symbol,
-        units: actualUnits,
-        grossNative: actualGross,
-        feeNative
-    });
+    if (fee > 0) {
+        const brokerId = document.getElementById('tradeBrokerPreset')?.value || 'hapi';
+        const brokerObj = BROKER_PROFILES.find(b => b.id === brokerId);
+        state.gastos.push({
+            id: 'sellfee-' + Date.now(),
+            name: `Comisión Venta ${asset.symbol} (${brokerObj?.name || 'Broker'})`,
+            amount: fee,
+            type: 'Variable'
+        });
+    }
 
     document.getElementById('tradeInputAmount').value = '';
     saveState();
     renderAll();
     recalculateTradePreview();
-    showTradeStatus(`Vendiste ${formatUnits(actualUnits)} ${asset.ticker} · Líquido ${formatMoney(netReceived)}${feeNative > 0 ? ` · Comisión ${formatMoney(feeNative)} en Gastos` : ''}.`);
-}
-
-function pickAssetToTrade(symbol) {
-    const sel = document.getElementById('tradeAssetSelect');
-    if (sel && Array.from(sel.options).some(o => o.value === symbol)) {
-        sel.value = symbol;
-    }
-    const customPriceInp = document.getElementById('tradeCustomPriceInput');
-    if (customPriceInp) customPriceInp.value = '';
-    if (tradeSide !== 'sell') {
-        setTradeSide('sell');
-    } else {
-        recalculateTradePreview();
-    }
+    showTradeStatus(`Venta de ${formatUnits(units)} ${asset.ticker} ejecutada. Líquido: ${formatMoney(net)}${fee > 0 ? ` · Comisión ${formatMoney(fee)} en Gastos` : ''}.`);
 }
 
 // ==========================================
-// LISTA DE ACTIVOS EN TIEMPO REAL + BÚSQUEDA EXTERNA SI NO ESTÁ EN CATÁLOGO
+// CATÁLOGO DE ACTIVOS (CON BÚSQUEDA EN VIVO SI NO ESTÁ EN CATÁLOGO)
 // ==========================================
 function setAssetCategoryFilter(cat) {
-    assetCategoryFilter = cat || 'all';
+    assetCategoryFilter = cat;
     document.querySelectorAll('.cat-pill').forEach(btn => {
-        const isSel = btn.getAttribute('data-cat') === assetCategoryFilter;
-        btn.className = isSel
+        const active = btn.getAttribute('data-cat') === cat;
+        btn.className = active
             ? 'cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35 cursor-pointer'
             : 'cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer';
     });
-    renderAssetsListOnly();
+    renderAssetsCards();
 }
 
-function getFilteredAssetsList() {
-    const q = (document.getElementById('assetSearchInput')?.value || '').trim().toLowerCase();
+let catalogSearchTimeout = null;
+let liveExternalCatalogResults = [];
 
-    return state.assets.filter(a => {
+function onCatalogSearchInput() {
+    const q = (document.getElementById('assetSearchInput')?.value || '').trim();
+    renderAssetsCards();
+
+    clearTimeout(catalogSearchTimeout);
+    if (!q) {
+        liveExternalCatalogResults = [];
+        return;
+    }
+
+    catalogSearchTimeout = setTimeout(async () => {
+        const currentQ = (document.getElementById('assetSearchInput')?.value || '').trim();
+        if (currentQ !== q) return;
+
+        const cands = await searchRealCandidates(q);
+        const customCand = buildCustomTickerCandidate(q);
+        const combined = cands.length > 0 ? cands : (customCand ? [customCand] : []);
+
+        liveExternalCatalogResults = combined
+            .filter(c => !state.assets.some(a => a.symbol.toUpperCase() === c.symbol.toUpperCase()))
+            .map(c => ({
+                symbol: c.symbol,
+                ticker: c.ticker || c.symbol,
+                name: c.name || c.symbol,
+                kind: c.kind || 'stock',
+                category: c.category || 'sp500',
+                assetClass: c.assetClass || 'acciones',
+                quantity: 0,
+                avgCost: 0,
+                usdPrice: Number(c.usdPrice) || 0,
+                priceVerified: false,
+                isExternalResult: true
+            }));
+
+        renderAssetsCards();
+    }, 220);
+}
+
+async function addExternalAssetFromCatalog(symbol) {
+    const cand = liveExternalCatalogResults.find(x => x.symbol === symbol);
+    if (!cand) return;
+    await ensureAssetInCatalog(cand);
+    liveExternalCatalogResults = liveExternalCatalogResults.filter(x => x.symbol !== symbol);
+    renderAll();
+    pickAssetToTrade(symbol);
+}
+
+function renderAssetsCards() {
+    const container = document.getElementById('assetsCardsContainer');
+    const countLbl = document.getElementById('marketCatalogCountLabel');
+    if (!container) return;
+
+    const q = (document.getElementById('assetSearchInput')?.value || '').trim().toLowerCase();
+    const selectedSym = document.getElementById('tradeAssetSelect')?.value || '';
+
+    const filtered = state.assets.filter(a => {
         const qty = Number(a.quantity) || 0;
         if (assetCategoryFilter === 'holdings' && !(qty > 0)) return false;
-        if (assetCategoryFilter !== 'all' && assetCategoryFilter !== 'holdings') {
+        if (!['all', 'holdings'].includes(assetCategoryFilter)) {
             if (a.category !== assetCategoryFilter) return false;
         }
         if (!q) return true;
         return (
-            String(a.symbol || '').toLowerCase().includes(q) ||
-            String(a.ticker || '').toLowerCase().includes(q) ||
-            String(a.name || '').toLowerCase().includes(q)
+            a.symbol.toLowerCase().includes(q) ||
+            a.ticker.toLowerCase().includes(q) ||
+            a.name.toLowerCase().includes(q) ||
+            String(a.category || '').toLowerCase().includes(q)
         );
     });
-}
 
-let catalogExternalSearchTimer = null;
-let lastExternalSearchQuery = '';
-let externalSearchCandidates = [];
-let isSearchingExternalCatalog = false;
+    const externalToShow = q && !['holdings'].includes(assetCategoryFilter)
+        ? liveExternalCatalogResults
+        : [];
 
-function onCatalogSearchInput() {
-    const q = (document.getElementById('assetSearchInput')?.value || '').trim();
-    const localMatches = getFilteredAssetsList();
-    renderAssetsListOnly();
+    const totalDisplayed = filtered.length + externalToShow.length;
 
-    if (!q || q.length < 2) {
-        lastExternalSearchQuery = '';
-        externalSearchCandidates = [];
-        isSearchingExternalCatalog = false;
-        return;
-    }
-
-    if (localMatches.length > 0) {
-        return;
-    }
-
-    clearTimeout(catalogExternalSearchTimer);
-    catalogExternalSearchTimer = setTimeout(async () => {
-        const currentQ = (document.getElementById('assetSearchInput')?.value || '').trim();
-        if (currentQ !== q || getFilteredAssetsList().length > 0) return;
-
-        isSearchingExternalCatalog = true;
-        lastExternalSearchQuery = q;
-        renderAssetsListOnly();
-
-        const cands = await searchRealCandidates(q);
-        const afterQ = (document.getElementById('assetSearchInput')?.value || '').trim();
-        if (afterQ !== q) return;
-
-        if (!cands.length) {
-            const upperSym = q.toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
-            if (upperSym) {
-                externalSearchCandidates = [{
-                    symbol: upperSym,
-                    ticker: upperSym,
-                    name: `${upperSym} (Ticker en vivo)`,
-                    kind: 'stock',
-                    category: 'sp500',
-                    assetClass: 'acciones'
-                }];
-            } else {
-                externalSearchCandidates = [];
-            }
-        } else {
-            externalSearchCandidates = cands;
-        }
-
-        isSearchingExternalCatalog = false;
-        renderAssetsListOnly();
-    }, 260);
-}
-
-async function addAndSelectExternalAssetFromCatalog(index) {
-    const cand = externalSearchCandidates[index];
-    if (!cand) return;
-
-    const added = await ensureAssetInCatalog(cand);
-    if (!added) return;
-
-    const searchInp = document.getElementById('assetSearchInput');
-    if (searchInp) searchInp.value = '';
-    externalSearchCandidates = [];
-    lastExternalSearchQuery = '';
-
-    populateAssetSelectElement('tradeAssetSelect', added.symbol);
-    renderAll();
-    pickAssetToTrade(added.symbol);
-    showTradeStatus(`Activo ${added.symbol} agregado al catálogo con precio en vivo.`);
-}
-
-function renderAssetsListOnly() {
-    const container = document.getElementById('assetsCardsContainer');
-    const countLabel = document.getElementById('marketCatalogCountLabel');
-    if (!container) return;
-
-    const filtered = getFilteredAssetsList();
-    if (countLabel) {
-        countLabel.textContent = `Mostrando ${filtered.length} de ${state.assets.length} activos (S&P 500, Sectores, ETFs y Cripto)`;
+    if (countLbl) {
+        const activeCode = getActiveCurrencyCode();
+        countLbl.textContent = q
+            ? `Mostrando ${totalDisplayed} resultados para "${q}" (${activeCode})`
+            : `Mostrando ${filtered.length} de ${state.assets.length} activos (S&P 500, Sectores, ETFs y Cripto)`;
     }
 
     container.innerHTML = '';
 
-    if (filtered.length === 0) {
-        const q = (document.getElementById('assetSearchInput')?.value || '').trim();
-        const box = document.createElement('div');
-        box.className = 'p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3';
-
-        if (!q) {
-            box.innerHTML = `<p class="text-xs text-slate-400 text-center">No hay activos que coincidan con el filtro seleccionado.</p>`;
-            container.appendChild(box);
-            return;
-        }
-
-        if (isSearchingExternalCatalog && lastExternalSearchQuery === q) {
-            box.innerHTML = `<p class="text-xs text-sky-300 font-semibold text-center">Buscando "${escapeHTML(q)}" en mercados en vivo...</p>`;
-            container.appendChild(box);
-            return;
-        }
-
-        const candsToShow = externalSearchCandidates.length > 0
-            ? externalSearchCandidates
-            : [{
-                symbol: q.toUpperCase().replace(/[^A-Z0-9.\-]/g, '') || q.toUpperCase(),
-                ticker: q.toUpperCase().replace(/[^A-Z0-9.\-]/g, '') || q.toUpperCase(),
-                name: `${q.toUpperCase()} (Consultar precio en vivo)`,
-                kind: 'stock',
-                category: 'sp500',
-                assetClass: 'acciones'
-            }];
-
-        if (!externalSearchCandidates.length) {
-            externalSearchCandidates = candsToShow;
-        }
-
-        box.innerHTML = `<p class="text-xs text-slate-300 font-semibold">"${escapeHTML(q)}" no estaba en el catálogo local. Agrégalo aquí mismo:</p>`;
-        const listDiv = document.createElement('div');
-        listDiv.className = 'space-y-2';
-
-        candsToShow.forEach((cand, idx) => {
-            const row = document.createElement('div');
-            row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-700/80';
-            row.innerHTML = `
-                <div class="min-w-0">
-                    <div class="text-xs font-extrabold text-white">${escapeHTML(cand.symbol)}</div>
-                    <div class="text-[11px] text-slate-400 truncate">${escapeHTML(cand.name)}</div>
-                </div>
-                <button type="button" onclick="addAndSelectExternalAssetFromCatalog(${idx})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 cursor-pointer">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                    <span>Agregar</span>
-                </button>
-            `;
-            listDiv.appendChild(row);
-        });
-
-        box.appendChild(listDiv);
-        container.appendChild(box);
-        safeRenderIcons();
+    if (totalDisplayed === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay activos que coincidan con el filtro.</p>`;
         return;
     }
 
-    const fragment = document.createDocumentFragment();
-    filtered.slice(0, 80).forEach(a => {
+    filtered.forEach(a => {
         const qty = Number(a.quantity) || 0;
         const price = getAssetLiveNativePrice(a);
-        const avgCost = Number(a.avgCost) || 0;
-        const marketVal = qty * price;
-        const costVal = qty * avgCost;
-        const pnl = marketVal - costVal;
-        const pnlPct = costVal > 0 ? ((pnl / costVal) * 100) : 0;
-        const hasPos = qty > 0;
+        const val = qty * price;
+        const isSelected = a.symbol === selectedSym;
 
         const row = document.createElement('div');
         row.onclick = () => pickAssetToTrade(a.symbol);
-        row.className = `p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${
-            hasPos
-                ? 'bg-slate-950/95 border-sky-500/35 hover:border-sky-400'
-                : 'bg-slate-950/60 border-slate-800/80 hover:border-slate-700'
+        row.className = `p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+            isSelected
+                ? 'bg-sky-500/10 border-sky-500/45'
+                : 'bg-slate-950/85 border-slate-800/90 hover:border-slate-700'
         }`;
 
         row.innerHTML = `
             <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                    <span class="text-sm font-extrabold text-white">${escapeHTML(a.symbol)}</span>
-                    ${hasPos ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${formatUnits(qty)} ${escapeHTML(a.ticker)}</span>` : ''}
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHTML(a.symbol)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold uppercase">${escapeHTML(a.category || a.kind)}</span>
+                    ${qty > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">${formatUnits(qty)} ${escapeHTML(a.ticker)}</span>` : ''}
                 </div>
-                <p class="text-xs text-slate-400 truncate">${escapeHTML(a.name)}</p>
+                <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHTML(a.name)}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <div class="text-right">
-                    <div class="text-sm font-extrabold text-white">${price > 0 ? formatMoney(price, price < 10 ? 4 : 2) : '$0.00'}</div>
-                    ${hasPos
-                        ? `<div class="text-[11px] font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(marketVal)} (${pnl >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)</div>`
-                        : `<div class="text-[11px] text-slate-500">Sin posición</div>`
-                    }
+            <div class="flex items-center gap-1.5 shrink-0">
+                <div class="text-right mr-1">
+                    <div class="text-xs sm:text-sm font-extrabold text-sky-300">${price > 0 ? formatMoney(price, price < 10 ? 4 : 2) : '$0.00'}</div>
+                    ${qty > 0 ? `<div class="text-[11px] font-bold text-emerald-400">${formatMoney(val)}</div>` : `<div class="text-[10px] text-slate-500">Sin posición</div>`}
                 </div>
-                ${hasPos ? `
-                    <div class="flex flex-col gap-1" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openEditHoldingModal('${escapeHTML(a.symbol)}')" title="Editar posición" class="p-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 transition cursor-pointer">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="clearHoldingPosition('${escapeHTML(a.symbol)}', event)" title="Borrar posición" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
+                ${qty > 0 ? `
+                    <button type="button" onclick="event.stopPropagation(); openEditHoldingModal('${escapeHTML(a.symbol)}')" title="Editar cantidad o precio promedio" class="p-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 transition cursor-pointer">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="clearHoldingPosition('${escapeHTML(a.symbol)}', event)" title="Borrar posición" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
                 ` : ''}
             </div>
         `;
-        fragment.appendChild(row);
+        container.appendChild(row);
     });
 
-    container.appendChild(fragment);
+    externalToShow.forEach(ext => {
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-xl border border-emerald-500/35 bg-emerald-950/20 flex items-center justify-between gap-2';
+        row.innerHTML = `
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs sm:text-sm font-extrabold text-emerald-300">${escapeHTML(ext.symbol)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-semibold uppercase">Externo / En vivo</span>
+                </div>
+                <p class="text-xs text-slate-300 truncate mt-0.5">${escapeHTML(ext.name)}</p>
+            </div>
+            <button type="button" onclick="addExternalAssetFromCatalog('${escapeHTML(ext.symbol)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 cursor-pointer">
+                Agregar
+            </button>
+        `;
+        container.appendChild(row);
+    });
+
     safeRenderIcons();
 }
 
 // ==========================================
-// SIMULADOR DE CRECIMIENTO DE PORTAFOLIO
+// SIMULADOR DE PORTAFOLIO Y PROYECCIÓN DE AHORRO
 // ==========================================
 function setSimRate(rate) {
     const inp = document.getElementById('simAnnualRate');
     if (inp) {
-        inp.value = String(rate);
+        inp.value = rate;
         renderPortfolioSimulator();
     }
 }
@@ -3446,10 +3549,10 @@ function renderPortfolioSimulator() {
     if (!tbody) return;
 
     const bal = computeBalances();
-    const startVal = Math.max(0, bal.portfolioTotal);
-    const monthlyAdd = Math.max(0, parseFloat(document.getElementById('simMonthlyContrib')?.value) || 0);
-    const annualRatePct = Math.max(0, parseFloat(document.getElementById('simAnnualRate')?.value) || 0);
-    const rMonthly = (annualRatePct / 100) / 12;
+    const startVal = bal.portfolioTotal;
+    const monthlyContrib = Math.max(0, parseFloat(document.getElementById('simMonthlyContrib')?.value) || 0);
+    const annualRate = Math.max(0, parseFloat(document.getElementById('simAnnualRate')?.value) || 0) / 100;
+    const monthlyRate = annualRate / 12;
 
     const horizons = [
         { label: '1 Año', months: 12 },
@@ -3460,39 +3563,85 @@ function renderPortfolioSimulator() {
 
     tbody.innerHTML = '';
     horizons.forEach(h => {
-        let fv = startVal;
-        for (let m = 1; m <= h.months; m++) {
-            fv = fv * (1 + rMonthly) + monthlyAdd;
+        let futureVal = startVal;
+        for (let m = 0; m < h.months; m++) {
+            futureVal = (futureVal + monthlyContrib) * (1 + monthlyRate);
         }
-        const totalCap = startVal + (monthlyAdd * h.months);
-        const gain = fv - totalCap;
+        const totalCapital = startVal + (monthlyContrib * h.months);
+        const estGain = futureVal - totalCapital;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="py-2.5 px-3 font-bold text-white">${h.label}</td>
+            <td class="py-2.5 px-3 text-slate-300">${formatMoney(totalCapital)}</td>
+            <td class="py-2.5 px-3 font-semibold text-emerald-400">+${formatMoney(estGain)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-sky-400">${formatMoney(futureVal)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function renderSavingsProjection() {
+    const tbody = document.getElementById('ahorroProjectionTable');
+    if (!tbody) return;
+
+    const sav = computeSavingsSummary();
+    const startBal = sav.totalCurrentSavings;
+    const monthlyContrib = sav.totalMonthlyContribution;
+    const annualRate = sav.weightedApr / 100;
+    const monthlyRate = annualRate / 12;
+
+    const badgeApr = document.getElementById('ahorroAvgAprBadge');
+    if (badgeApr) badgeApr.textContent = `${sav.weightedApr.toFixed(1)}% Anual Prom.`;
+
+    const yr1El = document.getElementById('ahorroYear1Badge');
+    let yr1Proj = startBal;
+    for (let m = 0; m < 12; m++) {
+        yr1Proj = (yr1Proj + monthlyContrib) * (1 + monthlyRate);
+    }
+    if (yr1El) yr1El.textContent = `1 Año: ${formatMoney(yr1Proj)}`;
+
+    const horizons = [
+        { label: '6 Meses', months: 6 },
+        { label: '1 Año', months: 12 },
+        { label: '3 Años', months: 36 },
+        { label: '5 Años', months: 60 }
+    ];
+
+    tbody.innerHTML = '';
+    horizons.forEach(h => {
+        let futureVal = startBal;
+        for (let m = 0; m < h.months; m++) {
+            futureVal = (futureVal + monthlyContrib) * (1 + monthlyRate);
+        }
+        const totalCap = startBal + (monthlyContrib * h.months);
+        const yieldEst = futureVal - totalCap;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td class="py-2.5 px-3 font-bold text-white">${h.label}</td>
             <td class="py-2.5 px-3 text-slate-300">${formatMoney(totalCap)}</td>
-            <td class="py-2.5 px-3 font-semibold ${gain >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${gain >= 0 ? '+' : ''}${formatMoney(gain)}</td>
-            <td class="py-2.5 px-3 text-right font-extrabold text-sky-400">${formatMoney(fv)}</td>
+            <td class="py-2.5 px-3 font-semibold text-emerald-400">+${formatMoney(yieldEst)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-amber-400">${formatMoney(futureVal)}</td>
         `;
         tbody.appendChild(tr);
     });
 }
 
 // ==========================================
-// METAS FINANCIERAS (PANEL INLINE COLAPSABLE + METAS EN GRANDE)
+// METAS FINANCIERAS
 // ==========================================
 function syncGoalFormDrawerUI() {
     const drawer = document.getElementById('goalCreatorDrawer');
-    const labelEl = document.getElementById('labelToggleGoalForm');
-    const iconEl = document.getElementById('iconToggleGoalForm');
+    const label = document.getElementById('labelToggleGoalForm');
     if (!drawer) return;
 
-    drawer.classList.toggle('hidden', !goalFormExpanded);
-    if (labelEl) {
-        labelEl.textContent = goalFormExpanded ? 'Minimizar' : 'Agregar Meta';
-    }
-    if (iconEl) {
-        iconEl.setAttribute('data-lucide', goalFormExpanded ? 'chevron-up' : 'plus');
+    if (goalFormExpanded) {
+        drawer.classList.remove('hidden');
+        if (label) label.textContent = 'Ocultar Formulario';
+    } else {
+        drawer.classList.add('hidden');
+        if (label) label.textContent = 'Agregar Meta';
     }
     safeRenderIcons();
 }
@@ -3510,183 +3659,202 @@ function toggleGoalFormPanel() {
 
 function collapseGoalFormPanel() {
     goalFormExpanded = false;
-    const errEl = document.getElementById('goalFormErrorMsg');
-    if (errEl) errEl.classList.add('hidden');
     syncGoalFormDrawerUI();
 }
 
-function getAssetsWithBalance() {
+function getHeldAssetsForGoals() {
     return state.assets.filter(a => (Number(a.quantity) || 0) > 0);
 }
 
-function getAssetsWithBalanceByClass(assetClass) {
-    return getAssetsWithBalance().filter(a => inferAssetClass(a) === assetClass);
-}
-
-function getAvailableAmountForSource(topGroup, subAssetSymbol = '') {
+function getGoalSourceValue(row) {
     const bal = computeBalances();
-    if (topGroup === 'efectivo') {
+    const sav = computeSavingsSummary();
+
+    if (row.topGroup === 'efectivo') {
         return Math.max(0, bal.efectivoDisponible);
     }
-    if (topGroup === 'ahorro') {
-        return Math.max(0, bal.ahorroTotal);
+    if (row.topGroup === 'ahorro') {
+        return Math.max(0, sav.totalCurrentSavings);
     }
-    if (['acciones', 'etf', 'crypto'].includes(topGroup)) {
-        const list = getAssetsWithBalanceByClass(topGroup);
-        const asset = list.find(a => a.symbol === subAssetSymbol) || list[0];
-        if (!asset) return 0;
-        return Math.max(0, (Number(asset.quantity) || 0) * getAssetLiveNativePrice(asset));
+    if (row.topGroup === 'inversiones_total') {
+        return Math.max(0, bal.portfolioTotal);
+    }
+    if (row.topGroup === 'activo') {
+        const held = getHeldAssetsForGoals();
+        const chosen = held.find(a => a.symbol === row.subAssetSymbol) || held[0];
+        if (!chosen) return 0;
+        return Math.max(0, (Number(chosen.quantity) || 0) * getAssetLiveNativePrice(chosen));
     }
     return 0;
 }
 
-function rebalanceGoalPercentagesTo100() {
-    const n = goalDraftRows.length;
-    if (n === 0) return;
-    if (n === 1) {
+function rebalanceDraftPercentagesTo100(changedIndex = -1) {
+    if (!Array.isArray(goalDraftRows) || goalDraftRows.length === 0) return;
+    if (goalDraftRows.length === 1) {
         goalDraftRows[0].percentage = 100;
         return;
     }
-    const base = Math.floor(100 / n);
-    let rem = 100 - base * n;
-    goalDraftRows.forEach((r, idx) => {
-        r.percentage = base + (idx < rem ? 1 : 0);
+
+    if (changedIndex >= 0 && changedIndex < goalDraftRows.length) {
+        const clamped = Math.max(0, Math.min(100, Number(goalDraftRows[changedIndex].percentage) || 0));
+        goalDraftRows[changedIndex].percentage = clamped;
+        const remainder = Math.max(0, 100 - clamped);
+        const otherIndices = goalDraftRows.map((_, idx) => idx).filter(idx => idx !== changedIndex);
+        const baseShare = Math.floor(remainder / otherIndices.length);
+        let leftover = remainder - (baseShare * otherIndices.length);
+
+        otherIndices.forEach(idx => {
+            const extra = leftover > 0 ? 1 : 0;
+            if (leftover > 0) leftover -= 1;
+            goalDraftRows[idx].percentage = baseShare + extra;
+        });
+        return;
+    }
+
+    const count = goalDraftRows.length;
+    const base = Math.floor(100 / count);
+    let rem = 100 - (base * count);
+    goalDraftRows.forEach(r => {
+        const add = rem > 0 ? 1 : 0;
+        if (rem > 0) rem -= 1;
+        r.percentage = base + add;
     });
 }
 
-function renderGoalDraftRows() {
+function addGoalDraftRow() {
+    const held = getHeldAssetsForGoals();
+    goalDraftRows.push({
+        topGroup: held.length > 0 ? 'activo' : 'ahorro',
+        subAssetSymbol: held[0]?.symbol || '',
+        percentage: 0
+    });
+    rebalanceDraftPercentagesTo100(-1);
+    renderGoalDraftRows();
+}
+
+function removeGoalDraftRow(index) {
+    if (goalDraftRows.length <= 1) return;
+    goalDraftRows.splice(index, 1);
+    rebalanceDraftPercentagesTo100(-1);
+    renderGoalDraftRows();
+}
+
+function onGoalDraftGroupChange(index, newGroup) {
+    const row = goalDraftRows[index];
+    if (!row) return;
+    row.topGroup = newGroup;
+    if (newGroup === 'activo') {
+        const held = getHeldAssetsForGoals();
+        row.subAssetSymbol = held[0]?.symbol || '';
+    } else {
+        row.subAssetSymbol = '';
+    }
+    renderGoalDraftRows();
+}
+
+function onGoalDraftSubAssetChange(index, newSymbol) {
+    const row = goalDraftRows[index];
+    if (!row) return;
+    row.subAssetSymbol = newSymbol;
+    renderGoalDraftRows();
+}
+
+function onGoalDraftPctInput(index, rawVal) {
+    const row = goalDraftRows[index];
+    if (!row) return;
+    row.percentage = parseFloat(rawVal) || 0;
+    rebalanceDraftPercentagesTo100(index);
+    renderGoalDraftRows(index);
+}
+
+function computeGoalCurrentAllocated(goal) {
+    const rows = Array.isArray(goal.sources) ? goal.sources : [];
+    return rows.reduce((sum, r) => {
+        const pct = Math.max(0, Number(r.percentage) || 0) / 100;
+        return sum + (getGoalSourceValue(r) * pct);
+    }, 0);
+}
+
+function renderGoalDraftRows(preserveFocusIndex = -1) {
     const container = document.getElementById('goalDraftRowsContainer');
+    const badge = document.getElementById('goalAllocationSumBadge');
     if (!container) return;
 
-    if (!Array.isArray(goalDraftRows) || goalDraftRows.length === 0) {
-        goalDraftRows = [{ topGroup: 'efectivo', subAssetSymbol: '', percentage: 100 }];
+    const heldAssets = getHeldAssetsForGoals();
+    const totalPct = goalDraftRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0);
+
+    if (badge) {
+        const isExact100 = Math.abs(totalPct - 100) < 0.01;
+        badge.textContent = `Suma: ${Math.round(totalPct)}%`;
+        badge.className = isExact100
+            ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+            : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
     }
 
-    const activeCode = getActiveCurrencyCode();
     container.innerHTML = '';
-    let sumPct = 0;
-
     goalDraftRows.forEach((row, idx) => {
-        sumPct += Number(row.percentage) || 0;
-        const needsSub = ['acciones', 'etf', 'crypto'].includes(row.topGroup);
-        const subList = needsSub ? getAssetsWithBalanceByClass(row.topGroup) : [];
-        if (needsSub && subList.length > 0 && !subList.some(a => a.symbol === row.subAssetSymbol)) {
-            row.subAssetSymbol = subList[0].symbol;
-        }
-        const avail = getAvailableAmountForSource(row.topGroup, row.subAssetSymbol);
+        const sourceAvail = getGoalSourceValue(row);
+        const allocatedVal = sourceAvail * ((Number(row.percentage) || 0) / 100);
 
-        const div = document.createElement('div');
-        div.className = 'p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5';
+        const box = document.createElement('div');
+        box.className = 'p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5';
 
-        div.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                <div class="sm:col-span-5">
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Fuente #${idx + 1}</label>
-                    <select onchange="onGoalDraftTopGroupChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-violet-400">
+        const subSelectHtml = row.topGroup === 'activo'
+            ? (heldAssets.length > 0
+                ? `<select onchange="onGoalDraftSubAssetChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-sky-300 focus:outline-none focus:border-violet-400">
+                    ${heldAssets.map(a => `<option value="${escapeHTML(a.symbol)}" ${row.subAssetSymbol === a.symbol ? 'selected' : ''}>${escapeHTML(a.symbol)} — ${escapeHTML(a.name)} (${formatMoney((Number(a.quantity) || 0) * getAssetLiveNativePrice(a))})</option>`).join('')}
+                   </select>`
+                : `<p class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-2">No tienes activos con saldo actualmente.</p>`)
+            : '';
+
+        box.innerHTML = `
+            <div class="grid grid-cols-12 gap-2 items-center">
+                <div class="col-span-7 sm:col-span-8">
+                    <select onchange="onGoalDraftGroupChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-violet-400">
                         <option value="efectivo" ${row.topGroup === 'efectivo' ? 'selected' : ''}>Efectivo Disponible</option>
-                        <option value="ahorro" ${row.topGroup === 'ahorro' ? 'selected' : ''}>Ahorro</option>
-                        <option value="acciones" ${row.topGroup === 'acciones' ? 'selected' : ''}>Acciones (con saldo)</option>
-                        <option value="etf" ${row.topGroup === 'etf' ? 'selected' : ''}>ETF (con saldo)</option>
-                        <option value="crypto" ${row.topGroup === 'crypto' ? 'selected' : ''}>Criptomonedas (con saldo)</option>
+                        <option value="ahorro" ${row.topGroup === 'ahorro' ? 'selected' : ''}>Ahorros</option>
+                        <option value="inversiones_total" ${row.topGroup === 'inversiones_total' ? 'selected' : ''}>Inversiones (Todo el Portafolio)</option>
+                        <option value="activo" ${row.topGroup === 'activo' ? 'selected' : ''}>Activos (Con Saldo)</option>
                     </select>
                 </div>
-
-                <div class="sm:col-span-4 ${needsSub ? '' : 'hidden'}">
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Activo con saldo</label>
-                    ${subList.length > 0
-                        ? `<select onchange="onGoalDraftSubAssetChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-sky-300 focus:outline-none focus:border-violet-400">
-                            ${subList.map(a => `<option value="${escapeHTML(a.symbol)}" ${a.symbol === row.subAssetSymbol ? 'selected' : ''}>${escapeHTML(a.symbol)} (${formatUnits(a.quantity)} ${escapeHTML(a.ticker)})</option>`).join('')}
-                           </select>`
-                        : `<div class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-2">Sin activos con saldo en este rubro</div>`
-                    }
+                <div class="col-span-3 sm:col-span-3 relative">
+                    <input
+                        type="number"
+                        data-draft-pct-idx="${idx}"
+                        step="1"
+                        min="0"
+                        max="100"
+                        value="${row.percentage}"
+                        oninput="onGoalDraftPctInput(${idx}, this.value)"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-2.5 pr-6 py-2 text-xs font-extrabold text-violet-300 focus:outline-none focus:border-violet-400"
+                    >
+                    <span class="absolute right-2 top-2 text-xs font-bold text-violet-400">%</span>
                 </div>
-
-                <div class="${needsSub ? 'sm:col-span-2' : 'sm:col-span-5'}">
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Porcentaje (%)</label>
-                    <div class="relative">
-                        <input type="number" min="0" max="100" step="1" value="${row.percentage}" oninput="onGoalDraftPctChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-2.5 pr-6 py-2 text-xs font-extrabold text-violet-300 focus:outline-none focus:border-violet-400">
-                        <span class="absolute right-2 top-2 text-xs font-bold text-violet-400">%</span>
-                    </div>
-                </div>
-
-                <div class="sm:col-span-1 flex sm:justify-end pt-4 sm:pt-0">
+                <div class="col-span-2 sm:col-span-1 flex justify-end">
                     ${goalDraftRows.length > 1
                         ? `<button type="button" onclick="removeGoalDraftRow(${idx})" title="Quitar fuente" class="p-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                            </button>`
-                        : `<span class="text-[10px] text-slate-600 font-bold">100%</span>`
-                    }
+                        : `<span class="text-[10px] font-bold text-slate-500 px-1">100%</span>`}
                 </div>
             </div>
-
-            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5 border-t border-slate-800/70">
-                <span>Saldo disponible en fuente (${activeCode}):</span>
-                <strong class="text-emerald-400">${formatMoney(avail)}</strong>
+            ${subSelectHtml}
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                <span>Disponible en fuente: <strong class="text-slate-200">${formatMoney(sourceAvail)}</strong></span>
+                <span>Aporta a meta: <strong class="text-emerald-400">${formatMoney(allocatedVal)}</strong></span>
             </div>
         `;
-        container.appendChild(div);
+        container.appendChild(box);
     });
 
-    const badge = document.getElementById('goalAllocationSumBadge');
-    if (badge) {
-        const rounded = Math.round(sumPct * 100) / 100;
-        const is100 = Math.abs(rounded - 100) < 0.01;
-        badge.textContent = `Suma: ${rounded}%`;
-        badge.className = is100
-            ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-            : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-    }
-
     safeRenderIcons();
-}
 
-function onGoalDraftTopGroupChange(idx, topGroup) {
-    if (!goalDraftRows[idx]) return;
-    goalDraftRows[idx].topGroup = topGroup;
-    if (['acciones', 'etf', 'crypto'].includes(topGroup)) {
-        const list = getAssetsWithBalanceByClass(topGroup);
-        goalDraftRows[idx].subAssetSymbol = list[0]?.symbol || '';
-    } else {
-        goalDraftRows[idx].subAssetSymbol = '';
+    if (preserveFocusIndex >= 0) {
+        const targetInput = container.querySelector(`[data-draft-pct-idx="${preserveFocusIndex}"]`);
+        if (targetInput && document.activeElement !== targetInput) {
+            targetInput.focus();
+        }
     }
-    renderGoalDraftRows();
-}
-
-function onGoalDraftSubAssetChange(idx, sym) {
-    if (!goalDraftRows[idx]) return;
-    goalDraftRows[idx].subAssetSymbol = sym;
-    renderGoalDraftRows();
-}
-
-function onGoalDraftPctChange(idx, val) {
-    if (!goalDraftRows[idx]) return;
-    const num = parseFloat(val);
-    goalDraftRows[idx].percentage = isNaN(num) ? 0 : Math.max(0, Math.min(100, num));
-
-    let sum = 0;
-    goalDraftRows.forEach(r => { sum += Number(r.percentage) || 0; });
-    const badge = document.getElementById('goalAllocationSumBadge');
-    if (badge) {
-        const rounded = Math.round(sum * 100) / 100;
-        const is100 = Math.abs(rounded - 100) < 0.01;
-        badge.textContent = `Suma: ${rounded}%`;
-        badge.className = is100
-            ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-            : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-    }
-}
-
-function addGoalDraftRow() {
-    goalDraftRows.push({ topGroup: 'ahorro', subAssetSymbol: '', percentage: 0 });
-    rebalanceGoalPercentagesTo100();
-    renderGoalDraftRows();
-}
-
-function removeGoalDraftRow(idx) {
-    if (goalDraftRows.length <= 1) return;
-    goalDraftRows.splice(idx, 1);
-    rebalanceGoalPercentagesTo100();
-    renderGoalDraftRows();
 }
 
 function saveNewGoal() {
@@ -3697,22 +3865,27 @@ function saveNewGoal() {
     const name = (nameEl?.value || '').trim();
     const target = parseFloat(targetEl?.value) || 0;
 
-    if (!name || !(target > 0)) {
+    if (!name) {
         if (errEl) {
-            errEl.textContent = 'Ingresa un nombre para la meta y un monto objetivo mayor a 0.';
+            errEl.textContent = 'Escribe un nombre para tu meta.';
             errEl.classList.remove('hidden');
         }
         return;
     }
 
-    const sumPct = goalDraftRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0);
-    if (Math.abs(sumPct - 100) > 0.05) {
-        rebalanceGoalPercentagesTo100();
+    if (!(target > 0)) {
+        if (errEl) {
+            errEl.textContent = 'Ingresa un monto objetivo mayor a $0.00.';
+            errEl.classList.remove('hidden');
+        }
+        return;
     }
 
-    const allocations = goalDraftRows.map(r => ({
+    rebalanceDraftPercentagesTo100(-1);
+
+    const cleanSources = goalDraftRows.map(r => ({
         topGroup: r.topGroup,
-        subAssetSymbol: r.subAssetSymbol || '',
+        subAssetSymbol: r.topGroup === 'activo' ? r.subAssetSymbol : '',
         percentage: Number(r.percentage) || 0
     }));
 
@@ -3720,13 +3893,12 @@ function saveNewGoal() {
         id: 'goal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
         name,
         target,
-        allocations
+        sources: cleanSources
     });
 
-    if (nameEl) nameEl.value = '';
-    if (targetEl) targetEl.value = '';
     if (errEl) errEl.classList.add('hidden');
-
+    nameEl.value = '';
+    targetEl.value = '';
     goalDraftRows = [{ topGroup: 'efectivo', subAssetSymbol: '', percentage: 100 }];
     goalFormExpanded = false;
 
@@ -3735,113 +3907,93 @@ function saveNewGoal() {
     renderGoalsList();
 }
 
-function deleteGoal(id) {
-    state.metas = state.metas.filter(g => g.id !== id);
+function deleteGoal(goalId) {
+    state.metas = state.metas.filter(g => g.id !== goalId);
     saveState();
     renderGoalsList();
 }
 
-function getSourceLabel(topGroup, subAssetSymbol) {
-    if (topGroup === 'efectivo') return 'Efectivo Disponible';
-    if (topGroup === 'ahorro') return 'Ahorro';
-    if (topGroup === 'acciones') return `Acciones (${subAssetSymbol || 'Activo'})`;
-    if (topGroup === 'etf') return `ETF (${subAssetSymbol || 'ETF'})`;
-    if (topGroup === 'crypto') return `Cripto (${subAssetSymbol || 'Cripto'})`;
-    return 'Fuente';
-}
-
-function computeGoalProgress(goal) {
-    const target = Math.max(1, Number(goal.target) || 1);
-    const allocs = Array.isArray(goal.allocations) && goal.allocations.length > 0
-        ? goal.allocations
-        : [{ topGroup: 'efectivo', subAssetSymbol: '', percentage: 100 }];
-
-    let contributed = 0;
-    const breakdown = allocs.map(al => {
-        const pct = Math.max(0, Number(al.percentage) || 0);
-        const sliceTarget = target * (pct / 100);
-        const sourceAvail = getAvailableAmountForSource(al.topGroup, al.subAssetSymbol);
-        const applied = Math.min(sliceTarget, sourceAvail);
-        contributed += applied;
-        return {
-            label: getSourceLabel(al.topGroup, al.subAssetSymbol),
-            pct,
-            sliceTarget,
-            applied,
-            sourceAvail
-        };
-    });
-
-    const pctComplete = Math.min(100, (contributed / target) * 100);
-    return {
-        contributed,
-        target,
-        remaining: Math.max(0, target - contributed),
-        pctComplete,
-        breakdown
-    };
-}
-
 function renderGoalsList() {
-    const container = document.getElementById('activeGoalsList');
+    const listEl = document.getElementById('activeGoalsList');
     const countBadge = document.getElementById('activeGoalsCountBadge');
-    if (!container) return;
+    if (!listEl) return;
 
+    const goals = Array.isArray(state.metas) ? state.metas : [];
     if (countBadge) {
-        countBadge.textContent = `${state.metas.length} ${state.metas.length === 1 ? 'meta' : 'metas'}`;
+        countBadge.textContent = `${goals.length} ${goals.length === 1 ? 'meta' : 'metas'}`;
     }
 
-    if (!state.metas.length) {
-        container.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs sm:text-sm text-slate-400">Aún no has creado metas financieras. Pulsa "Agregar Meta" arriba para comenzar.</div>`;
+    if (goals.length === 0) {
+        listEl.innerHTML = `
+            <div class="glass-card rounded-2xl p-6 text-center space-y-2 border-slate-800">
+                <p class="text-sm font-bold text-slate-300">Aún no tienes metas financieras creadas</p>
+                <p class="text-xs text-slate-400">Pulsa <strong class="text-violet-300">Agregar Meta</strong> arriba para asignar fuentes y porcentajes al 100%.</p>
+            </div>
+        `;
         return;
     }
 
-    container.innerHTML = '';
-    state.metas.forEach(goal => {
-        const prog = computeGoalProgress(goal);
+    listEl.innerHTML = '';
+    goals.forEach(g => {
+        const target = Math.max(0.01, Number(g.target) || 0);
+        const allocated = computeGoalCurrentAllocated(g);
+        const pctProgress = Math.min(100, Math.max(0, (allocated / target) * 100));
+        const remaining = Math.max(0, target - allocated);
+
+        const groupLabels = {
+            efectivo: 'Efectivo Disponible',
+            ahorro: 'Ahorros',
+            inversiones_total: 'Inversiones (Portafolio)',
+            activo: 'Activo'
+        };
+
+        const chipsHtml = (g.sources || []).map(s => {
+            const label = s.topGroup === 'activo'
+                ? `Activo ${escapeHTML(s.subAssetSymbol || '')}`
+                : (groupLabels[s.topGroup] || s.topGroup);
+            const srcAmt = getGoalSourceValue(s) * ((Number(s.percentage) || 0) / 100);
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300">
+                <strong class="text-violet-300">${Number(s.percentage) || 0}%</strong> ${label} <span class="text-emerald-400 font-semibold">(${formatMoney(srcAmt)})</span>
+            </span>`;
+        }).join('');
+
         const card = document.createElement('div');
-        card.className = 'glass-card rounded-2xl p-5 sm:p-6 border-violet-500/35 space-y-4 shadow-lg shadow-violet-950/20';
-
-        const chipsHtml = prog.breakdown.map(b => `
-            <div class="flex items-center justify-between text-xs bg-slate-950/90 px-3.5 py-2.5 rounded-xl border border-slate-800/90">
-                <span class="text-slate-200 font-semibold">${escapeHTML(b.label)} <strong class="text-violet-300">(${b.pct}%)</strong></span>
-                <span class="text-emerald-400 font-extrabold">${formatMoney(b.applied)} <span class="text-slate-500 font-normal">/ ${formatMoney(b.sliceTarget)}</span></span>
-            </div>
-        `).join('');
-
+        card.className = 'glass-card rounded-2xl p-4 sm:p-5 border-violet-500/25 space-y-3';
         card.innerHTML = `
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-violet-500/20 text-violet-300 border border-violet-500/35">Meta Activa</span>
-                        <span class="text-sm sm:text-base font-extrabold text-emerald-400">${prog.pctComplete.toFixed(1)}% completado</span>
-                    </div>
-                    <h4 class="text-lg sm:text-xl font-extrabold text-white mt-1.5 truncate">${escapeHTML(goal.name)}</h4>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-                        Asignado: <strong class="text-emerald-400">${formatMoney(prog.contributed)}</strong> de <strong class="text-white">${formatMoney(prog.target)}</strong> • Falta: <strong class="text-amber-300">${formatMoney(prog.remaining)}</strong>
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h4 class="text-base font-extrabold text-white">${escapeHTML(g.name)}</h4>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Acumulado: <strong class="text-emerald-400">${formatMoney(allocated)}</strong> de <strong class="text-white">${formatMoney(target)}</strong>
+                        ${remaining > 0 ? ` • Faltan <strong class="text-amber-300">${formatMoney(remaining)}</strong>` : ' • <strong class="text-emerald-400">¡Meta completada!</strong>'}
                     </p>
                 </div>
-                <button type="button" onclick="deleteGoal('${goal.id}')" title="Eliminar meta" class="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-800 cursor-pointer shrink-0">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 text-xs font-extrabold">
+                        ${pctProgress.toFixed(1)}%
+                    </span>
+                    <button type="button" onclick="deleteGoal('${g.id}')" title="Eliminar meta" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="w-full h-3.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-violet-500 via-sky-400 to-emerald-400 transition-all duration-300" style="width: ${prog.pctComplete.toFixed(1)}%"></div>
+            <div class="w-full h-2.5 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
+                <div class="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-300" style="width: ${pctProgress.toFixed(2)}%"></div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
                 ${chipsHtml}
             </div>
         `;
-        container.appendChild(card);
+        listEl.appendChild(card);
     });
 
     safeRenderIcons();
 }
 
 // ==========================================
-// CIERRE DE MES & RESPALDO JSON
+// CIERRE DE MES Y RESPALDO JSON
 // ==========================================
 function openCloseMonthModal() {
     const bal = computeBalances();
@@ -3863,10 +4015,20 @@ function closeCloseMonthModal() {
 }
 
 function confirmCloseMonth() {
-    state.saldoAnterior = 0.00;
+    const sav = computeSavingsSummary();
+    state.savingsAccounts = sav.accounts.map(acc => ({
+        id: acc.id,
+        name: acc.name,
+        salaryPct: acc.salaryPct,
+        annualPct: acc.annualPct,
+        balancePrev: Number(acc.balancePrev) || 0,
+        isDefault: Boolean(acc.isDefault)
+    }));
+
+    state.saldoAnterior = 0;
     state.ingresosExtras = [];
     state.gastos = state.gastos.filter(g => g.type === 'Fijo');
-    state.inversionesMes = 0.00;
+    state.inversionesMes = 0;
     state.historialInversionesMes = [];
 
     saveState();
@@ -3890,16 +4052,12 @@ function closeBackupModal() {
 }
 
 function exportJsonData() {
-    const payload = {
-        exportedAt: new Date().toISOString(),
-        version: 'v16',
-        state
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const dataStr = JSON.stringify(state, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `finanzas-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `respaldo-finanzas-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -3908,6 +4066,7 @@ function exportJsonData() {
     const fb = document.getElementById('backupModalFeedback');
     if (fb) {
         fb.textContent = 'Respaldo JSON descargado correctamente.';
+        fb.className = 'text-xs text-center font-semibold text-emerald-400';
         fb.classList.remove('hidden');
     }
 }
@@ -3915,38 +4074,27 @@ function exportJsonData() {
 function importJsonData(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
-
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = function (e) {
         try {
-            const parsed = JSON.parse(String(e.target.result || ''));
-            const incoming = parsed && parsed.state ? parsed.state : parsed;
-            if (!incoming || typeof incoming !== 'object') return;
-
-            state = {
-                ...getDefaultState(),
-                ...incoming,
-                ingresosExtras: Array.isArray(incoming.ingresosExtras) ? incoming.ingresosExtras : [],
-                gastos: Array.isArray(incoming.gastos) ? incoming.gastos : [],
-                historialInversionesMes: Array.isArray(incoming.historialInversionesMes) ? incoming.historialInversionesMes : [],
-                savingsAccounts: Array.isArray(incoming.savingsAccounts) && incoming.savingsAccounts.length > 0
-                    ? incoming.savingsAccounts
-                    : getDefaultSavingsAccounts(),
-                assets: Array.isArray(incoming.assets) && incoming.assets.length > 0
-                    ? incoming.assets
-                    : buildFullDefaultAssets(),
-                metas: Array.isArray(incoming.metas) ? incoming.metas : []
-            };
-            saveState();
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('JSON inválido');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            loadState();
             renderAll();
-
             const fb = document.getElementById('backupModalFeedback');
             if (fb) {
-                fb.textContent = 'Datos importados y guardados con éxito.';
+                fb.textContent = 'Datos importados correctamente.';
+                fb.className = 'text-xs text-center font-semibold text-emerald-400';
                 fb.classList.remove('hidden');
             }
-        } catch (err) {
-            console.warn('Error importando JSON:', err);
+        } catch (_) {
+            const fb = document.getElementById('backupModalFeedback');
+            if (fb) {
+                fb.textContent = 'Error: archivo JSON no válido.';
+                fb.className = 'text-xs text-center font-semibold text-rose-400';
+                fb.classList.remove('hidden');
+            }
         }
     };
     reader.readAsText(file);
@@ -3954,54 +4102,72 @@ function importJsonData(event) {
 }
 
 // ==========================================
-// RENDERIZADO PRINCIPAL
+// RENDER GENERAL
 // ==========================================
 function refreshComputedPanelsOnly() {
+    const bal = computeBalances();
     updateRegionCurrencyHeaderLabel();
     updateManualSavingsButtonLabel();
 
-    const bal = computeBalances();
-    const activeCode = getActiveCurrencyCode();
-
     const cashEl = document.getElementById('topAvailableCash');
-    const heroCard = document.getElementById('cashHeroCard');
-    const heroTitle = document.getElementById('cashHeroTitle');
-    const heroIconBox = document.getElementById('cashHeroIconBox');
-    const heroSubLabel = document.getElementById('cashStatusSubLabel');
-    const isNegative = bal.efectivoDisponible < -1e-6;
+    const cashCard = document.getElementById('cashHeroCard');
+    const cashTitle = document.getElementById('cashHeroTitle');
+    const cashSub = document.getElementById('cashStatusSubLabel');
+    const cashIconBox = document.getElementById('cashHeroIconBox');
+    const carryLine = document.getElementById('topCarryoverLine');
+    const formulaLine = document.getElementById('topFormulaLine');
+    const curCode = getActiveCurrencyCode();
 
-    cashEl.textContent = formatMoney(bal.efectivoDisponible);
-    if (isNegative) {
-        cashEl.className = 'text-2xl sm:text-3xl font-extrabold text-rose-400 tracking-tight break-words';
-        if (heroCard) heroCard.className = 'glass-card rounded-2xl p-4 sm:p-5 border-rose-500/45';
-        if (heroTitle) heroTitle.className = 'text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-300';
-        if (heroIconBox) heroIconBox.className = 'w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0';
-        if (heroSubLabel) {
-            heroSubLabel.textContent = `Déficit mensual en ${activeCode} (gastos/aportes superan ingresos)`;
-            heroSubLabel.className = 'text-[11px] text-rose-400 font-semibold';
-        }
-    } else {
-        cashEl.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight break-words';
-        if (heroCard) heroCard.className = 'glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/35';
-        if (heroTitle) heroTitle.className = 'text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-300';
-        if (heroIconBox) heroIconBox.className = 'w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0';
-        if (heroSubLabel) {
-            heroSubLabel.textContent = `Saldo disponible en ${activeCode}`;
-            heroSubLabel.className = 'text-[11px] text-emerald-400 font-medium';
-        }
+    const isDeficit = bal.efectivoDisponible < 0;
+
+    if (cashEl) {
+        cashEl.textContent = formatMoney(bal.efectivoDisponible);
+        cashEl.className = isDeficit
+            ? 'text-2xl sm:text-3xl font-extrabold text-rose-400 tracking-tight break-words'
+            : 'text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight break-words';
     }
 
-    document.getElementById('topCarryoverLine').textContent =
-        `Flujo del mes en ${activeCode} (excluye saldo previo de ahorro y portafolio acumulado)`;
+    if (cashCard) {
+        cashCard.className = isDeficit
+            ? 'glass-card rounded-2xl p-4 sm:p-5 border-rose-500/40'
+            : 'glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/35';
+    }
 
-    document.getElementById('topFormulaLine').textContent =
-        `(Salario fijo ${formatMoney(bal.salarioFijo)} + Extras ${formatMoney(bal.extrasIncome)}) − Ahorro mes (${formatMoney(bal.ahorroMonthly)}) − Inv. Mes (${formatMoney(bal.inversionesMes)}) − Gastos (${formatMoney(bal.totalExpenses)})`;
+    if (cashTitle) {
+        cashTitle.className = isDeficit
+            ? 'text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-300'
+            : 'text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-300';
+    }
+
+    if (cashIconBox) {
+        cashIconBox.className = isDeficit
+            ? 'w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0'
+            : 'w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0';
+    }
+
+    if (carryLine) {
+        carryLine.textContent = `Flujo del mes en ${curCode} (excluye saldo previo de ahorro y portafolio acumulado)`;
+        carryLine.className = isDeficit
+            ? 'text-xs font-semibold text-rose-300 break-words'
+            : 'text-xs font-semibold text-amber-300 break-words';
+    }
+
+    if (formulaLine) {
+        formulaLine.textContent = `(Salario fijo ${formatMoney(bal.salarioFijo)} + Extras ${formatMoney(bal.extrasIncome)}) − Ahorro mes (${formatMoney(bal.ahorroMonthly)}) − Inv. Mes (${formatMoney(bal.inversionesMes)}) − Gastos (${formatMoney(bal.totalExpenses)})`;
+    }
+
+    if (cashSub) {
+        cashSub.textContent = isDeficit
+            ? `Déficit mensual en ${curCode} (gastos/aportes superan ingresos)`
+            : `Saldo disponible en ${curCode}`;
+        cashSub.className = isDeficit ? 'text-[11px] text-rose-400 font-medium' : 'text-[11px] text-emerald-400 font-medium';
+    }
 
     document.getElementById('kpiTotalIncome').textContent = formatMoney(bal.totalIncome);
     document.getElementById('kpiIncomeSub').textContent = `Fijo ${formatMoney(bal.salarioFijo)} + Extras ${formatMoney(bal.extrasIncome)}`;
 
     document.getElementById('kpiTotalExpenses').textContent = formatMoney(bal.totalExpenses);
-    document.getElementById('kpiExpensesSub').textContent = `${state.gastos.length} gastos (Fijos ${formatMoney(bal.fixedExpenses)} + Var ${formatMoney(bal.variableExpenses)})`;
+    document.getElementById('kpiExpensesSub').textContent = `${state.gastos.length} gastos (Fijos ${formatMoney(bal.fixedExpenses)} + V...)`;
 
     document.getElementById('kpiPortfolioVal').textContent = formatMoney(bal.portfolioTotal);
     document.getElementById('kpiPortfolioSub').textContent = `${bal.activeHoldingsCount} activos con saldo`;
@@ -4013,140 +4179,83 @@ function refreshComputedPanelsOnly() {
     document.getElementById('ingresosTabTotalBadge').textContent = `Total: ${formatMoney(bal.totalIncome)}`;
 
     document.getElementById('gastosTabTotalBadge').textContent = `Total: ${formatMoney(bal.totalExpenses)}`;
-    document.getElementById('gastosSummaryBreakdown').textContent =
-        `Fijos ${formatMoney(bal.fixedExpenses)} + Variables ${formatMoney(bal.variableExpenses)} • Comisiones de brokers o retiros en ${activeCode}.`;
+    const gastosBreakEl = document.getElementById('gastosSummaryBreakdown');
+    if (gastosBreakEl) {
+        gastosBreakEl.textContent = `Fijos ${formatMoney(bal.fixedExpenses)} + Variables ${formatMoney(bal.variableExpenses)} • Comisiones de brokers o retiros en ${curCode}.`;
+    }
 
     document.getElementById('invTotalValueDisplay').textContent = formatMoney(bal.portfolioTotal);
     document.getElementById('invMonthFlowDisplay').textContent = formatMoney(bal.inversionesMes);
 
-    const pnl = bal.portfolioTotal - bal.portfolioCost;
-    const pnlPct = bal.portfolioCost > 0 ? ((pnl / bal.portfolioCost) * 100) : 0;
+    const pnlAmt = bal.portfolioTotal - bal.portfolioCost;
+    const pnlPct = bal.portfolioCost > 0 ? (pnlAmt / bal.portfolioCost) * 100 : 0;
     const pnlEl = document.getElementById('invTotalPnLDisplay');
-    pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnl >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`;
-    pnlEl.className = `text-lg sm:text-xl font-extrabold mt-0.5 ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
-    const syncTxt = document.getElementById('marketLastSyncText');
-    if (syncTxt) {
-        syncTxt.textContent = state.lastMarketSync
-            ? `Última sincronización en vivo (${activeCode}): ${state.lastMarketSync} • Posiciones acumulativas mes a mes.`
-            : `Posiciones acumulativas mes a mes (${activeCode}) • S&P 500, Medicina, Agricultura, Semiconductores, Combustible, Robótica, IA y ETFs EE. UU. / Europa.`;
+    if (pnlEl) {
+        const sign = pnlAmt >= 0 ? '+' : '';
+        pnlEl.textContent = `${sign}${formatMoney(pnlAmt)} (${sign}${pnlPct.toFixed(2)}%)`;
+        pnlEl.className = pnlAmt >= 0 ? 'text-lg sm:text-xl font-extrabold text-emerald-400 mt-0.5' : 'text-lg sm:text-xl font-extrabold text-rose-400 mt-0.5';
     }
 
-    document.getElementById('tradeAvailableCash').textContent = formatMoney(bal.efectivoDisponible);
     document.getElementById('ahorroHeaderTitle').textContent = `Ahorro Total: ${formatMoney(bal.ahorroTotal)}`;
-    document.getElementById('ahorroAvgAprBadge').textContent = `${bal.weightedApr.toFixed(1)}% Anual Prom.`;
     document.getElementById('ahorroBaseSalaryRef').textContent = formatMoney(bal.salarioFijo);
     document.getElementById('ahorroMonthlyAmt').textContent = formatMoney(bal.ahorroMonthly);
     document.getElementById('ahorroPctInline').textContent = `${bal.ahorroMonthlyPct.toFixed(1)}%`;
     document.getElementById('ahorroWithdrawAvailLabel').textContent = formatMoney(bal.ahorroTotal);
 
-    const sav = computeSavingsSummary();
-    const tbody = document.getElementById('ahorroProjectionTable');
-    tbody.innerHTML = '';
-
-    const periods = [
-        { label: '1 Año', months: 12 },
-        { label: '3 Años', months: 36 },
-        { label: '5 Años', months: 60 },
-        { label: '10 Años', months: 120 }
-    ];
-
-    periods.forEach((p, idx) => {
-        let projected = 0;
-        let principal = 0;
-
-        sav.accounts.forEach(acc => {
-            const rMonthly = (acc.annualPct / 100) / 12;
-            let accVal = acc.balancePrev;
-            for (let m = 1; m <= p.months; m++) {
-                accVal = accVal * (1 + rMonthly) + acc.monthlyContrib;
-            }
-            projected += accVal;
-            principal += acc.balancePrev + (acc.monthlyContrib * p.months);
-        });
-
-        const yieldEarned = projected - principal;
-
-        if (idx === 0) {
-            document.getElementById('ahorroYear1Badge').textContent = `1 Año: ${formatMoney(projected)}`;
-        }
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td class="py-2.5 px-3 font-bold text-white">${p.label}</td>
-            <td class="py-2.5 px-3 text-slate-300">${formatMoney(principal)}</td>
-            <td class="py-2.5 px-3 font-semibold text-emerald-400">+${formatMoney(yieldEarned)}</td>
-            <td class="py-2.5 px-3 text-right font-extrabold text-amber-300">${formatMoney(projected)}</td>
-        `;
-        tbody.appendChild(tr);
-    });
-
     renderPortfolioSimulator();
-    if (!document.getElementById('panel-metas')?.classList.contains('hidden')) {
-        syncGoalFormDrawerUI();
-        renderGoalDraftRows();
-        renderGoalsList();
-    }
+    renderSavingsProjection();
+    updateMarketSyncBadge(marketSyncActive ? 'En vivo 30s' : 'Pausado', marketSyncActive);
 }
 
 function renderAll() {
-    const activeEl = document.activeElement;
-    const isEditingSavingsInput = Boolean(
-        activeEl &&
-        activeEl.closest &&
-        activeEl.closest('#savingsAccountsList') &&
-        (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')
-    );
-
     refreshComputedPanelsOnly();
 
-    const extraList = document.getElementById('extraIncomesList');
-    extraList.innerHTML = '';
-    if (!state.ingresosExtras.length) {
-        extraList.innerHTML = `<p class="text-xs text-slate-500 py-1">No hay ingresos extras registrados este mes.</p>`;
+    const extrasList = document.getElementById('extraIncomesList');
+    extrasList.innerHTML = '';
+    if (state.ingresosExtras.length === 0) {
+        extrasList.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay ingresos extras registrados este mes.</p>`;
     } else {
-        state.ingresosExtras.forEach(inc => {
+        state.ingresosExtras.forEach(item => {
+            const isNegative = (Number(item.amount) || 0) < 0;
             const row = document.createElement('div');
-            row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-slate-800/80';
+            row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800/80';
             row.innerHTML = `
                 <div class="min-w-0">
-                    <p class="text-sm font-semibold text-white truncate">${escapeHTML(inc.name)}</p>
-                    <span class="text-[11px] text-emerald-400 font-medium">Ingreso Extra</span>
+                    <p class="text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</p>
+                    <span class="text-[11px] ${isNegative ? 'text-amber-400' : 'text-emerald-400'} font-medium">${isNegative ? 'Retiro / Ajuste' : 'Ingreso Extra'}</span>
                 </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <span class="text-sm font-extrabold text-emerald-400">+${formatMoney(inc.amount)}</span>
-                    <button type="button" onclick="deleteExtraIncome('${inc.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-sm font-bold ${isNegative ? 'text-amber-400' : 'text-emerald-400'}">${isNegative ? '' : '+'}${formatMoney(item.amount)}</span>
+                    <button type="button" onclick="deleteExtraIncome('${item.id}')" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </div>
             `;
-            extraList.appendChild(row);
+            extrasList.appendChild(row);
         });
     }
 
     const expContainer = document.getElementById('expensesListContainer');
     expContainer.innerHTML = '';
-    if (!state.gastos.length) {
-        expContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay gastos registrados este mes.</p>`;
+    if (state.gastos.length === 0) {
+        expContainer.innerHTML = `<p class="text-xs text-slate-500 py-3 text-center">No hay gastos registrados este mes.</p>`;
     } else {
-        state.gastos.forEach(exp => {
-            const isFixed = exp.type === 'Fijo';
+        state.gastos.forEach(g => {
+            const isFixed = g.type === 'Fijo';
             const row = document.createElement('div');
-            row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-slate-800/80';
+            row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/75 border border-slate-800/80';
             row.innerHTML = `
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <p class="text-sm font-semibold text-white truncate">${escapeHTML(exp.name)}</p>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isFixed ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${escapeHTML(exp.type || 'Variable')}</span>
-                    </div>
+                    <p class="text-sm font-semibold text-white truncate">${escapeHTML(g.name)}</p>
+                    <span class="inline-block text-[11px] px-2 py-0.5 rounded-md mt-0.5 font-semibold ${isFixed ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHTML(g.type || 'Fijo')}</span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-sm font-extrabold text-rose-400">-${formatMoney(exp.amount)}</span>
-                    <button type="button" onclick="openEditExpenseModal('${exp.id}')" title="Editar" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 transition cursor-pointer">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-sm font-bold text-rose-400 mr-1">${formatMoney(g.amount)}</span>
+                    <button type="button" onclick="openEditExpenseModal('${g.id}')" title="Editar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
-                    <button type="button" onclick="deleteExpense('${exp.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <button type="button" onclick="deleteExpense('${g.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
             `;
@@ -4154,40 +4263,30 @@ function renderAll() {
         });
     }
 
-    const prevTradeSym = document.getElementById('tradeAssetSelect')?.value || 'SPY';
-    populateAssetSelectElement('tradeAssetSelect', prevTradeSym);
+    const prevSelectedAsset = document.getElementById('tradeAssetSelect')?.value || 'SPY';
+    populateAssetSelectElement('tradeAssetSelect', prevSelectedAsset);
     populateWithdrawAssetSelect();
-    renderAssetsListOnly();
+    renderSavingsAccountsPanel();
+    renderAssetsCards();
     recalculateTradePreview();
-
-    if (!isEditingSavingsInput) {
-        renderSavingsAccountsPanel();
-    } else {
-        updateSavingsCardSummariesInPlace();
-    }
-
+    renderGoalsList();
     safeRenderIcons();
 }
 
-function initApp() {
+document.addEventListener('DOMContentLoaded', () => {
     loadState();
     initHeaderAndQuote();
     populateBrokerSelect('hapi');
+    setCustomFeeMode('funds', 'amount');
+    setCustomFeeMode('trade', 'amount');
+    setCustomFeeMode('withdraw', 'amount');
     setTradeSide('sell');
-    setTradeUnitMode('usd');
-    syncGoalFormDrawerUI();
     renderAll();
-
-    if (!state.regionConfigured) {
-        openRegionCurrencyModal();
-    }
-
-    refreshMarketPrices(false);
     startMarketAutoSync();
-}
-
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initApp);
-} else {
-    initApp();
-}
+    refreshMarketPrices(false);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && marketSyncActive) {
+            refreshMarketPrices(false);
+        }
+    });
+});
