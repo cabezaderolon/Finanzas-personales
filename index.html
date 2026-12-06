@@ -330,7 +330,7 @@
                                 </span>
                             </div>
                             <p id="marketLastSyncText" class="text-xs text-slate-400 mt-1">
-                                Posiciones acumulativas mes a mes • S&amp;P 500, ETFs sectoriales y Criptos en vivo.
+                                Posiciones acumulativas mes a mes • S&amp;P 500, Medicina, Agricultura, Semiconductores, Combustible, Robótica, IA y ETFs EE. UU. / Europa.
                             </p>
                         </div>
 
@@ -504,21 +504,22 @@
                     <div class="space-y-2">
                         <div class="relative">
                             <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
-                            <input type="text" id="assetSearchInput" oninput="renderAssetsListOnly()" placeholder="Buscar S&P 500, PEPE, BTC, NVDA, XOM, NEM, DE, LLY, XLV..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+                            <input type="text" id="assetSearchInput" oninput="renderAssetsListOnly()" placeholder="Buscar VZ, S&P 500, LLY, ADM, NVDA, XOM, BOTZ, AIQ, VOO, VGK, BTC..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
                         </div>
 
                         <div class="flex flex-wrap gap-1.5" id="sectorFilterBar">
                             <button type="button" onclick="setAssetCategoryFilter('all')" data-cat="all" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35 cursor-pointer">Todos</button>
                             <button type="button" onclick="setAssetCategoryFilter('holdings')" data-cat="holdings" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Con Saldo</button>
-                            <button type="button" onclick="setAssetCategoryFilter('crypto')" data-cat="crypto" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Cripto &amp; Altcoins</button>
                             <button type="button" onclick="setAssetCategoryFilter('sp500')" data-cat="sp500" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">S&amp;P 500</button>
-                            <button type="button" onclick="setAssetCategoryFilter('salud')" data-cat="salud" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Salud</button>
-                            <button type="button" onclick="setAssetCategoryFilter('medicina')" data-cat="medicina" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Medicina</button>
-                            <button type="button" onclick="setAssetCategoryFilter('semiconductores')" data-cat="semiconductores" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Semiconductores</button>
-                            <button type="button" onclick="setAssetCategoryFilter('petroleo')" data-cat="petroleo" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Petróleo</button>
-                            <button type="button" onclick="setAssetCategoryFilter('minerales')" data-cat="minerales" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Minerales</button>
+                            <button type="button" onclick="setAssetCategoryFilter('medicina')" data-cat="medicina" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Medicina / Salud</button>
                             <button type="button" onclick="setAssetCategoryFilter('agricultura')" data-cat="agricultura" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Agricultura</button>
-                            <button type="button" onclick="setAssetCategoryFilter('etf')" data-cat="etf" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">ETFs</button>
+                            <button type="button" onclick="setAssetCategoryFilter('semiconductores')" data-cat="semiconductores" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Semiconductores</button>
+                            <button type="button" onclick="setAssetCategoryFilter('combustible')" data-cat="combustible" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Combustible</button>
+                            <button type="button" onclick="setAssetCategoryFilter('robotica')" data-cat="robotica" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Robótica</button>
+                            <button type="button" onclick="setAssetCategoryFilter('ia')" data-cat="ia" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">IA</button>
+                            <button type="button" onclick="setAssetCategoryFilter('etf_eeuu')" data-cat="etf_eeuu" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">ETFs EE. UU.</button>
+                            <button type="button" onclick="setAssetCategoryFilter('etf_europa')" data-cat="etf_europa" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">ETFs Europa</button>
+                            <button type="button" onclick="setAssetCategoryFilter('crypto')" data-cat="crypto" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">Cripto</button>
                         </div>
                     </div>
 
@@ -731,11 +732,11 @@
                 <div id="regionDualPreviewBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
                     <div class="flex justify-between">
                         <span class="text-slate-400">Moneda activa de toda la web:</span>
-                        <span id="previewLocalCurrencyCode" class="font-bold text-sky-300">MXN</span>
+                        <span id="previewLocalCurrencyCode" class="font-bold text-sky-300">USD</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Tipo de cambio en vivo:</span>
-                        <span id="previewUsdEquivalent" class="font-bold text-emerald-400">1 USD = 20.20 MXN</span>
+                        <span id="previewUsdEquivalent" class="font-bold text-emerald-400">1 USD = $1.00 USD</span>
                     </div>
                 </div>
             </div>
@@ -778,10 +779,10 @@
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="importSearchInput" class="block text-xs font-semibold text-slate-300">Buscar Acción S&amp;P 500, ETF o Criptomoneda</label>
+                    <label for="importSearchInput" class="block text-xs font-semibold text-slate-300">Buscar Acción S&amp;P 500, Sector, ETF EE. UU./Europa o Cripto</label>
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
-                        <input type="text" id="importSearchInput" oninput="onImportSearchInput()" placeholder="Ej. PEPE, BTC, NVDA, VOO, XLV, XOM, NEM..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                        <input type="text" id="importSearchInput" oninput="onImportSearchInput()" placeholder="Ej. VZ, LLY, ADM, NVDA, XOM, BOTZ, AIQ, VOO, VGK, BTC..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
                     </div>
                     <div id="importSearchResults" class="hidden max-h-40 overflow-y-auto rounded-xl bg-slate-900 border border-slate-700 divide-y divide-slate-800"></div>
                 </div>
@@ -853,7 +854,7 @@
                     <label for="fundsSearchInput" class="block text-xs font-semibold text-slate-300">Buscar Activo, Acción o Criptomoneda</label>
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
-                        <input type="text" id="fundsSearchInput" oninput="onFundsSearchInput()" placeholder="Ej. PEPE, BTC, NVDA, VOO, XLV, XOM..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+                        <input type="text" id="fundsSearchInput" oninput="onFundsSearchInput()" placeholder="Ej. VZ, LLY, ADM, NVDA, XOM, BOTZ, AIQ, VOO, VGK, BTC..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
                     </div>
                     <div id="fundsSearchResults" class="hidden max-h-36 overflow-y-auto rounded-xl bg-slate-950 border border-slate-700 divide-y divide-slate-800"></div>
                 </div>
@@ -1070,7 +1071,7 @@
             console.warn('Aviso de red/promesa:', reason);
         });
 
-        const STORAGE_KEY = 'finanzas_ahorro_pwa_native_v11';
+        const STORAGE_KEY = 'finanzas_ahorro_pwa_native_v12';
         const QUOTE_BAG_KEY = 'finanzas_quote_shuffle_bag_v1';
 
         const AMERICAS_COUNTRIES = [
@@ -1173,6 +1174,9 @@
                 .replace(/"/g, '&quot;');
         }
 
+        // ==========================================
+        // CATÁLOGO COMPLETO DE MERCADO Y SECTORES
+        // ==========================================
         const TOP_CRYPTOS_CATALOG = [
             { sym: 'PEPE', id: 'pepe', name: 'Pepe (PEPE)', fallbackUsd: 0.0000185 },
             { sym: 'BTC', id: 'bitcoin', name: 'Bitcoin', fallbackUsd: 96500.00 },
@@ -1196,36 +1200,249 @@
             { sym: 'UNI', id: 'uniswap', name: 'Uniswap', fallbackUsd: 15.80 }
         ];
 
-        const SECTOR_ETFS_CATALOG = [
-            { sym: 'SPY', name: 'SPDR S&P 500 ETF Trust', sector: 'etf', fallbackUsd: 598.50 },
-            { sym: 'VOO', name: 'Vanguard S&P 500 ETF', sector: 'etf', fallbackUsd: 549.20 },
-            { sym: 'QQQ', name: 'Invesco QQQ Trust (Nasdaq 100)', sector: 'etf', fallbackUsd: 515.40 },
-            { sym: 'XLV', name: 'Health Care Select Sector SPDR Fund', sector: 'salud', fallbackUsd: 147.20 },
-            { sym: 'IBB', name: 'iShares Biotechnology ETF', sector: 'medicina', fallbackUsd: 141.80 },
-            { sym: 'SMH', name: 'VanEck Semiconductor ETF', sector: 'semiconductores', fallbackUsd: 248.60 },
-            { sym: 'XLE', name: 'Energy Select Sector SPDR Fund', sector: 'petroleo', fallbackUsd: 94.20 },
-            { sym: 'XME', name: 'SPDR S&P Metals & Mining ETF', sector: 'minerales', fallbackUsd: 64.80 },
-            { sym: 'MOO', name: 'VanEck Agribusiness ETF', sector: 'agricultura', fallbackUsd: 73.40 }
+        // ETFs de EE. UU. y Europa + Sectoriales
+        const US_AND_EUROPE_ETFS_CATALOG = [
+            // ETFs EE. UU.
+            { sym: 'SPY', name: 'SPDR S&P 500 ETF Trust (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 598.50 },
+            { sym: 'VOO', name: 'Vanguard S&P 500 ETF (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 549.20 },
+            { sym: 'IVV', name: 'iShares Core S&P 500 ETF (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 601.00 },
+            { sym: 'VTI', name: 'Vanguard Total Stock Market ETF (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 298.40 },
+            { sym: 'QQQ', name: 'Invesco QQQ Trust Nasdaq 100 (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 515.40 },
+            { sym: 'DIA', name: 'SPDR Dow Jones Industrial Average ETF (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 448.20 },
+            { sym: 'IWM', name: 'iShares Russell 2000 ETF (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 242.10 },
+            { sym: 'SCHD', name: 'Schwab U.S. Dividend Equity ETF (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 88.60 },
+            { sym: 'XLK', name: 'Technology Select Sector SPDR Fund (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 238.90 },
+            { sym: 'XLF', name: 'Financial Select Sector SPDR Fund (EE. UU.)', category: 'etf_eeuu', fallbackUsd: 51.40 },
+            { sym: 'XLV', name: 'Health Care Select Sector SPDR Fund (EE. UU.)', category: 'medicina', fallbackUsd: 147.20 },
+            { sym: 'IBB', name: 'iShares Biotechnology ETF (Medicina)', category: 'medicina', fallbackUsd: 141.80 },
+            { sym: 'XBI', name: 'SPDR S&P Biotech ETF (Medicina)', category: 'medicina', fallbackUsd: 98.40 },
+            { sym: 'MOO', name: 'VanEck Agribusiness ETF (Agricultura)', category: 'agricultura', fallbackUsd: 73.40 },
+            { sym: 'DBA', name: 'Invesco DB Agriculture Fund (Agricultura)', category: 'agricultura', fallbackUsd: 26.80 },
+            { sym: 'SMH', name: 'VanEck Semiconductor ETF (Semiconductores)', category: 'semiconductores', fallbackUsd: 248.60 },
+            { sym: 'SOXX', name: 'iShares Semiconductor ETF (Semiconductores)', category: 'semiconductores', fallbackUsd: 236.50 },
+            { sym: 'PSI', name: 'Invesco Semiconductors ETF (Semiconductores)', category: 'semiconductores', fallbackUsd: 72.10 },
+            { sym: 'FTXL', name: 'First Trust Nasdaq Semiconductor ETF (Semiconductores)', category: 'semiconductores', fallbackUsd: 96.30 },
+            { sym: 'XLE', name: 'Energy Select Sector SPDR Fund (Combustible)', category: 'combustible', fallbackUsd: 94.20 },
+            { sym: 'VDE', name: 'Vanguard Energy ETF (Combustible)', category: 'combustible', fallbackUsd: 138.40 },
+            { sym: 'OIH', name: 'VanEck Oil Services ETF (Combustible)', category: 'combustible', fallbackUsd: 312.50 },
+            { sym: 'BOTZ', name: 'Global X Robotics & Artificial Intelligence ETF (Robótica)', category: 'robotica', fallbackUsd: 34.80 },
+            { sym: 'ROBO', name: 'ROBO Global Robotics and Automation Index ETF (Robótica)', category: 'robotica', fallbackUsd: 62.40 },
+            { sym: 'IRBO', name: 'iShares Robotics and Artificial Intelligence ETF (Robótica)', category: 'robotica', fallbackUsd: 46.90 },
+            { sym: 'AIQ', name: 'Global X Artificial Intelligence & Technology ETF (IA)', category: 'ia', fallbackUsd: 41.20 },
+            { sym: 'THNQ', name: 'ROBO Global Artificial Intelligence ETF (IA)', category: 'ia', fallbackUsd: 48.70 },
+
+            // ETFs Europa
+            { sym: 'VGK', name: 'Vanguard FTSE Europe ETF (Europa)', category: 'etf_europa', fallbackUsd: 71.80 },
+            { sym: 'EZU', name: 'iShares MSCI Eurozone ETF (Europa)', category: 'etf_europa', fallbackUsd: 52.40 },
+            { sym: 'FEZ', name: 'SPDR EURO STOXX 50 ETF (Europa)', category: 'etf_europa', fallbackUsd: 54.10 },
+            { sym: 'IEUR', name: 'iShares Core MSCI Europe ETF (Europa)', category: 'etf_europa', fallbackUsd: 59.60 },
+            { sym: 'HEDJ', name: 'WisdomTree Europe Hedged Equity Fund (Europa)', category: 'etf_europa', fallbackUsd: 47.90 },
+            { sym: 'EWG', name: 'iShares MSCI Germany ETF (Europa)', category: 'etf_europa', fallbackUsd: 35.20 },
+            { sym: 'EWU', name: 'iShares MSCI United Kingdom ETF (Europa)', category: 'etf_europa', fallbackUsd: 38.40 },
+            { sym: 'EWQ', name: 'iShares MSCI France ETF (Europa)', category: 'etf_europa', fallbackUsd: 41.10 },
+            { sym: 'EWI', name: 'iShares MSCI Italy ETF (Europa)', category: 'etf_europa', fallbackUsd: 42.80 },
+            { sym: 'EWP', name: 'iShares MSCI Spain ETF (Europa)', category: 'etf_europa', fallbackUsd: 36.50 },
+            { sym: 'EWL', name: 'iShares MSCI Switzerland ETF (Europa)', category: 'etf_europa', fallbackUsd: 51.30 }
         ];
 
-        const SP500_AND_SECTOR_COMPANIES = [
-            ['NVDA', 'NVIDIA Corporation', 'semiconductores', 139.50],
-            ['AVGO', 'Broadcom Inc.', 'semiconductores', 178.40],
-            ['AMD', 'Advanced Micro Devices Inc.', 'semiconductores', 142.80],
-            ['UNH', 'UnitedHealth Group Incorporated', 'salud', 598.40],
+        // Empresas por sector solicitado + amplia lista del S&P 500 (incluyendo VZ)
+        const SECTOR_AND_SP500_COMPANIES = [
+            // Medicina y Salud (ETFs medicina/salud + farmacéuticas/biotecnología)
             ['LLY', 'Eli Lilly and Company', 'medicina', 815.00],
             ['JNJ', 'Johnson & Johnson', 'medicina', 156.40],
-            ['XOM', 'Exxon Mobil Corporation', 'petroleo', 118.40],
-            ['CVX', 'Chevron Corporation', 'petroleo', 161.20],
-            ['NEM', 'Newmont Corporation', 'minerales', 43.20],
-            ['FCX', 'Freeport-McMoRan Inc.', 'minerales', 44.80],
+            ['ABBV', 'AbbVie Inc.', 'medicina', 188.50],
+            ['MRK', 'Merck & Co., Inc.', 'medicina', 106.20],
+            ['UNH', 'UnitedHealth Group Incorporated', 'medicina', 598.40],
+            ['PFE', 'Pfizer Inc.', 'medicina', 26.80],
+            ['TMO', 'Thermo Fisher Scientific Inc.', 'medicina', 545.00],
+            ['ABT', 'Abbott Laboratories', 'medicina', 118.90],
+            ['AMGN', 'Amgen Inc.', 'medicina', 292.40],
+            ['GILD', 'Gilead Sciences, Inc.', 'medicina', 92.30],
+            ['VRTX', 'Vertex Pharmaceuticals Incorporated', 'medicina', 468.00],
+            ['REGN', 'Regeneron Pharmaceuticals, Inc.', 'medicina', 812.00],
+            ['BMY', 'Bristol-Myers Squibb Company', 'medicina', 56.40],
+            ['MDT', 'Medtronic plc', 'medicina', 88.70],
+            ['SYK', 'Stryker Corporation', 'medicina', 368.20],
+            ['BSX', 'Boston Scientific Corporation', 'medicina', 89.50],
+            ['BDX', 'Becton, Dickinson and Company', 'medicina', 238.10],
+            ['MRNA', 'Moderna, Inc.', 'medicina', 46.80],
+            ['BIIB', 'Biogen Inc.', 'medicina', 158.40],
+            ['ILMN', 'Illumina, Inc.', 'medicina', 142.30],
+            ['INCY', 'Incyte Corporation', 'medicina', 71.20],
+            ['UTHR', 'United Therapeutics Corporation', 'medicina', 362.00],
+            ['HCA', 'HCA Healthcare, Inc.', 'medicina', 342.50],
+            ['CI', 'The Cigna Group', 'medicina', 324.80],
+            ['ELV', 'Elevance Health, Inc.', 'medicina', 418.20],
+            ['CVS', 'CVS Health Corporation', 'medicina', 54.90],
+            ['MCK', 'McKesson Corporation', 'medicina', 612.00],
+            ['COR', 'Cencora, Inc.', 'medicina', 248.40],
+            ['CAH', 'Cardinal Health, Inc.', 'medicina', 118.20],
+            ['ISRG', 'Intuitive Surgical, Inc.', 'medicina', 524.00],
+            ['DHR', 'Danaher Corporation', 'medicina', 232.60],
+            ['EW', 'Edwards Lifesciences Corporation', 'medicina', 72.40],
+            ['IDXX', 'IDEXX Laboratories, Inc.', 'medicina', 418.90],
+            ['RMD', 'ResMed Inc.', 'medicina', 238.40],
+
+            // Agricultura y Agribusiness (ETF agricultura MOO/DBA y agrícolas)
             ['DE', 'Deere & Company (John Deere)', 'agricultura', 448.60],
+            ['ADM', 'Archer-Daniels-Midland Company', 'agricultura', 54.80],
+            ['BG', 'Bunge Global SA', 'agricultura', 88.15],
+            ['CF', 'CF Industries Holdings, Inc.', 'agricultura', 89.40],
+            ['MOS', 'The Mosaic Company', 'agricultura', 26.80],
+            ['CTVA', 'Corteva, Inc.', 'agricultura', 59.20],
+            ['TSN', 'Tyson Foods, Inc.', 'agricultura', 61.40],
+            ['ZTS', 'Zoetis Inc.', 'agricultura', 176.80],
+            ['ELAN', 'Elanco Animal Health Incorporated', 'agricultura', 14.20],
+            ['TTC', 'The Toro Company', 'agricultura', 84.50],
+            ['AGCO', 'AGCO Corporation', 'agricultura', 98.30],
+            ['DAR', 'Darling Ingredients Inc.', 'agricultura', 39.60],
+            ['NTR', 'Nutrien Ltd.', 'agricultura', 49.80],
+            ['FMC', 'FMC Corporation', 'agricultura', 58.20],
+            ['BG', 'Bunge Global SA', 'agricultura', 88.15],
+
+            // Semiconductores
+            ['NVDA', 'NVIDIA Corporation', 'semiconductores', 139.50],
+            ['AVGO', 'Broadcom Inc.', 'semiconductores', 178.40],
+            ['AMD', 'Advanced Micro Devices, Inc.', 'semiconductores', 142.80],
+            ['INTC', 'Intel Corporation', 'semiconductores', 24.50],
+            ['QCOM', 'QUALCOMM Incorporated', 'semiconductores', 164.20],
+            ['TXN', 'Texas Instruments Incorporated', 'semiconductores', 198.40],
+            ['MU', 'Micron Technology, Inc.', 'semiconductores', 102.60],
+            ['AMAT', 'Applied Materials, Inc.', 'semiconductores', 184.20],
+            ['LRCX', 'Lam Research Corporation', 'semiconductores', 78.90],
+            ['KLAC', 'KLA Corporation', 'semiconductores', 684.00],
+            ['MRVL', 'Marvell Technology, Inc.', 'semiconductores', 94.60],
+            ['ADI', 'Analog Devices, Inc.', 'semiconductores', 218.50],
+            ['NXPI', 'NXP Semiconductors N.V.', 'semiconductores', 224.80],
+            ['ON', 'ON Semiconductor Corporation', 'semiconductores', 68.40],
+            ['MPWR', 'Monolithic Power Systems, Inc.', 'semiconductores', 642.00],
+            ['SWKS', 'Skyworks Solutions, Inc.', 'semiconductores', 89.20],
+            ['TER', 'Teradyne, Inc.', 'semiconductores', 124.50],
+            ['MCHP', 'Microchip Technology Incorporated', 'semiconductores', 62.30],
+            ['ASML', 'ASML Holding N.V.', 'semiconductores', 715.00],
+            ['TSM', 'Taiwan Semiconductor Manufacturing Company', 'semiconductores', 192.40],
+
+            // Combustible y Energía (ETF combustible/energía XLE/VDE/OIH)
+            ['XOM', 'Exxon Mobil Corporation', 'combustible', 118.40],
+            ['CVX', 'Chevron Corporation', 'combustible', 161.20],
+            ['COP', 'ConocoPhillips', 'combustible', 108.60],
+            ['PSX', 'Phillips 66', 'combustible', 132.40],
+            ['MPC', 'Marathon Petroleum Corporation', 'combustible', 158.90],
+            ['VLO', 'Valero Energy Corporation', 'combustible', 142.30],
+            ['EOG', 'EOG Resources, Inc.', 'combustible', 134.80],
+            ['SLB', 'SLB (Schlumberger)', 'combustible', 43.20],
+            ['WMB', 'The Williams Companies, Inc.', 'combustible', 54.60],
+            ['KMI', 'Kinder Morgan, Inc.', 'combustible', 27.40],
+            ['TRGP', 'Targa Resources Corp.', 'combustible', 182.50],
+            ['OKE', 'ONEOK, Inc.', 'combustible', 98.40],
+            ['DVN', 'Devon Energy Corporation', 'combustible', 38.90],
+            ['BKR', 'Baker Hughes Company', 'combustible', 41.20],
+            ['OXY', 'Occidental Petroleum Corporation', 'combustible', 51.80],
+            ['FANG', 'Diamondback Energy, Inc.', 'combustible', 176.40],
+            ['EQT', 'EQT Corporation', 'combustible', 44.20],
+            ['HAL', 'Halliburton Company', 'combustible', 29.80],
+            ['APA', 'APA Corporation', 'combustible', 23.40],
+            ['TPL', 'Texas Pacific Land Corporation', 'combustible', 1120.00],
+
+            // Robótica
+            ['ISRG', 'Intuitive Surgical, Inc. (Robótica Quirúrgica)', 'robotica', 524.00],
+            ['SYM', 'Symbotic Inc. (Robótica Logística)', 'robotica', 28.90],
+            ['TER', 'Teradyne, Inc. (Robótica Industrial)', 'robotica', 124.50],
+            ['ROK', 'Rockwell Automation, Inc.', 'robotica', 284.60],
+            ['HON', 'Honeywell International Inc.', 'robotica', 226.40],
+            ['ABB', 'ABB Ltd (Robótica y Automatización)', 'robotica', 51.20],
+            ['FANUC', 'FANUC Corporation (Robótica)', 'robotica', 28.40],
+            ['ZBRA', 'Zebra Technologies Corporation', 'robotica', 384.20],
+            ['CGNX', 'Cognex Corporation', 'robotica', 41.80],
+            ['PRCT', 'PROCEPT BioRobotics Corporation', 'robotica', 86.50],
+
+            // Inteligencia Artificial (IA)
+            ['NVDA', 'NVIDIA Corporation (IA / GPUs)', 'ia', 139.50],
+            ['MSFT', 'Microsoft Corporation (IA / Azure / Copilot)', 'ia', 432.00],
+            ['GOOGL', 'Alphabet Inc. (IA / Gemini / Cloud)', 'ia', 176.40],
+            ['META', 'Meta Platforms, Inc. (IA / Llama)', 'ia', 592.00],
+            ['AMZN', 'Amazon.com, Inc. (IA / AWS)', 'ia', 214.80],
+            ['PLTR', 'Palantir Technologies Inc. (IA)', 'ia', 68.40],
+            ['SMCI', 'Super Micro Computer, Inc. (Servidores IA)', 'ia', 42.80],
+            ['AI', 'C3.ai, Inc. (IA Empresarial)', 'ia', 36.20],
+            ['CRM', 'Salesforce, Inc. (IA / Agentforce)', 'ia', 334.50],
+            ['NOW', 'ServiceNow, Inc. (IA)', 'ia', 1045.00],
+            ['SNOW', 'Snowflake Inc. (Datos e IA)', 'ia', 164.20],
+            ['ARM', 'Arm Holdings plc (Arquitectura IA)', 'ia', 146.80],
+            ['DELL', 'Dell Technologies Inc. (Infraestructura IA)', 'ia', 122.40],
+            ['ANET', 'Arista Networks, Inc. (Redes IA)', 'ia', 112.60],
+            ['ORCL', 'Oracle Corporation (Nube e IA)', 'ia', 178.20],
+
+            // S&P 500 (incluyendo VZ Verizon y grandes componentes del índice)
+            ['VZ', 'Verizon Communications Inc.', 'sp500', 42.80],
             ['AAPL', 'Apple Inc.', 'sp500', 238.50],
             ['MSFT', 'Microsoft Corporation', 'sp500', 432.00],
-            ['AMZN', 'Amazon.com Inc.', 'sp500', 214.80],
+            ['NVDA', 'NVIDIA Corporation', 'sp500', 139.50],
             ['GOOGL', 'Alphabet Inc. (Class A)', 'sp500', 176.40],
-            ['META', 'Meta Platforms Inc.', 'sp500', 592.00],
-            ['TSLA', 'Tesla Inc.', 'sp500', 352.00]
+            ['GOOG', 'Alphabet Inc. (Class C)', 'sp500', 178.10],
+            ['AMZN', 'Amazon.com, Inc.', 'sp500', 214.80],
+            ['META', 'Meta Platforms, Inc.', 'sp500', 592.00],
+            ['TSLA', 'Tesla, Inc.', 'sp500', 352.00],
+            ['BRK.B', 'Berkshire Hathaway Inc. (Class B)', 'sp500', 468.50],
+            ['AVGO', 'Broadcom Inc.', 'sp500', 178.40],
+            ['JPM', 'JPMorgan Chase & Co.', 'sp500', 242.60],
+            ['WMT', 'Walmart Inc.', 'sp500', 92.40],
+            ['V', 'Visa Inc.', 'sp500', 314.80],
+            ['MA', 'Mastercard Incorporated', 'sp500', 524.60],
+            ['COST', 'Costco Wholesale Corporation', 'sp500', 942.00],
+            ['HD', 'The Home Depot, Inc.', 'sp500', 418.50],
+            ['PG', 'The Procter & Gamble Company', 'sp500', 168.40],
+            ['KO', 'The Coca-Cola Company', 'sp500', 63.20],
+            ['PEP', 'PepsiCo, Inc.', 'sp500', 158.70],
+            ['MCD', "McDonald's Corporation", 'sp500', 294.20],
+            ['DIS', 'The Walt Disney Company', 'sp500', 112.40],
+            ['NFLX', 'Netflix, Inc.', 'sp500', 892.00],
+            ['CSCO', 'Cisco Systems, Inc.', 'sp500', 58.90],
+            ['IBM', 'International Business Machines Corporation', 'sp500', 224.60],
+            ['CRM', 'Salesforce, Inc.', 'sp500', 334.50],
+            ['ACN', 'Accenture plc', 'sp500', 358.40],
+            ['ADBE', 'Adobe Inc.', 'sp500', 486.20],
+            ['ORCL', 'Oracle Corporation', 'sp500', 178.20],
+            ['INTU', 'Intuit Inc.', 'sp500', 642.80],
+            ['NOW', 'ServiceNow, Inc.', 'sp500', 1045.00],
+            ['PANW', 'Palo Alto Networks, Inc.', 'sp500', 184.60],
+            ['CRWD', 'CrowdStrike Holdings, Inc.', 'sp500', 358.90],
+            ['BAC', 'Bank of America Corporation', 'sp500', 46.80],
+            ['WFC', 'Wells Fargo & Company', 'sp500', 71.40],
+            ['GS', 'The Goldman Sachs Group, Inc.', 'sp500', 584.20],
+            ['MS', 'Morgan Stanley', 'sp500', 128.90],
+            ['AXP', 'American Express Company', 'sp500', 298.40],
+            ['C', 'Citigroup Inc.', 'sp500', 68.90],
+            ['BLK', 'BlackRock, Inc.', 'sp500', 1024.00],
+            ['SCHW', 'The Charles Schwab Corporation', 'sp500', 78.40],
+            ['GE', 'GE Aerospace', 'sp500', 178.90],
+            ['GEV', 'GE Vernova Inc.', 'sp500', 334.20],
+            ['CAT', 'Caterpillar Inc.', 'sp500', 386.40],
+            ['RTX', 'RTX Corporation', 'sp500', 118.60],
+            ['LMT', 'Lockheed Martin Corporation', 'sp500', 524.80],
+            ['NOC', 'Northrop Grumman Corporation', 'sp500', 492.40],
+            ['GD', 'General Dynamics Corporation', 'sp500', 298.60],
+            ['BA', 'The Boeing Company', 'sp500', 154.20],
+            ['UNP', 'Union Pacific Corporation', 'sp500', 238.40],
+            ['UPS', 'United Parcel Service, Inc.', 'sp500', 132.80],
+            ['LIN', 'Linde plc', 'sp500', 458.20],
+            ['SHW', 'The Sherwin-Williams Company', 'sp500', 368.40],
+            ['FCX', 'Freeport-McMoRan Inc.', 'sp500', 42.80],
+            ['NEM', 'Newmont Corporation', 'sp500', 43.20],
+            ['NEE', 'NextEra Energy, Inc.', 'sp500', 76.40],
+            ['DUK', 'Duke Energy Corporation', 'sp500', 112.80],
+            ['SO', 'The Southern Company', 'sp500', 88.60],
+            ['T', 'AT&T Inc.', 'sp500', 22.80],
+            ['TMUS', 'T-Mobile US, Inc.', 'sp500', 238.90],
+            ['CMCSA', 'Comcast Corporation', 'sp500', 41.20],
+            ['PM', 'Philip Morris International Inc.', 'sp500', 128.40],
+            ['MO', 'Altria Group, Inc.', 'sp500', 54.60],
+            ['CL', 'Colgate-Palmolive Company', 'sp500', 94.20],
+            ['LOW', "Lowe's Companies, Inc.", 'sp500', 268.40],
+            ['BKNG', 'Booking Holdings Inc.', 'sp500', 5120.00],
+            ['SBUX', 'Starbucks Corporation', 'sp500', 98.60],
+            ['NKE', 'NIKE, Inc.', 'sp500', 78.40],
+            ['TGT', 'Target Corporation', 'sp500', 134.20]
         ];
 
         const pwaDiscoveredCoinIds = {};
@@ -1237,17 +1454,93 @@
             pwaUsdPriceCache[`${c.sym}USD`] = c.fallbackUsd;
         });
 
-        SECTOR_ETFS_CATALOG.forEach(e => {
+        US_AND_EUROPE_ETFS_CATALOG.forEach(e => {
             pwaUsdPriceCache[e.sym] = e.fallbackUsd;
         });
 
-        SP500_AND_SECTOR_COMPANIES.forEach(([sym, , , fallbackUsd]) => {
+        SECTOR_AND_SP500_COMPANIES.forEach(([sym, , , fallbackUsd]) => {
             pwaUsdPriceCache[sym] = fallbackUsd;
         });
 
         function buildFullDefaultAssets() {
             const seen = new Set();
             const list = [];
+
+            // Prioridad 1: Acciones principales del S&P 500 (incluyendo VZ en primer lugar)
+            const prioritySp500 = [
+                ['VZ', 'Verizon Communications Inc.', 'sp500', 42.80],
+                ['AAPL', 'Apple Inc.', 'sp500', 238.50],
+                ['MSFT', 'Microsoft Corporation', 'sp500', 432.00],
+                ['NVDA', 'NVIDIA Corporation', 'sp500', 139.50],
+                ['GOOGL', 'Alphabet Inc. (Class A)', 'sp500', 176.40],
+                ['AMZN', 'Amazon.com, Inc.', 'sp500', 214.80],
+                ['META', 'Meta Platforms, Inc.', 'sp500', 592.00],
+                ['TSLA', 'Tesla, Inc.', 'sp500', 352.00],
+                ['LLY', 'Eli Lilly and Company', 'medicina', 815.00],
+                ['JNJ', 'Johnson & Johnson', 'medicina', 156.40],
+                ['XOM', 'Exxon Mobil Corporation', 'combustible', 118.40],
+                ['CVX', 'Chevron Corporation', 'combustible', 161.20],
+                ['DE', 'Deere & Company (John Deere)', 'agricultura', 448.60],
+                ['ADM', 'Archer-Daniels-Midland Company', 'agricultura', 54.80],
+                ['AMD', 'Advanced Micro Devices, Inc.', 'semiconductores', 142.80],
+                ['AVGO', 'Broadcom Inc.', 'semiconductores', 178.40],
+                ['INTC', 'Intel Corporation', 'semiconductores', 24.50],
+                ['ISRG', 'Intuitive Surgical, Inc.', 'robotica', 524.00],
+                ['PLTR', 'Palantir Technologies Inc.', 'ia', 68.40],
+                ['VOO', 'Vanguard S&P 500 ETF (EE. UU.)', 'etf_eeuu', 549.20],
+                ['SPY', 'SPDR S&P 500 ETF Trust (EE. UU.)', 'etf_eeuu', 598.50],
+                ['QQQ', 'Invesco QQQ Trust Nasdaq 100 (EE. UU.)', 'etf_eeuu', 515.40],
+                ['VGK', 'Vanguard FTSE Europe ETF (Europa)', 'etf_europa', 71.80],
+                ['EZU', 'iShares MSCI Eurozone ETF (Europa)', 'etf_europa', 52.40]
+            ];
+
+            prioritySp500.forEach(([sym, name, category, fallbackUsd]) => {
+                if (seen.has(sym)) return;
+                seen.add(sym);
+                list.push({
+                    symbol: sym,
+                    ticker: sym,
+                    name,
+                    kind: 'stock',
+                    category,
+                    quantity: 0,
+                    avgCost: 0,
+                    usdPrice: fallbackUsd,
+                    priceVerified: true
+                });
+            });
+
+            SECTOR_AND_SP500_COMPANIES.forEach(([sym, name, category, fallbackUsd]) => {
+                if (seen.has(sym)) return;
+                seen.add(sym);
+                list.push({
+                    symbol: sym,
+                    ticker: sym,
+                    name,
+                    kind: 'stock',
+                    category,
+                    quantity: 0,
+                    avgCost: 0,
+                    usdPrice: fallbackUsd,
+                    priceVerified: true
+                });
+            });
+
+            US_AND_EUROPE_ETFS_CATALOG.forEach(e => {
+                if (seen.has(e.sym)) return;
+                seen.add(e.sym);
+                list.push({
+                    symbol: e.sym,
+                    ticker: e.sym,
+                    name: e.name,
+                    kind: 'stock',
+                    category: e.category,
+                    quantity: 0,
+                    avgCost: 0,
+                    usdPrice: e.fallbackUsd,
+                    priceVerified: true
+                });
+            });
 
             TOP_CRYPTOS_CATALOG.forEach(c => {
                 const fullSym = `${c.sym}USD`;
@@ -1262,38 +1555,6 @@
                     quantity: 0,
                     avgCost: 0,
                     usdPrice: c.fallbackUsd,
-                    priceVerified: true
-                });
-            });
-
-            SECTOR_ETFS_CATALOG.forEach(e => {
-                if (seen.has(e.sym)) return;
-                seen.add(e.sym);
-                list.push({
-                    symbol: e.sym,
-                    ticker: e.sym,
-                    name: e.name,
-                    kind: 'stock',
-                    category: e.sector,
-                    quantity: 0,
-                    avgCost: 0,
-                    usdPrice: e.fallbackUsd,
-                    priceVerified: true
-                });
-            });
-
-            SP500_AND_SECTOR_COMPANIES.forEach(([sym, name, sector, fallbackUsd]) => {
-                if (seen.has(sym)) return;
-                seen.add(sym);
-                list.push({
-                    symbol: sym,
-                    ticker: sym,
-                    name,
-                    kind: 'stock',
-                    category: sector,
-                    quantity: 0,
-                    avgCost: 0,
-                    usdPrice: fallbackUsd,
                     priceVerified: true
                 });
             });
@@ -1372,6 +1633,7 @@
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY)
+                    || localStorage.getItem('finanzas_ahorro_pwa_native_v11')
                     || localStorage.getItem('finanzas_ahorro_pwa_native_v10')
                     || localStorage.getItem('finanzas_ahorro_pwa_native_v9')
                     || localStorage.getItem('finanzas_ahorro_pwa_native_v8');
@@ -1501,8 +1763,8 @@
                 opt.textContent = `${c.country} (${c.currency})`;
                 sel.appendChild(opt);
             });
-            sel.value = state.countryCode || 'MX';
-            document.getElementById('currencyDisplayModeSelect').value = state.currencyMode || 'local';
+            sel.value = state.countryCode || 'US';
+            document.getElementById('currencyDisplayModeSelect').value = state.currencyMode || 'usd';
             onCountryOrCurrencySelectChange();
 
             const m = document.getElementById('regionCurrencyModal');
@@ -2149,7 +2411,7 @@
 
             fundsInputMode = 'usd';
             setFundsInputMode('usd');
-            const currentSelected = document.getElementById('tradeAssetSelect')?.value || 'PEPEUSD';
+            const currentSelected = document.getElementById('tradeAssetSelect')?.value || 'VZ';
             populateAssetSelectElement('fundsAssetSelect', currentSelected);
             populateBrokerSelect('hapi');
 
@@ -2225,7 +2487,7 @@
                             <span class="text-xs font-extrabold text-white">${escapeHTML(cand.symbol)}</span>
                             <span class="text-xs text-slate-300 ml-1.5 truncate">${escapeHTML(cand.name)}</span>
                         </div>
-                        <span class="text-[11px] font-bold text-sky-400 shrink-0">Elegir</span>
+                        <span class="text-[11px] font-bold text-sky-400 shrink-0">${cand.kind === 'crypto' ? 'Cripto' : 'Acción/ETF'}</span>
                     `;
                     btn.onclick = async () => {
                         await ensureAssetInCatalog(cand);
@@ -2237,7 +2499,7 @@
                     resBox.appendChild(btn);
                 });
                 resBox.classList.remove('hidden');
-            }, 220);
+            }, 200);
         }
 
         async function onFundsAssetSelectChange(symbol) {
@@ -2367,7 +2629,7 @@
             stagedPortfolioItems = [];
             importInputMode = 'usd';
 
-            populateAssetSelectElement('importAssetSelect', 'PEPEUSD');
+            populateAssetSelectElement('importAssetSelect', 'VZ');
             document.getElementById('importSearchInput').value = '';
             document.getElementById('importSearchResults').classList.add('hidden');
             document.getElementById('importAmountInput').value = '';
@@ -2464,7 +2726,7 @@
                             <span class="text-xs font-extrabold text-white">${escapeHTML(cand.symbol)}</span>
                             <span class="text-xs text-slate-300 ml-1.5 truncate">${escapeHTML(cand.name)}</span>
                         </div>
-                        <span class="text-[11px] font-bold text-emerald-400 shrink-0">Elegir</span>
+                        <span class="text-[11px] font-bold text-emerald-400 shrink-0">${cand.kind === 'crypto' ? 'Cripto' : 'Acción/ETF'}</span>
                     `;
                     btn.onclick = async () => {
                         await ensureAssetInCatalog(cand);
@@ -2476,7 +2738,7 @@
                     resBox.appendChild(btn);
                 });
                 resBox.classList.remove('hidden');
-            }, 220);
+            }, 200);
         }
 
         async function onImportAssetSelectChange(symbol) {
@@ -2683,20 +2945,29 @@
             showTradeStatus(`Portafolio importado: ${count} activo(s) actualizado(s).`);
         }
 
-        function populateAssetSelectElement(selectId, preferredSymbol = 'PEPEUSD') {
+        function populateAssetSelectElement(selectId, preferredSymbol = 'VZ') {
             const sel = document.getElementById(selectId);
             if (!sel) return;
             sel.innerHTML = '';
             const subset = [];
             const seen = new Set();
-            state.assets.forEach((a, idx) => {
-                if ((Number(a.quantity) || 0) > 0 || a.symbol === preferredSymbol || idx < 80) {
+
+            state.assets.forEach(a => {
+                if ((Number(a.quantity) || 0) > 0 || a.symbol === preferredSymbol) {
                     if (!seen.has(a.symbol)) {
                         seen.add(a.symbol);
                         subset.push(a);
                     }
                 }
             });
+
+            state.assets.forEach(a => {
+                if (!seen.has(a.symbol)) {
+                    seen.add(a.symbol);
+                    subset.push(a);
+                }
+            });
+
             subset.forEach(a => {
                 const opt = document.createElement('option');
                 opt.value = a.symbol;
@@ -2887,9 +3158,15 @@
             if (!q) return null;
             const base = normalizeCryptoBaseSymbol(q);
 
+            // Evita resolver tickers bursátiles/ETFs conocidos como criptos
+            const knownStockOrEtf = state.assets.some(a =>
+                a.kind === 'stock' && (a.symbol.toUpperCase() === q.toUpperCase() || a.ticker.toUpperCase() === q.toUpperCase())
+            );
+            if (knownStockOrEtf) return null;
+
             const searchData = await fetchJsonWithTimeout(
                 `https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(q)}`,
-                4500
+                3500
             );
             const coins = Array.isArray(searchData?.coins) ? searchData.coins : [];
             if (!coins.length) return null;
@@ -2897,8 +3174,7 @@
             const exactMatch = coins.find(c =>
                 String(c.symbol || '').toUpperCase() === base ||
                 String(c.name || '').toLowerCase() === q.toLowerCase()
-            ) || coins[0];
-
+            );
             if (!exactMatch?.id) return null;
 
             const sym = String(exactMatch.symbol || base).toUpperCase();
@@ -2906,7 +3182,7 @@
 
             const priceData = await fetchJsonWithTimeout(
                 `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(exactMatch.id)}&vs_currencies=usd`,
-                4500
+                3500
             );
             const liveUsd = Number(priceData?.[exactMatch.id]?.usd);
             if (liveUsd > 0) {
@@ -2938,18 +3214,63 @@
             }
 
             const qLower = q.toLowerCase();
-            const sortedLocal = [...state.assets].sort((a, b) => {
-                const aExact = a.ticker.toLowerCase() === qLower || a.symbol.toLowerCase() === qLower ? 0 : 1;
-                const bExact = b.ticker.toLowerCase() === qLower || b.symbol.toLowerCase() === qLower ? 0 : 1;
-                return aExact - bExact;
-            });
 
-            sortedLocal.forEach(a => {
-                if (
+            // 1. Priorizar acciones y ETFs del catálogo local que coincidan
+            const matchingStocksOrEtfs = state.assets
+                .filter(a => a.kind === 'stock' && (
                     a.symbol.toLowerCase().includes(qLower) ||
                     a.ticker.toLowerCase().includes(qLower) ||
                     a.name.toLowerCase().includes(qLower)
-                ) {
+                ))
+                .sort((a, b) => {
+                    const aExact = a.ticker.toLowerCase() === qLower || a.symbol.toLowerCase() === qLower ? 0 : 1;
+                    const bExact = b.ticker.toLowerCase() === qLower || b.symbol.toLowerCase() === qLower ? 0 : 1;
+                    return aExact - bExact;
+                });
+
+            matchingStocksOrEtfs.forEach(a => {
+                pushCandidate({
+                    symbol: a.symbol,
+                    ticker: a.ticker,
+                    name: a.name,
+                    kind: a.kind,
+                    category: a.category,
+                    usdPrice: a.usdPrice
+                });
+            });
+
+            // 2. Buscar acciones/ETFs adicionales en Yahoo Finance
+            try {
+                const yData = await fetchJsonWithTimeout(
+                    `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=6&newsCount=0`,
+                    3500
+                );
+                const quotes = Array.isArray(yData?.quotes) ? yData.quotes : [];
+                quotes
+                    .filter(item => item && item.symbol && ['EQUITY', 'ETF'].includes(item.quoteType))
+                    .forEach(item => {
+                        const rawSym = String(item.symbol).toUpperCase();
+                        const displayName = item.longname || item.shortname || rawSym;
+                        const isEtf = item.quoteType === 'ETF';
+
+                        pushCandidate({
+                            symbol: rawSym,
+                            ticker: rawSym,
+                            name: displayName,
+                            kind: 'stock',
+                            category: isEtf ? 'etf_eeuu' : 'sp500'
+                        });
+                    });
+            } catch (_) {}
+
+            // 3. Coincidencias en criptos locales
+            state.assets
+                .filter(a => a.kind === 'crypto' && (
+                    a.symbol.toLowerCase().includes(qLower) ||
+                    a.ticker.toLowerCase().includes(qLower) ||
+                    a.name.toLowerCase().includes(qLower)
+                ))
+                .forEach(a => {
                     pushCandidate({
                         symbol: a.symbol,
                         ticker: a.ticker,
@@ -2958,39 +3279,15 @@
                         category: a.category,
                         usdPrice: a.usdPrice
                     });
+                });
+
+            // 4. Si aún hay pocos resultados, buscar cripto exacta en CoinGecko
+            if (results.length < 3) {
+                const dynamicCrypto = await resolveDynamicCoinGeckoId(q);
+                if (dynamicCrypto) {
+                    pushCandidate(dynamicCrypto);
                 }
-            });
-
-            const dynamicCrypto = await resolveDynamicCoinGeckoId(q);
-            if (dynamicCrypto) {
-                pushCandidate(dynamicCrypto);
             }
-
-            try {
-                const yData = await fetchJsonWithTimeout(
-                    `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=6&newsCount=0`,
-                    4000
-                );
-                const quotes = Array.isArray(yData?.quotes) ? yData.quotes : [];
-                quotes
-                    .filter(item => item && item.symbol && ['EQUITY', 'ETF', 'CRYPTOCURRENCY'].includes(item.quoteType))
-                    .forEach(item => {
-                        const rawSym = String(item.symbol).toUpperCase();
-                        const isCrypto = item.quoteType === 'CRYPTOCURRENCY' || rawSym.endsWith('-USD');
-                        const baseSym = rawSym.replace(/-USD$/i, '');
-                        const finalSym = isCrypto ? `${baseSym}USD` : rawSym;
-                        const displayName = item.longname || item.shortname || finalSym;
-                        const isEtf = item.quoteType === 'ETF';
-
-                        pushCandidate({
-                            symbol: finalSym,
-                            ticker: baseSym,
-                            name: displayName,
-                            kind: isCrypto ? 'crypto' : 'stock',
-                            category: isCrypto ? 'crypto' : (isEtf ? 'etf' : 'sp500')
-                        });
-                    });
-            } catch (_) {}
 
             return results.slice(0, 8);
         }
@@ -3536,7 +3833,7 @@
             const countLbl = document.getElementById('marketCatalogCountLabel');
             if (!container) return;
 
-            const selectedSym = document.getElementById('tradeAssetSelect')?.value || 'PEPEUSD';
+            const selectedSym = document.getElementById('tradeAssetSelect')?.value || 'VZ';
             const filtered = getFilteredAssetsList();
 
             if (countLbl) {
@@ -3549,7 +3846,7 @@
                 return;
             }
 
-            const toRender = filtered.slice(0, 120);
+            const toRender = filtered.slice(0, 180);
             container.innerHTML = '';
             toRender.forEach(a => {
                 const qty = Number(a.quantity) || 0;
@@ -3568,8 +3865,16 @@
 
                 const priceStr = priceNative > 0 ? formatMoney(priceNative, priceNative < 10 ? 4 : 2) : '—';
                 const catBadgeMap = {
-                    crypto: 'Cripto', salud: 'Salud', medicina: 'Medicina', semiconductores: 'Semi',
-                    petroleo: 'Petróleo', minerales: 'Minerales', agricultura: 'Agro', etf: 'ETF', sp500: 'S&P 500'
+                    sp500: 'S&P 500',
+                    medicina: 'Medicina',
+                    agricultura: 'Agricultura',
+                    semiconductores: 'Semiconductores',
+                    combustible: 'Combustible',
+                    robotica: 'Robótica',
+                    ia: 'IA',
+                    etf_eeuu: 'ETF EE. UU.',
+                    etf_europa: 'ETF Europa',
+                    crypto: 'Cripto'
                 };
                 const catLabel = catBadgeMap[a.category] || 'S&P 500';
 
@@ -3902,10 +4207,6 @@
         function confirmCloseMonth() {
             const b = computeBalances();
 
-            // Arrastra el efectivo disponible al nuevo mes, limpia ingresos extras y gastos Variables
-            // conservando gastos Fijos y salario fijo.
-            // Las inversiones acumuladas en state.assets se conservan mes a mes.
-            // El ahorro mensual se agrega desde el botón "Agregar ahorro de [mes]".
             state.saldoAnterior = Number(b.efectivoDisponible.toFixed(2));
             state.ingresosExtras = [];
             state.gastos = state.gastos.filter(g => g.type === 'Fijo');
@@ -3975,7 +4276,6 @@
             updateManualSavingsButtonLabel();
             const b = computeBalances();
             const sav = computeSavingsSummary();
-            const activeCode = getActiveCurrencyCode();
 
             document.getElementById('topAvailableCash').textContent = formatMoney(b.efectivoDisponible);
             document.getElementById('topCarryoverLine').textContent =
@@ -4049,35 +4349,27 @@
             });
 
             document.getElementById('ahorroYear1Badge').textContent = `1 Año: ${formatMoney(year1TotalProjected)}`;
-            renderGoalsList();
-        }
 
-        function renderAll() {
-            updateRegionCurrencyHeaderLabel();
-            updateManualSavingsButtonLabel();
-            const b = computeBalances();
-            const activeCode = getActiveCurrencyCode();
-
-            document.getElementById('fixedSalaryDisplay').textContent = formatMoney(b.salarioFijo);
             document.getElementById('ingresosTabTotalBadge').textContent = `Total: ${formatMoney(b.totalIncome)}`;
+            document.getElementById('fixedSalaryDisplay').textContent = formatMoney(b.salarioFijo);
 
             const extrasEl = document.getElementById('extraIncomesList');
             extrasEl.innerHTML = '';
             if (!state.ingresosExtras.length) {
                 extrasEl.innerHTML = `<p class="text-xs text-slate-500">Sin ingresos extras registrados este mes.</p>`;
             } else {
-                state.ingresosExtras.forEach(inc => {
+                state.ingresosExtras.forEach(item => {
                     const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/75 border border-slate-800/90';
+                    row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800/90';
                     row.innerHTML = `
                         <div>
-                            <p class="text-sm font-semibold text-white">${escapeHTML(inc.name)}</p>
-                            <span class="text-[11px] text-emerald-400">Ingreso Extra (${activeCode})</span>
+                            <p class="text-sm font-semibold text-white">${escapeHTML(item.name)}</p>
+                            <span class="text-[11px] text-emerald-400 font-medium">Ingreso Extra</span>
                         </div>
                         <div class="flex items-center gap-2.5">
-                            <span class="text-sm font-bold text-emerald-400">+${formatMoney(inc.amount)}</span>
-                            <button type="button" onclick="deleteExtraIncome('${inc.id}')" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span class="text-sm font-bold text-emerald-400">+${formatMoney(item.amount)}</span>
+                            <button type="button" onclick="deleteExtraIncome('${item.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     `;
@@ -4086,35 +4378,32 @@
             }
 
             document.getElementById('gastosTabTotalBadge').textContent = `Total: ${formatMoney(b.totalExpenses)}`;
-            const expBreakdownEl = document.getElementById('gastosSummaryBreakdown');
-            if (expBreakdownEl) {
-                expBreakdownEl.textContent = `Fijos ${formatMoney(b.fixedExpenses)} + Variables ${formatMoney(b.variableExpenses)} • Comisiones de brokers o retiros en ${activeCode}.`;
-            }
+            document.getElementById('gastosSummaryBreakdown').textContent =
+                `Fijos ${formatMoney(b.fixedExpenses)} + Variables ${formatMoney(b.variableExpenses)} • Comisiones de brokers o retiros en ${getActiveCurrencyCode()}.`;
 
             const expEl = document.getElementById('expensesListContainer');
             expEl.innerHTML = '';
             if (!state.gastos.length) {
-                expEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">No hay gastos registrados este mes.</p>`;
+                expEl.innerHTML = `<p class="text-xs text-slate-500">Sin gastos registrados este mes.</p>`;
             } else {
-                state.gastos.forEach(g => {
+                state.gastos.forEach(item => {
+                    const isFixed = item.type === 'Fijo';
                     const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90';
+                    row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/75 border border-slate-800/90';
                     row.innerHTML = `
                         <div class="min-w-0">
-                            <p class="text-sm font-semibold text-white truncate">${escapeHTML(g.name)}</p>
-                            <span class="inline-block text-[11px] px-2 py-0.5 rounded-md mt-0.5 ${
-                                g.type === 'Fijo'
-                                    ? 'bg-sky-500/15 text-sky-300'
-                                    : 'bg-amber-500/15 text-amber-300'
-                            }">${escapeHTML(g.type || 'Variable')}</span>
+                            <p class="text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</p>
+                            <span class="inline-block text-[11px] px-2 py-0.5 rounded-md font-semibold mt-0.5 ${
+                                isFixed ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'
+                            }">${isFixed ? 'Fijo' : 'Variable'}</span>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-sm font-extrabold text-rose-400">${formatMoney(g.amount)}</span>
-                            <button type="button" onclick="openEditExpenseModal('${g.id}')" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-sky-500/20 text-slate-400 hover:text-sky-300 cursor-pointer">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-sm font-bold text-rose-400 mr-1">${formatMoney(item.amount)}</span>
+                            <button type="button" onclick="openEditExpenseModal('${item.id}')" title="Editar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </button>
-                            <button type="button" onclick="deleteExpense('${g.id}')" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <button type="button" onclick="deleteExpense('${item.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     `;
@@ -4122,60 +4411,63 @@
                 });
             }
 
-            const pnl = b.portfolioTotal - b.portfolioCost;
-            const pnlPct = b.portfolioCost > 0 ? (pnl / b.portfolioCost) * 100 : 0;
             document.getElementById('invTotalValueDisplay').textContent = formatMoney(b.portfolioTotal);
             document.getElementById('invMonthFlowDisplay').textContent = formatMoney(b.inversionesMes);
+
+            const pnl = b.portfolioTotal - b.portfolioCost;
+            const pnlPct = b.portfolioCost > 0 ? (pnl / b.portfolioCost) * 100 : 0;
             const pnlEl = document.getElementById('invTotalPnLDisplay');
             pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnl >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`;
             pnlEl.className = `text-lg sm:text-xl font-extrabold mt-0.5 ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
             const syncTxt = document.getElementById('marketLastSyncText');
-            if (syncTxt) {
-                syncTxt.textContent = state.lastMarketSync
-                    ? `Posiciones acumulativas mes a mes • S&P 500, ETFs y Criptos (${activeCode}) • Sync: ${state.lastMarketSync}`
-                    : `Posiciones acumulativas mes a mes • S&P 500, ETFs y Criptos (${activeCode}) • Sincronizando precios...`;
+            if (syncTxt && state.lastMarketSync) {
+                syncTxt.textContent = `Última cotización: ${state.lastMarketSync} • S&P 500, Medicina, Agricultura, Semiconductores, Combustible, Robótica, IA y ETFs EE. UU. / Europa.`;
             }
 
-            const prevTradeSel = document.getElementById('tradeAssetSelect')?.value || 'PEPEUSD';
-            populateAssetSelectElement('tradeAssetSelect', prevTradeSel);
             renderAssetsListOnly();
             recalculateTradePreview();
             renderPortfolioSimulator();
-
-            renderSavingsAccountsPanel();
-            refreshComputedPanelsOnly();
-            renderGoalDraftRows();
+            renderGoalsList();
             safeRenderIcons();
         }
 
-        function bootApp() {
-            try {
-                loadState();
-                initHeaderAndQuote();
-                populateBrokerSelect('hapi');
-                setTradeSide('sell');
-                renderAll();
-                startMarketAutoSync();
-                refreshMarketPrices(false);
+        function renderAll() {
+            renderSavingsAccountsPanel();
+            refreshComputedPanelsOnly();
+        }
 
-                if (!state.regionConfigured) {
-                    setTimeout(() => {
-                        if (!state.regionConfigured) {
-                            openRegionCurrencyModal();
-                        }
-                    }, 350);
-                }
-            } catch (err) {
-                showMobileDebugError(`Error al iniciar: ${err.message}`);
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            initHeaderAndQuote();
+            loadState();
+
+            const activeEl = document.activeElement;
+            const isTypingInSavingsInput = Boolean(
+                activeEl && activeEl.closest && activeEl.closest('[data-savings-card-id]')
+            );
+            if (!isTypingInSavingsInput) {
+                renderSavingsAccountsPanel();
             }
-        }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bootApp);
-        } else {
-            bootApp();
-        }
+            const prevTradeSel = document.getElementById('tradeAssetSelect')?.value || 'VZ';
+            populateAssetSelectElement('tradeAssetSelect', prevTradeSel);
+            populateBrokerSelect('hapi');
+            setTradeSide(tradeSide);
+            setTradeUnitMode(tradeUnitMode);
+            renderGoalDraftRows();
+
+            refreshComputedPanelsOnly();
+            startMarketAutoSync();
+
+            if (!state.regionConfigured) {
+                openRegionCurrencyModal();
+            }
+
+            await refreshMarketPrices(false);
+        });
     </script>
 </body>
 </html>
