@@ -4293,30 +4293,28 @@
 
             goalDraftRows.forEach((row, idx) => {
                 const div = document.createElement('div');
-                div.className = 'p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2';
+                div.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-950/85 p-3 rounded-xl border border-slate-800';
 
                 const optionsHtml = opts.map(o =>
                     `<option value="${escapeHTML(o.value)}" ${row.topGroup === o.value ? 'selected' : ''}>${escapeHTML(o.label)}</option>`
                 ).join('');
 
                 div.innerHTML = `
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                        <div class="sm:col-span-8">
-                            <select onchange="onGoalDraftSourceChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-violet-400">
-                                ${optionsHtml}
-                            </select>
-                        </div>
-                        <div class="sm:col-span-3 flex items-center gap-1.5">
-                            <input type="number" step="0.1" min="0" max="100" value="${row.percentage}" oninput="onGoalDraftPctChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-violet-300 focus:outline-none focus:border-violet-400">
-                            <span class="text-xs font-bold text-slate-400">%</span>
-                        </div>
-                        <div class="sm:col-span-1 flex justify-end">
-                            ${goalDraftRows.length > 1 ? `
-                                <button type="button" onclick="removeGoalDraftRow(${idx})" title="Quitar fuente" class="p-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            ` : ''}
-                        </div>
+                    <div class="sm:col-span-7">
+                        <label class="block text-[10px] uppercase text-slate-400 mb-1">Fuente #${idx + 1}</label>
+                        <select onchange="onGoalDraftSourceChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-white">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[10px] uppercase text-slate-400 mb-1">Porcentaje (%)</label>
+                        <input type="number" step="0.1" min="0" max="100" value="${row.percentage}" oninput="onGoalDraftPctChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-violet-300">
+                    </div>
+                    <div class="sm:col-span-2 flex items-end justify-end pt-4 sm:pt-5">
+                        ${goalDraftRows.length > 1
+                            ? `<button type="button" onclick="removeGoalDraftRow(${idx})" class="p-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+                            : `<span class="text-[11px] text-slate-500 font-semibold px-2">100%</span>`
+                        }
                     </div>
                 `;
                 container.appendChild(div);
@@ -4326,69 +4324,72 @@
             safeRenderIcons();
         }
 
-        function getSourceValueNative(sourceKey, b) {
+        function getSourceCurrentNativeValue(sourceKey) {
+            const b = computeBalances();
             if (sourceKey === 'efectivo') return Math.max(0, b.efectivoDisponible);
             if (sourceKey === 'ahorro') return Math.max(0, b.ahorroTotal);
             if (sourceKey === 'portafolio_total') return Math.max(0, b.portfolioTotal);
             if (sourceKey && sourceKey.startsWith('asset:')) {
-                const sym = sourceKey.slice(6);
-                const asset = state.assets.find(a => a.symbol === sym);
-                if (!asset) return 0;
-                return Math.max(0, (Number(asset.quantity) || 0) * getAssetLiveNativePrice(asset));
+                const sym = sourceKey.slice('asset:'.length);
+                const a = state.assets.find(item => item.symbol === sym);
+                if (!a) return 0;
+                return Math.max(0, (Number(a.quantity) || 0) * getAssetLiveNativePrice(a));
             }
             return 0;
         }
 
-        function getSourceLabel(sourceKey) {
+        function getSourceDisplayLabel(sourceKey) {
             if (sourceKey === 'efectivo') return 'Efectivo Disponible';
             if (sourceKey === 'ahorro') return 'Ahorro Total';
             if (sourceKey === 'portafolio_total') return 'Portafolio Total';
             if (sourceKey && sourceKey.startsWith('asset:')) {
-                const sym = sourceKey.slice(6);
-                const asset = state.assets.find(a => a.symbol === sym);
-                return asset ? `${asset.symbol} — ${asset.name}` : sym;
+                const sym = sourceKey.slice('asset:'.length);
+                const a = state.assets.find(item => item.symbol === sym);
+                return a ? `${a.symbol} — ${a.name}` : sym;
             }
-            return 'Fuente';
+            return sourceKey;
         }
 
         function saveNewGoal() {
-            const nameInput = document.getElementById('goalNameInput');
-            const targetInput = document.getElementById('goalTargetInput');
+            const nameEl = document.getElementById('goalNameInput');
+            const targetEl = document.getElementById('goalTargetInput');
             const errEl = document.getElementById('goalFormErrorMsg');
 
-            const name = nameInput.value.trim();
-            const target = parseFloat(targetInput.value);
+            const name = nameEl.value.trim();
+            const targetNative = parseFloat(targetEl.value);
 
             if (!name) {
-                errEl.textContent = 'Escribe un nombre para tu meta.';
+                errEl.textContent = 'Escribe un nombre para la meta.';
                 errEl.classList.remove('hidden');
                 return;
             }
-            if (isNaN(target) || target <= 0) {
+            if (isNaN(targetNative) || targetNative <= 0) {
                 errEl.textContent = 'Ingresa un monto objetivo mayor a 0.';
                 errEl.classList.remove('hidden');
                 return;
             }
 
-            rebalanceDraftPercentages(goalDraftRows);
+            const sum = goalDraftRows.reduce((acc, r) => acc + (Number(r.percentage) || 0), 0);
+            if (Math.abs(sum - 100) > 0.5) {
+                errEl.textContent = `Los porcentajes deben sumar 100% (actualmente suman ${Math.round(sum * 10) / 10}%).`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
             errEl.classList.add('hidden');
-
-            const allocations = goalDraftRows.map(r => ({
-                sourceKey: r.topGroup,
-                percentage: Number(r.percentage) || 0
-            }));
-
             state.metas.push({
-                id: 'goal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                id: 'goal-' + Date.now(),
                 name,
-                target,
-                allocations
+                targetNative,
+                allocations: goalDraftRows.map(r => ({
+                    sourceKey: r.topGroup,
+                    percentage: Number(r.percentage) || 0
+                }))
             });
 
-            nameInput.value = '';
-            targetInput.value = '';
+            nameEl.value = '';
+            targetEl.value = '';
             goalDraftRows = [{ topGroup: 'efectivo', subAssetSymbol: '', percentage: 100 }];
-            renderGoalDraftRows();
             saveState();
             renderAll();
         }
@@ -4400,34 +4401,33 @@
         }
 
         function renderGoalsList() {
-            const container = document.getElementById('activeGoalsList');
-            if (!container) return;
+            const listEl = document.getElementById('activeGoalsList');
+            if (!listEl) return;
 
-            const b = computeBalances();
             if (!state.metas.length) {
-                container.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">Aún no has creado metas financieras. Configura una arriba y guárdala.</div>`;
+                listEl.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">Aún no has creado metas financieras.</div>`;
                 return;
             }
 
-            container.innerHTML = '';
+            listEl.innerHTML = '';
             state.metas.forEach(goal => {
-                const target = Number(goal.target) || 1;
-                let currentAmt = 0;
+                const targetNative = Number(goal.targetNative) || 1;
+                let totalAssignedNative = 0;
+
                 const breakdownHtml = (goal.allocations || []).map(alloc => {
-                    const srcVal = getSourceValueNative(alloc.sourceKey, b);
+                    const srcVal = getSourceCurrentNativeValue(alloc.sourceKey);
                     const pct = Number(alloc.percentage) || 0;
-                    const contrib = srcVal * (pct / 100);
-                    currentAmt += contrib;
+                    const assigned = srcVal * (pct / 100);
+                    totalAssignedNative += assigned;
                     return `
-                        <div class="flex items-center justify-between text-xs py-1 border-b border-slate-800/60 last:border-none">
-                            <span class="text-slate-300 truncate pr-2">${escapeHTML(getSourceLabel(alloc.sourceKey))} <strong class="text-violet-300">(${pct}%)</strong></span>
-                            <span class="font-bold text-white shrink-0">${formatMoney(contrib)}</span>
+                        <div class="flex items-center justify-between text-xs py-1 border-b border-slate-800/60 last:border-0">
+                            <span class="text-slate-300 truncate pr-2">${escapeHTML(getSourceDisplayLabel(alloc.sourceKey))} <strong class="text-violet-300">(${pct}%)</strong></span>
+                            <span class="font-bold text-white shrink-0">${formatMoney(assigned)}</span>
                         </div>
                     `;
                 }).join('');
 
-                const pctComplete = Math.min(100, Math.max(0, (currentAmt / target) * 100));
-                const remaining = Math.max(0, target - currentAmt);
+                const progressPct = Math.min(100, Math.max(0, (totalAssignedNative / targetNative) * 100));
 
                 const card = document.createElement('div');
                 card.className = 'glass-card rounded-2xl p-4 sm:p-5 border-violet-500/25 space-y-3';
@@ -4435,35 +4435,32 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <h4 class="text-base font-bold text-white">${escapeHTML(goal.name)}</h4>
-                            <p class="text-xs text-slate-400">
-                                Avance: <strong class="text-emerald-400">${formatMoney(currentAmt)}</strong> de <strong class="text-white">${formatMoney(target)}</strong>
-                                ${remaining > 0 ? `• Falta <strong class="text-amber-300">${formatMoney(remaining)}</strong>` : '• <strong class="text-emerald-400">¡Meta completada!</strong>'}
-                            </p>
+                            <p class="text-xs text-slate-400">Asignado: <strong class="text-emerald-400">${formatMoney(totalAssignedNative)}</strong> de <strong class="text-white">${formatMoney(targetNative)}</strong></p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 text-xs font-extrabold">${pctComplete.toFixed(1)}%</span>
-                            <button type="button" onclick="deleteGoal('${goal.id}')" title="Eliminar meta" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
+                            <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 text-xs font-extrabold">${progressPct.toFixed(1)}%</span>
+                            <button type="button" onclick="deleteGoal('${goal.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
 
                     <div class="w-full h-2.5 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
-                        <div class="h-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-300" style="width: ${pctComplete.toFixed(1)}%"></div>
+                        <div class="h-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-300" style="width:${progressPct}%"></div>
                     </div>
 
-                    <div class="bg-slate-950/75 rounded-xl p-3 border border-slate-800/80">
+                    <div class="bg-slate-950/75 rounded-xl p-3 border border-slate-800/80 space-y-1">
                         ${breakdownHtml}
                     </div>
                 `;
-                container.appendChild(card);
+                listEl.appendChild(card);
             });
 
             safeRenderIcons();
         }
 
         // ==========================================
-        // CIERRE DE MES
+        // CIERRE DE MES Y RESPALDO
         // ==========================================
         function openCloseMonthModal() {
             const b = computeBalances();
@@ -4475,6 +4472,7 @@
             const m = document.getElementById('closeMonthModal');
             m.classList.remove('hidden');
             m.classList.add('flex');
+            safeRenderIcons();
         }
 
         function closeCloseMonthModal() {
@@ -4485,7 +4483,6 @@
 
         function confirmCloseMonth() {
             const b = computeBalances();
-
             state.saldoAnterior = Number(b.efectivoDisponible.toFixed(2));
             state.ingresosExtras = [];
             state.gastos = state.gastos.filter(g => g.type === 'Fijo');
@@ -4497,14 +4494,13 @@
             closeCloseMonthModal();
         }
 
-        // ==========================================
-        // RESPALDO JSON
-        // ==========================================
         function openBackupModal() {
-            document.getElementById('backupModalFeedback').classList.add('hidden');
+            const fb = document.getElementById('backupModalFeedback');
+            if (fb) fb.classList.add('hidden');
             const m = document.getElementById('backupModal');
             m.classList.remove('hidden');
             m.classList.add('flex');
+            safeRenderIcons();
         }
 
         function closeBackupModal() {
@@ -4514,20 +4510,23 @@
         }
 
         function exportJsonData() {
-            const dataStr = JSON.stringify(state, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                app: 'finanzas_ahorro_pwa_native',
+                data: state
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            const dateTag = new Date().toISOString().slice(0, 10);
             a.href = url;
-            a.download = `respaldo-finanzas-${dateTag}.json`;
+            a.download = `respaldo-finanzas-${new Date().toISOString().slice(0, 10)}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
             const fb = document.getElementById('backupModalFeedback');
-            fb.textContent = 'Respaldo JSON descargado correctamente.';
+            fb.textContent = 'Respaldo JSON exportado correctamente.';
             fb.classList.remove('hidden');
         }
 
@@ -4535,28 +4534,48 @@
             const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function (e) {
+            reader.onload = function(e) {
                 try {
-                    const imported = JSON.parse(e.target.result);
-                    if (!imported || typeof imported !== 'object') throw new Error('Archivo inválido');
-                    const validSavings = Array.isArray(imported.savingsAccounts) && imported.savingsAccounts.length > 0
-                        ? imported.savingsAccounts
-                        : getDefaultSavingsAccounts();
-                    state = {
-                        ...getDefaultState(),
-                        ...imported,
-                        lastManualSavingsMonth: imported.lastManualSavingsMonth || null,
-                        savingsAccounts: validSavings,
-                        assets: Array.isArray(imported.assets) && imported.assets.length ? imported.assets : buildFullDefaultAssets()
-                    };
-                    saveState();
-                    renderAll();
-                    const fb = document.getElementById('backupModalFeedback');
-                    fb.textContent = 'Datos importados y guardados.';
-                    fb.classList.remove('hidden');
+                    const parsed = JSON.parse(e.target.result);
+                    const incoming = parsed && parsed.data ? parsed.data : parsed;
+                    if (incoming && typeof incoming === 'object') {
+                        const defaultCatalog = buildFullDefaultAssets();
+                        const mergedAssets = defaultCatalog.map(def => {
+                            const prev = Array.isArray(incoming.assets)
+                                ? incoming.assets.find(a => a && a.symbol === def.symbol)
+                                : null;
+                            if (!prev) return def;
+                            return {
+                                ...def,
+                                quantity: Number(prev.quantity) || 0,
+                                avgCost: Number(prev.avgCost) || 0,
+                                usdPrice: Number(prev.usdPrice) || Number(prev.currentPrice) || def.usdPrice
+                            };
+                        });
+
+                        const validSavings = Array.isArray(incoming.savingsAccounts) && incoming.savingsAccounts.length > 0
+                            ? incoming.savingsAccounts
+                            : getDefaultSavingsAccounts();
+
+                        state = {
+                            ...getDefaultState(),
+                            ...incoming,
+                            savingsAccounts: validSavings,
+                            assets: mergedAssets,
+                            ingresosExtras: Array.isArray(incoming.ingresosExtras) ? incoming.ingresosExtras : [],
+                            gastos: Array.isArray(incoming.gastos) ? incoming.gastos : [],
+                            historialInversionesMes: Array.isArray(incoming.historialInversionesMes) ? incoming.historialInversionesMes : [],
+                            metas: Array.isArray(incoming.metas) ? incoming.metas : []
+                        };
+                        saveState();
+                        renderAll();
+                        const fb = document.getElementById('backupModalFeedback');
+                        fb.textContent = 'Datos importados y guardados con éxito.';
+                        fb.classList.remove('hidden');
+                    }
                 } catch (_) {
                     const fb = document.getElementById('backupModalFeedback');
-                    fb.textContent = 'No se pudo leer el archivo JSON.';
+                    fb.textContent = 'Archivo JSON no válido.';
                     fb.classList.remove('hidden');
                 }
             };
@@ -4568,22 +4587,31 @@
         // RENDER PRINCIPAL
         // ==========================================
         function refreshComputedPanelsOnly() {
-            updateRegionCurrencyHeaderLabel();
-            updateManualSavingsButtonLabel();
             const b = computeBalances();
             const sav = computeSavingsSummary();
+            const activeCode = getActiveCurrencyCode();
 
-            document.getElementById('topAvailableCash').textContent = formatMoney(b.efectivoDisponible);
+            updateRegionCurrencyHeaderLabel();
+            updateManualSavingsButtonLabel();
+
             document.getElementById('topCarryoverLine').textContent =
                 `Acumulado previo (${formatMoney(b.saldoAnterior)}) + Balance del mes (${formatMoney(b.monthBalance)})`;
             document.getElementById('topFormulaLine').textContent =
                 `Ingresos (${formatMoney(b.totalIncome)}) − Ahorro (${formatMoney(b.ahorroMonthly)}) − Inv. Mes (${formatMoney(b.inversionesMes)}) − Gastos (${formatMoney(b.totalExpenses)})`;
 
+            const cashEl = document.getElementById('topAvailableCash');
+            if (cashEl) {
+                cashEl.textContent = formatMoney(b.efectivoDisponible);
+                cashEl.className = `text-2xl sm:text-3xl font-extrabold tracking-tight break-words ${
+                    b.efectivoDisponible < 0 ? 'text-rose-400' : 'text-emerald-400'
+                }`;
+            }
+
             document.getElementById('kpiTotalIncome').textContent = formatMoney(b.totalIncome);
             document.getElementById('kpiIncomeSub').textContent = `Fijo ${formatMoney(b.salarioFijo)} + Extras ${formatMoney(b.extrasIncome)}`;
 
             document.getElementById('kpiTotalExpenses').textContent = formatMoney(b.totalExpenses);
-            document.getElementById('kpiExpensesSub').textContent = `${state.gastos.length} gastos (${formatMoney(b.fixedExpenses)} fijos)`;
+            document.getElementById('kpiExpensesSub').textContent = `${state.gastos.length} gastos registrados`;
 
             document.getElementById('kpiPortfolioVal').textContent = formatMoney(b.portfolioTotal);
             document.getElementById('kpiPortfolioSub').textContent = `${b.activeHoldingsCount} activos con saldo`;
@@ -4591,23 +4619,20 @@
             document.getElementById('kpiAhorroVal').textContent = formatMoney(b.ahorroTotal);
             document.getElementById('kpiAhorroSub').textContent = `${b.ahorroMonthlyPct.toFixed(1)}% mes • ${b.weightedApr.toFixed(1)}% anual`;
 
-            document.getElementById('ingresosTabTotalBadge').textContent = `Total: ${formatMoney(b.totalIncome)}`;
             document.getElementById('fixedSalaryDisplay').textContent = formatMoney(b.salarioFijo);
+            document.getElementById('ingresosTabTotalBadge').textContent = `Total: ${formatMoney(b.totalIncome)}`;
 
-            document.getElementById('gastosTabTotalBadge').textContent = `Total: ${formatMoney(b.totalExpenses)}`;
             document.getElementById('gastosSummaryBreakdown').textContent =
-                `Fijos ${formatMoney(b.fixedExpenses)} + Variables ${formatMoney(b.variableExpenses)} • Comisiones de brokers o retiros en ${getActiveCurrencyCode()}.`;
+                `Fijos ${formatMoney(b.fixedExpenses)} + Variables ${formatMoney(b.variableExpenses)} • Comisiones de brokers o retiros en ${activeCode}.`;
+            document.getElementById('gastosTabTotalBadge').textContent = `Total: ${formatMoney(b.totalExpenses)}`;
 
             document.getElementById('invTotalValueDisplay').textContent = formatMoney(b.portfolioTotal);
-            const flowEl = document.getElementById('invMonthFlowDisplay');
-            flowEl.textContent = `${b.inversionesMes >= 0 ? '+' : ''}${formatMoney(b.inversionesMes)}`;
-            flowEl.className = `text-lg sm:text-xl font-extrabold mt-0.5 ${b.inversionesMes > 0 ? 'text-sky-400' : (b.inversionesMes < 0 ? 'text-amber-300' : 'text-white')}`;
-
-            const pnl = b.portfolioTotal - b.portfolioCost;
-            const pnlPct = b.portfolioCost > 0 ? (pnl / b.portfolioCost) * 100 : 0;
+            document.getElementById('invMonthFlowDisplay').textContent = formatMoney(b.inversionesMes);
+            const pnlAmt = b.portfolioTotal - b.portfolioCost;
+            const pnlPct = b.portfolioCost > 0 ? (pnlAmt / b.portfolioCost) * 100 : 0;
             const pnlEl = document.getElementById('invTotalPnLDisplay');
-            pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`;
-            pnlEl.className = `text-lg sm:text-xl font-extrabold mt-0.5 ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            pnlEl.textContent = `${pnlAmt >= 0 ? '+' : ''}${formatMoney(pnlAmt)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`;
+            pnlEl.className = `text-lg sm:text-xl font-extrabold mt-0.5 ${pnlAmt >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
             document.getElementById('ahorroHeaderTitle').textContent = `Ahorro Total: ${formatMoney(b.ahorroTotal)}`;
             document.getElementById('ahorroAvgAprBadge').textContent = `${b.weightedApr.toFixed(1)}% Anual Prom.`;
@@ -4617,109 +4642,107 @@
             document.getElementById('ahorroWithdrawAvailLabel').textContent = formatMoney(b.ahorroTotal);
 
             const projBody = document.getElementById('ahorroProjectionTable');
-            projBody.innerHTML = '';
             const horizons = [
-                { label: '1 Año', years: 1 },
-                { label: '3 Años', years: 3 },
-                { label: '5 Años', years: 5 },
-                { label: '10 Años', years: 10 }
+                { label: '6 Meses', months: 6 },
+                { label: '1 Año', months: 12 },
+                { label: '3 Años', months: 36 },
+                { label: '5 Años', months: 60 },
+                { label: '10 Años', months: 120 }
             ];
+            projBody.innerHTML = '';
 
-            let yr1DisplayTotal = 0;
+            let year1ProjectedTotal = b.ahorroTotal;
+
             horizons.forEach(h => {
-                let capitalSum = 0;
-                let projectedSum = 0;
+                let totalCapital = 0;
+                let totalProjected = 0;
 
                 sav.accounts.forEach(acc => {
-                    const rAnnual = acc.annualPct / 100;
-                    const rMonthly = rAnnual / 12;
-                    const months = h.years * 12;
-                    const capAcc = acc.balancePrev + (acc.monthlyContrib * months);
-                    let projAcc = capAcc;
-                    if (rMonthly > 0) {
-                        const factor = Math.pow(1 + rMonthly, months);
-                        projAcc = (acc.balancePrev * factor) + (acc.monthlyContrib * ((factor - 1) / rMonthly));
+                    const n = h.months;
+                    const cap = acc.balancePrev + (acc.monthlyContrib * n);
+                    const r = (acc.annualPct / 100) / 12;
+                    let proj = cap;
+                    if (r > 0) {
+                        const factor = Math.pow(1 + r, n);
+                        proj = (acc.balancePrev * factor) + (acc.monthlyContrib * ((factor - 1) / r));
                     }
-                    capitalSum += capAcc;
-                    projectedSum += projAcc;
+                    totalCapital += cap;
+                    totalProjected += proj;
                 });
 
-                const yieldAmt = projectedSum - capitalSum;
-                if (h.years === 1) yr1DisplayTotal = projectedSum;
+                const yieldEst = totalProjected - totalCapital;
+                if (h.months === 12) year1ProjectedTotal = totalProjected;
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="py-3 px-3 font-semibold text-white">${h.label}</td>
-                    <td class="py-3 px-3 text-slate-300">${formatMoney(capitalSum)}</td>
-                    <td class="py-3 px-3 text-emerald-400 font-semibold">+${formatMoney(yieldAmt)}</td>
-                    <td class="py-3 px-3 text-right font-extrabold text-amber-400">${formatMoney(projectedSum)}</td>
+                    <td class="py-2.5 px-3 font-semibold text-white">${h.label}</td>
+                    <td class="py-2.5 px-3 text-slate-300">${formatMoney(totalCapital)}</td>
+                    <td class="py-2.5 px-3 text-emerald-400 font-semibold">+${formatMoney(yieldEst)}</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-400">${formatMoney(totalProjected)}</td>
                 `;
                 projBody.appendChild(tr);
             });
-            document.getElementById('ahorroYear1Badge').textContent = `1 Año: ${formatMoney(yr1DisplayTotal)}`;
+
+            document.getElementById('ahorroYear1Badge').textContent = `1 Año: ${formatMoney(year1ProjectedTotal)}`;
 
             const syncText = document.getElementById('marketLastSyncText');
             if (syncText) {
                 syncText.textContent = state.lastMarketSync
-                    ? `Última sincronización: ${state.lastMarketSync} • Posiciones acumulativas • Moneda: ${getActiveCurrencyCode()}`
-                    : `Posiciones acumulativas mes a mes • Moneda: ${getActiveCurrencyCode()}`;
+                    ? `Última sincronización: ${state.lastMarketSync} (${activeCode}) • Posiciones acumulativas mes a mes.`
+                    : `Posiciones acumulativas mes a mes en ${activeCode} • S&P 500, Medicina, Agricultura, Semiconductores, Combustible, Robótica, IA y ETFs EE. UU. / Europa.`;
             }
 
+            recalculateTradePreview();
             renderPortfolioSimulator();
             renderGoalsList();
-            recalculateTradePreview();
         }
 
         function renderAll() {
-            updateRegionCurrencyHeaderLabel();
-            updateManualSavingsButtonLabel();
-
-            const extrasList = document.getElementById('extraIncomesList');
-            extrasList.innerHTML = '';
+            const extraList = document.getElementById('extraIncomesList');
+            extraList.innerHTML = '';
             if (!state.ingresosExtras.length) {
-                extrasList.innerHTML = `<p class="text-xs text-slate-500 py-1">Sin ingresos extras registrados este mes.</p>`;
+                extraList.innerHTML = `<p class="text-xs text-slate-500 py-1">Sin ingresos extras registrados este mes.</p>`;
             } else {
                 state.ingresosExtras.forEach(item => {
                     const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800/80';
+                    row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/75 border border-slate-800/80';
                     row.innerHTML = `
-                        <span class="text-sm font-medium text-slate-200 truncate pr-2">${escapeHTML(item.name)}</span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</p>
+                            <span class="text-[11px] text-emerald-400">Ingreso Extra</span>
+                        </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="text-sm font-bold text-emerald-400">+${formatMoney(item.amount)}</span>
-                            <button type="button" onclick="deleteExtraIncome('${item.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <button type="button" onclick="deleteExtraIncome('${item.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
                     `;
-                    extrasList.appendChild(row);
+                    extraList.appendChild(row);
                 });
             }
 
             const expContainer = document.getElementById('expensesListContainer');
             expContainer.innerHTML = '';
             if (!state.gastos.length) {
-                expContainer.innerHTML = `<p class="text-xs text-slate-500 py-2 text-center">No hay gastos registrados este mes.</p>`;
+                expContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay gastos registrados este mes.</p>`;
             } else {
                 state.gastos.forEach(g => {
                     const isFixed = g.type === 'Fijo';
                     const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90 gap-2';
+                    row.className = 'flex items-center justify-between p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90';
                     row.innerHTML = `
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-sm font-semibold text-white truncate">${escapeHTML(g.name)}</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${isFixed ? 'bg-sky-500/15 text-sky-300 border border-sky-500/25' : 'bg-amber-500/15 text-amber-300 border border-amber-500/25'}">
-                                    ${isFixed ? 'Fijo' : 'Variable'}
-                                </span>
-                            </div>
+                        <div class="min-w-0 pr-2">
+                            <p class="text-sm font-semibold text-white truncate">${escapeHTML(g.name)}</p>
+                            <span class="inline-block mt-0.5 text-[11px] px-2 py-0.5 rounded-md font-semibold ${isFixed ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHTML(g.type || 'Variable')}</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-sm font-extrabold text-rose-400 mr-1">${formatMoney(g.amount)}</span>
-                            <button type="button" onclick="openEditExpenseModal('${g.id}')" title="Editar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                            <span class="text-sm sm:text-base font-bold text-rose-400 mr-1">-${formatMoney(g.amount)}</span>
+                            <button type="button" onclick="openEditExpenseModal('${g.id}')" title="Editar gasto" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 transition cursor-pointer">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </button>
-                            <button type="button" onclick="deleteExpense('${g.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <button type="button" onclick="deleteExpense('${g.id}')" title="Eliminar gasto" class="p-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
                     `;
@@ -4727,40 +4750,36 @@
                 });
             }
 
-            renderSavingsAccountsPanel();
-
             const currentTradeSym = document.getElementById('tradeAssetSelect')?.value || 'SPY';
             populateAssetSelectElement('tradeAssetSelect', currentTradeSym);
             populateWithdrawAssetSelect();
             renderAssetsListOnly();
+            renderSavingsAccountsPanel();
+            renderGoalDraftRows();
             refreshComputedPanelsOnly();
             safeRenderIcons();
         }
 
-        function bootstrapApp() {
+        // ==========================================
+        // ARRANQUE INICIAL
+        // ==========================================
+        (function bootApp() {
             loadState();
             initHeaderAndQuote();
             populateBrokerSelect('hapi');
-            renderGoalDraftRows();
-            renderAll();
             setTradeSide('sell');
-            startMarketAutoSync();
+            switchTab('ingresos', false);
+            renderAll();
 
             if (!state.regionConfigured) {
-                openRegionCurrencyModal();
+                setTimeout(() => {
+                    openRegionCurrencyModal();
+                }, 250);
             }
 
-            refreshLiveFxRates().then(() => {
-                refreshComputedPanelsOnly();
-            });
             refreshMarketPrices(false);
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bootstrapApp);
-        } else {
-            bootstrapApp();
-        }
+            startMarketAutoSync();
+        })();
     </script>
 </body>
 </html>
