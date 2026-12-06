@@ -399,9 +399,27 @@
                         <select id="tradeAssetSelect" onchange="pickAssetToTrade(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-400"></select>
                     </div>
 
+                    <div id="tradeCustomPriceRow" class="space-y-1.5 bg-slate-950/75 border border-slate-800 rounded-xl p-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="tradeCustomPriceInput" class="text-xs font-semibold text-amber-300">
+                                Precio de Venta Editable (<span class="active-currency-code">USD</span>)
+                            </label>
+                            <button type="button" onclick="resetTradePriceToLive()" class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 cursor-pointer">
+                                Usar Vivo
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-amber-300 font-bold text-sm">$</span>
+                            <input type="number" id="tradeCustomPriceInput" step="any" min="0" placeholder="Escribe precio o deja vacío para usar precio en vivo" oninput="recalculateTradePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-7 pr-3 py-2 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        </div>
+                        <p id="tradeLiveRefHint" class="text-[11px] text-slate-400">
+                            Referencia en vivo: $0.00 (si dejas vacío o 0, usa este valor)
+                        </p>
+                    </div>
+
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
-                            <label for="tradeInputAmount" id="tradeAmountLabel" class="text-xs font-semibold text-slate-300">Monto en (<span class="active-currency-code">USD</span>)</label>
+                            <label for="tradeInputAmount" id="tradeAmountLabel" class="text-xs font-semibold text-slate-300">Monto (<span class="active-currency-code">USD</span>)</label>
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="setTradeUnitMode('usd')" id="btnModeUsd" class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 cursor-pointer">
                                     Monto ($)
@@ -422,7 +440,7 @@
 
                     <div id="tradeAssetMetricsBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
                         <div class="flex justify-between">
-                            <span class="text-slate-400">Precio en vivo (<span class="active-currency-code">USD</span>):</span>
+                            <span class="text-slate-400">Precio aplicado (<span class="active-currency-code">USD</span>):</span>
                             <span id="tradeEstPrice" class="font-bold text-white">$0.00</span>
                         </div>
                         <div class="flex justify-between">
@@ -1052,7 +1070,7 @@
             console.warn('Aviso de red/promesa:', reason);
         });
 
-        const STORAGE_KEY = 'finanzas_ahorro_pwa_native_v10';
+        const STORAGE_KEY = 'finanzas_ahorro_pwa_native_v11';
         const QUOTE_BAG_KEY = 'finanzas_quote_shuffle_bag_v1';
 
         const AMERICAS_COUNTRIES = [
@@ -1283,10 +1301,14 @@
             return list;
         }
 
-        function getAssetNativePrice(asset) {
+        function getAssetLiveNativePrice(asset) {
             if (!asset) return 0;
             const usd = Number(asset.usdPrice) || Number(pwaUsdPriceCache[asset.symbol]) || Number(pwaUsdPriceCache[asset.ticker]) || 0;
             return usd * getUsdToActiveCurrencyRate();
+        }
+
+        function getAssetNativePrice(asset) {
+            return getAssetLiveNativePrice(asset);
         }
 
         function getDefaultSavingsAccounts() {
@@ -1350,6 +1372,7 @@
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY)
+                    || localStorage.getItem('finanzas_ahorro_pwa_native_v10')
                     || localStorage.getItem('finanzas_ahorro_pwa_native_v9')
                     || localStorage.getItem('finanzas_ahorro_pwa_native_v8');
                 if (raw) {
@@ -1595,25 +1618,61 @@
             renderAll();
         }
 
+        function updateSavingsCardSummariesInPlace() {
+            const sav = computeSavingsSummary();
+            sav.accounts.forEach(acc => {
+                const card = document.querySelector(`[data-savings-card-id="${acc.id}"]`);
+                if (!card) return;
+                const annualRateDec = acc.annualPct / 100;
+                const yr1Cap = acc.balancePrev + (acc.monthlyContrib * 12);
+                const yr1Total = yr1Cap * (1 + annualRateDec);
+
+                const contribEl = card.querySelector('.sav-card-contrib');
+                const yr1El = card.querySelector('.sav-card-yr1');
+                const totalEl = card.querySelector('.sav-card-total');
+                const pctLblEl = card.querySelector('.sav-card-pct-lbl');
+                const aprLblEl = card.querySelector('.sav-card-apr-lbl');
+
+                if (pctLblEl) pctLblEl.textContent = String(acc.salaryPct);
+                if (aprLblEl) aprLblEl.textContent = String(acc.annualPct);
+                if (contribEl) contribEl.textContent = formatMoney(acc.monthlyContrib);
+                if (yr1El) yr1El.textContent = formatMoney(yr1Total);
+                if (totalEl) totalEl.textContent = formatMoney(acc.currentTotal);
+            });
+        }
+
         function updateSavingsAccountField(id, field, rawValue) {
             const acc = state.savingsAccounts.find(a => a.id === id);
             if (!acc) return;
 
             if (field === 'name') {
-                acc.name = String(rawValue || '').trim() || 'Ahorro';
+                acc.name = String(rawValue || '');
             } else if (field === 'salaryPct') {
-                const num = parseFloat(rawValue);
-                acc.salaryPct = isNaN(num) || num < 0 ? 0 : Math.min(100, num);
+                if (rawValue === '') {
+                    acc.salaryPct = 0;
+                } else {
+                    const num = parseFloat(rawValue);
+                    acc.salaryPct = isNaN(num) || num < 0 ? 0 : Math.min(100, num);
+                }
             } else if (field === 'annualPct') {
-                const num = parseFloat(rawValue);
-                acc.annualPct = isNaN(num) || num < 0 ? 0 : Math.min(200, num);
+                if (rawValue === '') {
+                    acc.annualPct = 0;
+                } else {
+                    const num = parseFloat(rawValue);
+                    acc.annualPct = isNaN(num) || num < 0 ? 0 : Math.min(200, num);
+                }
             } else if (field === 'balancePrev') {
-                const num = parseFloat(rawValue);
-                acc.balancePrev = isNaN(num) || num < 0 ? 0 : num;
+                if (rawValue === '') {
+                    acc.balancePrev = 0;
+                } else {
+                    const num = parseFloat(rawValue);
+                    acc.balancePrev = isNaN(num) || num < 0 ? 0 : num;
+                }
             }
 
             saveState();
-            renderAll();
+            refreshComputedPanelsOnly();
+            updateSavingsCardSummariesInPlace();
         }
 
         function deleteSavingsAccount(id) {
@@ -1670,6 +1729,7 @@
                 const yr1Total = yr1Cap * (1 + annualRateDec);
 
                 const card = document.createElement('div');
+                card.setAttribute('data-savings-card-id', acc.id);
                 card.className = `p-4 rounded-2xl border space-y-3.5 ${
                     isPrimary
                         ? 'bg-slate-950/95 border-amber-500/45 shadow-lg shadow-amber-950/20'
@@ -1707,6 +1767,7 @@
                             <div class="relative">
                                 <input
                                     type="number"
+                                    inputmode="decimal"
                                     step="0.5"
                                     min="0"
                                     max="100"
@@ -1723,6 +1784,7 @@
                             <div class="relative">
                                 <input
                                     type="number"
+                                    inputmode="decimal"
                                     step="0.1"
                                     min="0"
                                     max="200"
@@ -1738,6 +1800,7 @@
                             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Saldo Previo ($)</label>
                             <input
                                 type="number"
+                                inputmode="decimal"
                                 step="0.01"
                                 min="0"
                                 value="${acc.balancePrev}"
@@ -1749,12 +1812,12 @@
 
                     <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/90 flex items-center justify-between gap-2 text-xs">
                         <div>
-                            <span class="text-slate-400 block">Aporte mes (${acc.salaryPct}%): <strong class="text-amber-300">${formatMoney(acc.monthlyContrib)}</strong></span>
-                            <span class="text-slate-400 block mt-0.5">Proyección 1 año (${acc.annualPct}%): <strong class="text-emerald-400">${formatMoney(yr1Total)}</strong></span>
+                            <span class="text-slate-400 block">Aporte mes (<span class="sav-card-pct-lbl">${acc.salaryPct}</span>%): <strong class="sav-card-contrib text-amber-300">${formatMoney(acc.monthlyContrib)}</strong></span>
+                            <span class="text-slate-400 block mt-0.5">Proyección 1 año (<span class="sav-card-apr-lbl">${acc.annualPct}</span>%): <strong class="sav-card-yr1 text-emerald-400">${formatMoney(yr1Total)}</strong></span>
                         </div>
                         <div class="text-right">
                             <span class="text-[10px] uppercase text-slate-400 block">Saldo Actual (${activeCode})</span>
-                            <span class="text-base font-extrabold text-amber-400">${formatMoney(acc.currentTotal)}</span>
+                            <span class="sav-card-total text-base font-extrabold text-amber-400">${formatMoney(acc.currentTotal)}</span>
                         </div>
                     </div>
                 `;
@@ -1790,7 +1853,7 @@
 
             state.assets.forEach(a => {
                 const q = Number(a.quantity) || 0;
-                const p = getAssetNativePrice(a);
+                const p = getAssetLiveNativePrice(a);
                 const c = Number(a.avgCost) || 0;
                 const val = q * p;
                 if (q > 0) {
@@ -2182,7 +2245,7 @@
             if (!asset) return;
 
             await fetchExactMarketPrice(asset);
-            const nativePrice = getAssetNativePrice(asset);
+            const nativePrice = getAssetLiveNativePrice(asset);
             document.getElementById('fundsMarketPriceDisplay').textContent = nativePrice > 0 ? formatMoney(nativePrice, nativePrice < 10 ? 4 : 2) : '$0.00';
             if (nativePrice > 0) {
                 const dec = nativePrice < 0.01 ? 8 : (nativePrice < 10 ? 4 : 2);
@@ -2422,7 +2485,7 @@
 
             document.getElementById('importSelectedAssetBadge').textContent = `${asset.symbol}`;
             await fetchExactMarketPrice(asset);
-            const nativePrice = getAssetNativePrice(asset);
+            const nativePrice = getAssetLiveNativePrice(asset);
             document.getElementById('importLivePriceTag').textContent = nativePrice > 0 ? formatMoney(nativePrice, nativePrice < 10 ? 4 : 2) : '$0.00';
             if (!document.getElementById('importAvgCostInput').value && nativePrice > 0) {
                 const dec = nativePrice < 0.01 ? 8 : (nativePrice < 10 ? 4 : 2);
@@ -2434,7 +2497,7 @@
         function updateImportFormPreview() {
             const sym = document.getElementById('importAssetSelect').value;
             const asset = state.assets.find(a => a.symbol === sym);
-            const livePrice = getAssetNativePrice(asset);
+            const livePrice = getAssetLiveNativePrice(asset);
             const rawAmt = parseFloat(document.getElementById('importAmountInput').value) || 0;
             const customPrice = parseFloat(document.getElementById('importAvgCostInput').value);
             const unitPrice = (!isNaN(customPrice) && customPrice > 0) ? customPrice : livePrice;
@@ -2462,7 +2525,7 @@
             const asset = state.assets.find(a => a.symbol === sym);
             if (!asset) return;
 
-            const livePrice = getAssetNativePrice(asset);
+            const livePrice = getAssetLiveNativePrice(asset);
             const rawAmt = parseFloat(document.getElementById('importAmountInput').value) || 0;
             const customPrice = parseFloat(document.getElementById('importAvgCostInput').value);
             const unitCost = (!isNaN(customPrice) && customPrice > 0) ? customPrice : livePrice;
@@ -3130,7 +3193,7 @@
         }
 
         // ==========================================
-        // PANEL DE VENTA Y RETIRO
+        // PANEL DE VENTA Y RETIRO (PRECIO EDITABLE)
         // ==========================================
         function setTradeSide(side) {
             tradeSide = side === 'withdraw' ? 'withdraw' : 'sell';
@@ -3139,6 +3202,7 @@
             const submitBtn = document.getElementById('btnSubmitTrade');
             const titleEl = document.getElementById('tradeCardTitle');
             const assetRow = document.getElementById('tradeAssetRow');
+            const customPriceRow = document.getElementById('tradeCustomPriceRow');
             const metricsBox = document.getElementById('tradeAssetMetricsBox');
             const unitRowButtons = document.getElementById('btnModeUnits')?.parentElement;
 
@@ -3152,6 +3216,7 @@
                 submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer';
                 titleEl.textContent = 'Vender Activo';
                 assetRow.classList.remove('hidden');
+                if (customPriceRow) customPriceRow.classList.remove('hidden');
                 metricsBox.classList.remove('hidden');
                 if (unitRowButtons) unitRowButtons.classList.remove('hidden');
             } else {
@@ -3160,6 +3225,7 @@
                 submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer';
                 titleEl.textContent = 'Retirar Fondos';
                 assetRow.classList.add('hidden');
+                if (customPriceRow) customPriceRow.classList.add('hidden');
                 metricsBox.classList.add('hidden');
                 if (unitRowButtons) unitRowButtons.classList.add('hidden');
                 setTradeUnitMode('usd');
@@ -3206,10 +3272,27 @@
             return state.assets.find(a => a.symbol === sym) || state.assets[0];
         }
 
+        function getEffectiveSellPriceNative(asset) {
+            const customVal = parseFloat(document.getElementById('tradeCustomPriceInput')?.value);
+            if (!isNaN(customVal) && customVal > 0) {
+                return customVal;
+            }
+            return getAssetLiveNativePrice(asset);
+        }
+
+        function resetTradePriceToLive() {
+            const priceInput = document.getElementById('tradeCustomPriceInput');
+            if (priceInput) priceInput.value = '';
+            recalculateTradePreview();
+        }
+
         async function pickAssetToTrade(symbol) {
             populateAssetSelectElement('tradeAssetSelect', symbol);
             const sel = document.getElementById('tradeAssetSelect');
             if (sel) sel.value = symbol;
+
+            const priceInput = document.getElementById('tradeCustomPriceInput');
+            if (priceInput) priceInput.value = '';
 
             const asset = state.assets.find(a => a.symbol === symbol);
             if (asset) {
@@ -3241,10 +3324,10 @@
             }
 
             if (!asset) return;
-            const nativePrice = getAssetNativePrice(asset);
+            const sellPrice = getEffectiveSellPriceNative(asset);
             const held = Number(asset.quantity) || 0;
             if (tradeUnitMode === 'units') input.value = formatUnits(held);
-            else input.value = (held * nativePrice).toFixed(2);
+            else input.value = (held * sellPrice).toFixed(2);
             recalculateTradePreview();
         }
 
@@ -3267,11 +3350,22 @@
             }
 
             if (!asset) return;
-            const priceNative = getAssetNativePrice(asset);
+            const liveNative = getAssetLiveNativePrice(asset);
+            const customVal = parseFloat(document.getElementById('tradeCustomPriceInput')?.value);
+            const isManualPrice = !isNaN(customVal) && customVal > 0;
+            const priceNative = isManualPrice ? customVal : liveNative;
             const hasPrice = priceNative > 0;
 
+            const hintEl = document.getElementById('tradeLiveRefHint');
+            if (hintEl) {
+                const liveText = liveNative > 0 ? formatMoney(liveNative, liveNative < 10 ? 4 : 2) : 'Sin cotización';
+                hintEl.textContent = isManualPrice
+                    ? `Precio manual activo (Vivo: ${liveText})`
+                    : `Referencia en vivo: ${liveText} (escribe un precio arriba para fijarlo)`;
+            }
+
             document.getElementById('tradeEstPrice').textContent = hasPrice
-                ? formatMoney(priceNative, priceNative < 10 ? 4 : 2)
+                ? `${formatMoney(priceNative, priceNative < 10 ? 4 : 2)}${isManualPrice ? ' (Manual)' : ' (Vivo)'}`
                 : 'Sin cotización';
             document.getElementById('tradeCurrentPosition').textContent = `${formatUnits(asset.quantity)} ${asset.ticker}`;
 
@@ -3344,10 +3438,10 @@
 
             const asset = getActiveTradeAsset();
             if (!asset) return;
-            const priceNative = getAssetNativePrice(asset);
+            const priceNative = getEffectiveSellPriceNative(asset);
 
             if (priceNative <= 0) {
-                showTradeStatus(`No hay precio de referencia para ${asset.symbol}. Pulsa Actualizar.`, true);
+                showTradeStatus(`Ingresa un precio de venta o pulsa Actualizar para obtener cotización de ${asset.symbol}.`, true);
                 return;
             }
             if (inputVal <= 0) {
@@ -3396,9 +3490,12 @@
             });
 
             document.getElementById('tradeInputAmount').value = '';
+            const priceInput = document.getElementById('tradeCustomPriceInput');
+            if (priceInput) priceInput.value = '';
+
             saveState();
             renderAll();
-            showTradeStatus(`Venta ejecutada: ${formatUnits(units)} ${asset.ticker} (${formatMoney(grossNative)})${feeNative > 0 ? ` · Comisión venta ${formatMoney(feeNative)} en Gastos` : ''}.`);
+            showTradeStatus(`Venta ejecutada a ${formatMoney(priceNative, priceNative < 10 ? 4 : 2)}: ${formatUnits(units)} ${asset.ticker} (${formatMoney(grossNative)})${feeNative > 0 ? ` · Comisión venta ${formatMoney(feeNative)} en Gastos` : ''}.`);
         }
 
         // ==========================================
@@ -3456,7 +3553,7 @@
             container.innerHTML = '';
             toRender.forEach(a => {
                 const qty = Number(a.quantity) || 0;
-                const priceNative = getAssetNativePrice(a);
+                const priceNative = getAssetLiveNativePrice(a);
                 const valNative = qty * priceNative;
                 const isSelected = a.symbol === selectedSym;
 
@@ -3716,7 +3813,7 @@
                 const sym = sourceKey.slice('asset:'.length);
                 const a = state.assets.find(x => x.symbol === sym);
                 if (!a) return 0;
-                return Math.max(0, (Number(a.quantity) || 0) * getAssetNativePrice(a));
+                return Math.max(0, (Number(a.quantity) || 0) * getAssetLiveNativePrice(a));
             }
             return 0;
         }
@@ -3871,9 +3968,9 @@
         }
 
         // ==========================================
-        // RENDER GENERAL
+        // RENDER GENERAL (SIN DESTRUIR INPUTS EN FOCO)
         // ==========================================
-        function renderAll() {
+        function refreshComputedPanelsOnly() {
             updateRegionCurrencyHeaderLabel();
             updateManualSavingsButtonLabel();
             const b = computeBalances();
@@ -3899,6 +3996,67 @@
             const aprDisplay = Number(b.weightedApr.toFixed(1));
             document.getElementById('kpiAhorroVal').textContent = formatMoney(b.ahorroTotal);
             document.getElementById('kpiAhorroSub').textContent = `${pctDisplay}% mes • ${aprDisplay}% anual`;
+
+            document.getElementById('ahorroHeaderTitle').textContent = `Ahorro Total: ${formatMoney(b.ahorroTotal)}`;
+            document.getElementById('ahorroAvgAprBadge').textContent = `${aprDisplay}% Anual Prom.`;
+            document.getElementById('ahorroBaseSalaryRef').textContent = formatMoney(b.salarioFijo);
+            document.getElementById('ahorroMonthlyAmt').textContent = formatMoney(b.ahorroMonthly);
+            document.getElementById('ahorroPctInline').textContent = `${pctDisplay}%`;
+            document.getElementById('ahorroWithdrawAvailLabel').textContent = formatMoney(b.ahorroTotal);
+
+            const projBody = document.getElementById('ahorroProjectionTable');
+            projBody.innerHTML = '';
+            const horizons = [
+                { label: '1 Año', years: 1 },
+                { label: '3 Años', years: 3 },
+                { label: '5 Años', years: 5 },
+                { label: '10 Años', years: 10 }
+            ];
+
+            let year1TotalProjected = 0;
+
+            horizons.forEach(h => {
+                let totalCapital = 0;
+                let totalProjected = 0;
+
+                sav.accounts.forEach(acc => {
+                    const r = acc.annualPct / 100;
+                    const cap = acc.balancePrev + (acc.monthlyContrib * 12 * h.years);
+                    let fv = cap;
+                    if (r > 0) {
+                        const baseFv = acc.balancePrev * Math.pow(1 + r, h.years);
+                        const contribFv = acc.monthlyContrib * 12 * ((Math.pow(1 + r, h.years) - 1) / r);
+                        fv = baseFv + contribFv;
+                    }
+                    totalCapital += cap;
+                    totalProjected += fv;
+                });
+
+                if (h.years === 1) {
+                    year1TotalProjected = totalProjected;
+                }
+
+                const yieldAmt = Math.max(0, totalProjected - totalCapital);
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-3 px-3 font-semibold text-white">${h.label}</td>
+                    <td class="py-3 px-3 text-slate-300">${formatMoney(totalCapital)}</td>
+                    <td class="py-3 px-3 text-emerald-400 font-semibold">+${formatMoney(yieldAmt)}</td>
+                    <td class="py-3 px-3 text-right font-extrabold text-amber-400">${formatMoney(totalProjected)}</td>
+                `;
+                projBody.appendChild(tr);
+            });
+
+            document.getElementById('ahorroYear1Badge').textContent = `1 Año: ${formatMoney(year1TotalProjected)}`;
+            renderGoalsList();
+        }
+
+        function renderAll() {
+            updateRegionCurrencyHeaderLabel();
+            updateManualSavingsButtonLabel();
+            const b = computeBalances();
+            const activeCode = getActiveCurrencyCode();
 
             document.getElementById('fixedSalaryDisplay').textContent = formatMoney(b.salarioFijo);
             document.getElementById('ingresosTabTotalBadge').textContent = `Total: ${formatMoney(b.totalIncome)}`;
@@ -3985,63 +4143,9 @@
             recalculateTradePreview();
             renderPortfolioSimulator();
 
-            document.getElementById('ahorroHeaderTitle').textContent = `Ahorro Total: ${formatMoney(b.ahorroTotal)}`;
-            document.getElementById('ahorroAvgAprBadge').textContent = `${aprDisplay}% Anual Prom.`;
-            document.getElementById('ahorroBaseSalaryRef').textContent = formatMoney(b.salarioFijo);
-            document.getElementById('ahorroMonthlyAmt').textContent = formatMoney(b.ahorroMonthly);
-            document.getElementById('ahorroPctInline').textContent = `${pctDisplay}%`;
-            document.getElementById('ahorroWithdrawAvailLabel').textContent = formatMoney(b.ahorroTotal);
-
             renderSavingsAccountsPanel();
-
-            const projBody = document.getElementById('ahorroProjectionTable');
-            projBody.innerHTML = '';
-            const horizons = [
-                { label: '1 Año', years: 1 },
-                { label: '3 Años', years: 3 },
-                { label: '5 Años', years: 5 },
-                { label: '10 Años', years: 10 }
-            ];
-
-            let year1TotalProjected = 0;
-
-            horizons.forEach(h => {
-                let totalCapital = 0;
-                let totalProjected = 0;
-
-                sav.accounts.forEach(acc => {
-                    const r = acc.annualPct / 100;
-                    const cap = acc.balancePrev + (acc.monthlyContrib * 12 * h.years);
-                    let fv = cap;
-                    if (r > 0) {
-                        const baseFv = acc.balancePrev * Math.pow(1 + r, h.years);
-                        const contribFv = acc.monthlyContrib * 12 * ((Math.pow(1 + r, h.years) - 1) / r);
-                        fv = baseFv + contribFv;
-                    }
-                    totalCapital += cap;
-                    totalProjected += fv;
-                });
-
-                if (h.years === 1) {
-                    year1TotalProjected = totalProjected;
-                }
-
-                const yieldAmt = Math.max(0, totalProjected - totalCapital);
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="py-3 px-3 font-semibold text-white">${h.label}</td>
-                    <td class="py-3 px-3 text-slate-300">${formatMoney(totalCapital)}</td>
-                    <td class="py-3 px-3 text-emerald-400 font-semibold">+${formatMoney(yieldAmt)}</td>
-                    <td class="py-3 px-3 text-right font-extrabold text-amber-400">${formatMoney(totalProjected)}</td>
-                `;
-                projBody.appendChild(tr);
-            });
-
-            document.getElementById('ahorroYear1Badge').textContent = `1 Año: ${formatMoney(year1TotalProjected)}`;
-
+            refreshComputedPanelsOnly();
             renderGoalDraftRows();
-            renderGoalsList();
             safeRenderIcons();
         }
 
