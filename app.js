@@ -279,317 +279,317 @@ const REAL_CATALOG_ENTRIES = [
     ['BA', 'The Boeing Company', 'sp500', 'acciones', 154.20],
     ['BKNG', 'Booking Holdings Inc.', 'sp500', 5120.00],
     ['BXP', 'BXP, Inc.', 'sp500', 78.90],
-    ['BR', 'Broadridge Financial Solutions, Inc.', 'sp500', 234.00],
-    ['BRO', 'Brown & Brown, Inc.', 'sp500', 108.60],
-    ['CPAY', 'Corpay, Inc.', 'sp500', 348.00],
-    ['CHRW', 'C.H. Robinson Worldwide, Inc.', 'sp500', 106.40],
-    ['CDNS', 'Cadence Design Systems, Inc.', 'sp500', 308.00],
-    ['CZR', 'Caesars Entertainment, Inc.', 'sp500', 38.40],
-    ['CPT', 'Camden Property Trust', 'sp500', 118.20],
-    ['CPB', "The Campbell's Company", 'sp500', 44.80],
-    ['COF', 'Capital One Financial Corporation', 'sp500', 178.90],
-    ['KMX', 'CarMax, Inc.', 'sp500', 82.40],
-    ['CCL', 'Carnival Corporation & plc', 'sp500', 25.80],
-    ['CARR', 'Carrier Global Corporation', 'sp500', 72.40],
-    ['CBRE', 'CBRE Group, Inc.', 'sp500', 136.80],
-    ['CDW', 'CDW Corporation', 'sp500', 178.40],
-    ['CNP', 'CenterPoint Energy, Inc.', 'sp500', 31.40],
-    ['SCHW', 'The Charles Schwab Corporation', 'sp500', 78.40],
-    ['CHTR', 'Charter Communications, Inc.', 'sp500', 384.00],
-    ['CMG', 'Chipotle Mexican Grill, Inc.', 'sp500', 61.80],
-    ['CB', 'Chubb Limited', 'sp500', 284.00],
-    ['CHD', 'Church & Dwight Co., Inc.', 'sp500', 106.20],
-    ['CINF', 'Cincinnati Financial Corporation', 'sp500', 148.60],
-    ['CTAS', 'Cintas Corporation', 'sp500', 214.00],
-    ['CFG', 'Citizens Financial Group, Inc.', 'sp500', 46.20],
-    ['CLX', 'The Clorox Company', 'sp500', 164.80],
-    ['CME', 'CME Group Inc.', 'sp500', 234.60],
-    ['CMS', 'CMS Energy Corporation', 'sp500', 68.40],
-    ['CTSH', 'Cognizant Technology Solutions Corporation', 'sp500', 78.90],
-    ['CL', 'Colgate-Palmolive Company', 'sp500', 94.20],
-    ['CMCSA', 'Comcast Corporation', 'sp500', 41.20],
-    ['CAG', 'Conagra Brands, Inc.', 'sp500', 28.90],
-    ['ED', 'Consolidated Edison, Inc.', 'sp500', 98.40],
-    ['STZ', 'Constellation Brands, Inc.', 'sp500', 232.00],
-    ['COO', 'The Cooper Companies, Inc.', 'sp500', 102.40],
-    ['CPRT', 'Copart, Inc.', 'sp500', 58.60],
-    ['GLW', 'Corning Incorporated', 'sp500', 48.20],
-    ['CSGP', 'CoStar Group, Inc.', 'sp500', 78.40],
-    ['CCI', 'Crown Castle Inc.', 'sp500', 96.80],
-    ['CSX', 'CSX Corporation', 'sp500', 34.80],
-    ['CMI', 'Cummins Inc.', 'sp500', 364.00],
-    ['DRI', 'Darden Restaurants, Inc.', 'sp500', 172.40],
-    ['DVA', 'DaVita Inc.', 'sp500', 162.80],
-    ['DAY', 'Dayforce, Inc.', 'sp500', 74.20],
-    ['DECK', 'Deckers Outdoor Corporation', 'sp500', 198.40],
-    ['DAL', 'Delta Air Lines, Inc.', 'sp500', 64.20],
-    ['DVN', 'Devon Energy Corporation', 'sp500', 38.90],
-    ['FANG', 'Diamondback Energy, Inc.', 'sp500', 176.40],
-    ['DLR', 'Digital Realty Trust, Inc.', 'sp500', 184.60],
-    ['DG', 'Dollar General Corporation', 'sp500', 78.40],
-    ['DLTR', 'Dollar Tree, Inc.', 'sp500', 72.80],
-    ['D', 'Dominion Energy, Inc.', 'sp500', 56.40],
-    ['DPZ', "Domino's Pizza, Inc.", 'sp500', 442.00],
-    ['DOV', 'Dover Corporation', 'sp500', 198.20],
-    ['DOW', 'Dow Inc.', 'sp500', 44.60],
-    ['DHI', 'D.R. Horton, Inc.', 'sp500', 158.40],
-    ['DD', 'DuPont de Nemours, Inc.', 'sp500', 82.60],
-    ['EMN', 'Eastman Chemical Company', 'sp500', 98.40],
-    ['EBAY', 'eBay Inc.', 'sp500', 64.80],
-    ['ECL', 'Ecolab Inc.', 'sp500', 242.00],
-    ['EIX', 'Edison International', 'sp500', 82.40],
-    ['EA', 'Electronic Arts Inc.', 'sp500', 158.60],
-    ['ENPH', 'Enphase Energy, Inc.', 'sp500', 72.40],
-    ['ETR', 'Entergy Corporation', 'sp500', 78.90],
-    ['EPAM', 'EPAM Systems, Inc.', 'sp500', 242.00],
-    ['EQT', 'EQT Corporation', 'sp500', 44.20],
-    ['EFX', 'Equifax Inc.', 'sp500', 258.00],
-    ['EQIX', 'Equinix, Inc.', 'sp500', 942.00],
-    ['EQR', 'Equity Residential', 'sp500', 74.60],
-    ['ESS', 'Essex Property Trust, Inc.', 'sp500', 298.40],
-    ['EL', 'The Estée Lauder Companies Inc.', 'sp500', 74.20],
-    ['ETSY', 'Etsy, Inc.', 'sp500', 56.80],
-    ['EG', 'Everest Group, Ltd.', 'sp500', 368.00],
-    ['EVRG', 'Evergy, Inc.', 'sp500', 64.20],
-    ['ES', 'Eversource Energy', 'sp500', 62.80],
-    ['EXC', 'Exelon Corporation', 'sp500', 39.40],
-    ['EXPE', 'Expedia Group, Inc.', 'sp500', 178.60],
-    ['EXPD', 'Expeditors International of Washington, Inc.', 'sp500', 118.40],
-    ['EXR', 'Extra Space Storage Inc.', 'sp500', 158.90],
-    ['FFIV', 'F5, Inc.', 'sp500', 248.00],
-    ['FDS', 'FactSet Research Systems Inc.', 'sp500', 478.00],
-    ['FICO', 'Fair Isaac Corporation', 'sp500', 2180.00],
-    ['FAST', 'Fastenal Company', 'sp500', 78.40],
-    ['FRT', 'Federal Realty Investment Trust', 'sp500', 112.40],
-    ['FDX', 'FedEx Corporation', 'sp500', 284.00],
-    ['FIS', 'Fidelity National Information Services, Inc.', 'sp500', 84.60],
-    ['FITB', 'Fifth Third Bancorp', 'sp500', 44.80],
-    ['FSLR', 'First Solar, Inc.', 'sp500', 196.40],
-    ['FE', 'FirstEnergy Corp.', 'sp500', 41.20],
-    ['FI', 'Fiserv, Inc.', 'sp500', 212.00],
-    ['F', 'Ford Motor Company', 'sp500', 10.60],
-    ['FTNT', 'Fortinet, Inc.', 'sp500', 96.40],
-    ['FTV', 'Fortive Corporation', 'sp500', 78.20],
-    ['FOXA', 'Fox Corporation (Class A)', 'sp500', 46.80],
-    ['FOX', 'Fox Corporation (Class B)', 'sp500', 43.20],
-    ['BEN', 'Franklin Resources, Inc.', 'sp500', 21.80],
-    ['GRMN', 'Garmin Ltd.', 'sp500', 208.40],
-    ['IT', 'Gartner, Inc.', 'sp500', 518.00],
-    ['GEN', 'Gen Digital Inc.', 'sp500', 29.80],
-    ['GNRC', 'Generac Holdings Inc.', 'sp500', 168.40],
-    ['GIS', 'General Mills, Inc.', 'sp500', 64.80],
-    ['GM', 'General Motors Company', 'sp500', 54.20],
-    ['GPC', 'Genuine Parts Company', 'sp500', 124.60],
-    ['GPN', 'Global Payments Inc.', 'sp500', 112.80],
-    ['GL', 'Globe Life Inc.', 'sp500', 112.40],
-    ['GDDY', 'GoDaddy Inc.', 'sp500', 194.00],
-    ['HAL', 'Halliburton Company', 'sp500', 29.80],
-    ['HIG', 'The Hartford Financial Services Group, Inc.', 'sp500', 118.60],
-    ['HAS', 'Hasbro, Inc.', 'sp500', 64.20],
-    ['DOC', 'Healthpeak Properties, Inc.', 'sp500', 21.80],
-    ['HSIC', 'Henry Schein, Inc.', 'sp500', 72.40],
-    ['HSY', 'The Hershey Company', 'sp500', 176.80],
-    ['HPE', 'Hewlett Packard Enterprise Company', 'sp500', 21.40],
-    ['HLT', 'Hilton Worldwide Holdings Inc.', 'sp500', 248.00],
-    ['HRL', 'Hormel Foods Corporation', 'sp500', 31.80],
-    ['HST', 'Host Hotels & Resorts, Inc.', 'sp500', 18.40],
-    ['HWM', 'Howmet Aerospace Inc.', 'sp500', 116.40],
-    ['HPQ', 'HP Inc.', 'sp500', 36.80],
-    ['HUBB', 'Hubbell Incorporated', 'sp500', 428.00],
-    ['HUM', 'Humana Inc.', 'sp500', 268.00],
-    ['HBAN', 'Huntington Bancshares Incorporated', 'sp500', 16.80],
-    ['HII', 'Huntington Ingalls Industries, Inc.', 'sp500', 198.40],
-    ['IEX', 'IDEX Corporation', 'sp500', 218.00],
-    ['IR', 'Ingersoll Rand Inc.', 'sp500', 102.40],
-    ['ICE', 'Intercontinental Exchange, Inc.', 'sp500', 158.40],
-    ['IFF', 'International Flavors & Fragrances Inc.', 'sp500', 88.60],
-    ['IP', 'International Paper Company', 'sp500', 54.20],
-    ['IPG', 'The Interpublic Group of Companies, Inc.', 'sp500', 29.40],
-    ['IVZ', 'Invesco Ltd.', 'sp500', 18.60],
-    ['IRM', 'Iron Mountain Incorporated', 'sp500', 124.80],
-    ['JBHT', 'J.B. Hunt Transport Services, Inc.', 'sp500', 184.20],
-    ['JBL', 'Jabil Inc.', 'sp500', 136.40],
-    ['JKHY', 'Jack Henry & Associates, Inc.', 'sp500', 182.00],
-    ['J', 'Jacobs Solutions Inc.', 'sp500', 138.60],
-    ['JCI', 'Johnson Controls International plc', 'sp500', 78.90],
-    ['JNPR', 'Juniper Networks, Inc.', 'sp500', 39.80],
-    ['K', 'Kellanova', 'sp500', 81.20],
-    ['KVUE', 'Kenvue Inc.', 'sp500', 23.40],
-    ['KDP', 'Keurig Dr Pepper Inc.', 'sp500', 32.60],
-    ['KEY', 'KeyCorp', 'sp500', 18.40],
-    ['KMB', 'Kimberly-Clark Corporation', 'sp500', 136.80],
-    ['KIM', 'Kimco Realty Corporation', 'sp500', 24.60],
-    ['KMI', 'Kinder Morgan, Inc.', 'sp500', 27.40],
-    ['KKR', 'KKR & Co. Inc.', 'sp500', 148.60],
-    ['KHC', 'The Kraft Heinz Company', 'sp500', 31.40],
-    ['KR', 'The Kroger Co.', 'sp500', 61.20],
-    ['LHX', 'L3Harris Technologies, Inc.', 'sp500', 248.00],
-    ['LH', 'Labcorp Holdings Inc.', 'sp500', 236.40],
-    ['LW', 'Lamb Weston Holdings, Inc.', 'sp500', 74.60],
-    ['LVS', 'Las Vegas Sands Corp.', 'sp500', 52.40],
-    ['LDOS', 'Leidos Holdings, Inc.', 'sp500', 168.40],
-    ['LEN', 'Lennar Corporation', 'sp500', 168.90],
-    ['LII', 'Lennox International Inc.', 'sp500', 624.00],
-    ['LIN', 'Linde plc', 'sp500', 458.20],
-    ['LYV', 'Live Nation Entertainment, Inc.', 'sp500', 132.40],
-    ['LKQ', 'LKQ Corporation', 'sp500', 38.60],
-    ['LMT', 'Lockheed Martin Corporation', 'sp500', 524.80],
-    ['L', 'Loews Corporation', 'sp500', 84.20],
-    ['LOW', "Lowe's Companies, Inc.", 'sp500', 268.40],
-    ['LULU', 'Lululemon Athletica Inc.', 'sp500', 334.00],
-    ['LYB', 'LyondellBasell Industries N.V.', 'sp500', 84.60],
-    ['MTB', 'M&T Bank Corporation', 'sp500', 208.40],
-    ['MPC', 'Marathon Petroleum Corporation', 'sp500', 158.90],
-    ['MKTX', 'MarketAxess Holdings Inc.', 'sp500', 242.00],
-    ['MAR', 'Marriott International, Inc.', 'sp500', 284.00],
-    ['MMC', 'Marsh & McLennan Companies, Inc.', 'sp500', 224.60],
-    ['MLM', 'Martin Marietta Materials, Inc.', 'sp500', 584.00],
-    ['MAS', 'Masco Corporation', 'sp500', 78.90],
-    ['MTCH', 'Match Group, Inc.', 'sp500', 34.20],
-    ['MKC', 'McCormick & Company, Incorporated', 'sp500', 76.80],
-    ['MET', 'MetLife, Inc.', 'sp500', 84.60],
-    ['MGM', 'MGM Resorts International', 'sp500', 38.40],
-    ['MAA', 'Mid-America Apartment Communities, Inc.', 'sp500', 158.40],
-    ['MHK', 'Mohawk Industries, Inc.', 'sp500', 128.40],
-    ['MOH', 'Molina Healthcare, Inc.', 'sp500', 308.00],
-    ['TAP', 'Molson Coors Beverage Company', 'sp500', 58.90],
-    ['MDLZ', 'Mondelez International, Inc.', 'sp500', 62.40],
-    ['MNST', 'Monster Beverage Corporation', 'sp500', 54.80],
-    ['MCO', "Moody's Corporation", 'sp500', 478.00],
-    ['MS', 'Morgan Stanley', 'sp500', 128.90],
-    ['MSI', 'Motorola Solutions, Inc.', 'sp500', 478.00],
-    ['MSCI', 'MSCI Inc.', 'sp500', 608.00],
-    ['NDAQ', 'Nasdaq, Inc.', 'sp500', 78.40],
-    ['NTAP', 'NetApp, Inc.', 'sp500', 124.60],
-    ['NWL', 'Newell Brands Inc.', 'sp500', 9.80],
-    ['NWSA', 'News Corporation (Class A)', 'sp500', 29.40],
-    ['NWS', 'News Corporation (Class B)', 'sp500', 31.20],
-    ['NEE', 'NextEra Energy, Inc.', 'sp500', 76.40],
-    ['NKE', 'NIKE, Inc.', 'sp500', 78.40],
-    ['NI', 'NiSource Inc.', 'sp500', 36.80],
-    ['NDSN', 'Nordson Corporation', 'sp500', 248.00],
-    ['NSC', 'Norfolk Southern Corporation', 'sp500', 264.00],
-    ['NTRS', 'Northern Trust Corporation', 'sp500', 102.40],
-    ['NOC', 'Northrop Grumman Corporation', 'sp500', 492.40],
-    ['NCLH', 'Norwegian Cruise Line Holdings Ltd.', 'sp500', 26.80],
-    ['NRG', 'NRG Energy, Inc.', 'sp500', 96.40],
-    ['NVR', 'NVR, Inc.', 'sp500', 8840.00],
-    ['ORLY', "O'Reilly Automotive, Inc.", 'sp500', 1210.00],
-    ['OXY', 'Occidental Petroleum Corporation', 'sp500', 51.80],
-    ['ODFL', 'Old Dominion Freight Line, Inc.', 'sp500', 214.00],
-    ['OMC', 'Omnicom Group Inc.', 'sp500', 98.40],
-    ['OKE', 'ONEOK, Inc.', 'sp500', 98.40],
-    ['OTIS', 'Otis Worldwide Corporation', 'sp500', 98.60],
-    ['PCAR', 'PACCAR Inc', 'sp500', 112.40],
-    ['PKG', 'Packaging Corporation of America', 'sp500', 234.00],
-    ['PANW', 'Palo Alto Networks, Inc.', 'sp500', 184.60],
-    ['PARA', 'Paramount Global', 'sp500', 11.40],
-    ['PAYX', 'Paychex, Inc.', 'sp500', 142.60],
-    ['PAYC', 'Paycom Software, Inc.', 'sp500', 218.00],
-    ['PYPL', 'PayPal Holdings, Inc.', 'sp500', 88.40],
-    ['PENN', 'PENN Entertainment, Inc.', 'sp500', 21.60],
-    ['PNR', 'Pentair plc', 'sp500', 102.40],
-    ['PCG', 'PG&E Corporation', 'sp500', 20.80],
-    ['PM', 'Philip Morris International Inc.', 'sp500', 128.40],
-    ['PSX', 'Phillips 66', 'sp500', 132.40],
-    ['PNW', 'Pinnacle West Capital Corporation', 'sp500', 88.90],
-    ['PNC', 'The PNC Financial Services Group, Inc.', 'sp500', 204.00],
-    ['POOL', 'Pool Corporation', 'sp500', 364.00],
-    ['PPG', 'PPG Industries, Inc.', 'sp500', 124.80],
-    ['PPL', 'PPL Corporation', 'sp500', 32.80],
-    ['PFG', 'Principal Financial Group, Inc.', 'sp500', 84.20],
-    ['PGR', 'The Progressive Corporation', 'sp500', 254.00],
-    ['PLD', 'Prologis, Inc.', 'sp500', 112.80],
-    ['PRU', 'Prudential Financial, Inc.', 'sp500', 128.40],
-    ['PEG', 'Public Service Enterprise Group Incorporated', 'sp500', 92.60],
-    ['PTC', 'PTC Inc.', 'sp500', 194.00],
-    ['PSA', 'Public Storage', 'sp500', 318.00],
-    ['PHM', 'PulteGroup, Inc.', 'sp500', 132.40],
-    ['PWR', 'Quanta Services, Inc.', 'sp500', 318.00],
-    ['DGX', 'Quest Diagnostics Incorporated', 'sp500', 158.60],
-    ['RL', 'Ralph Lauren Corporation', 'sp500', 228.00],
-    ['RJF', 'Raymond James Financial, Inc.', 'sp500', 164.00],
-    ['RTX', 'RTX Corporation', 'sp500', 118.60],
-    ['REG', 'Regency Centers Corporation', 'sp500', 72.80],
-    ['RF', 'Regions Financial Corporation', 'sp500', 25.40],
-    ['RSG', 'Republic Services, Inc.', 'sp500', 214.00],
-    ['RVTY', 'Revvity, Inc.', 'sp500', 118.60],
-    ['ROL', 'Rollins, Inc.', 'sp500', 48.90],
-    ['ROP', 'Roper Technologies, Inc.', 'sp500', 542.00],
-    ['ROST', 'Ross Stores, Inc.', 'sp500', 148.60],
-    ['RCL', 'Royal Caribbean Cruises Ltd.', 'sp500', 238.00],
-    ['SPGI', 'S&P Global Inc.', 'sp500', 492.00],
-    ['CRM', 'Salesforce, Inc.', 'sp500', 334.50],
-    ['SBAC', 'SBA Communications Corporation', 'sp500', 218.00],
-    ['STX', 'Seagate Technology Holdings plc', 'sp500', 98.40],
-    ['SRE', 'Sempra', 'sp500', 88.60],
-    ['NOW', 'ServiceNow, Inc.', 'sp500', 1045.00],
-    ['SHW', 'The Sherwin-Williams Company', 'sp500', 368.40],
-    ['SPG', 'Simon Property Group, Inc.', 'sp500', 174.00],
-    ['SJM', 'The J. M. Smucker Company', 'sp500', 114.60],
-    ['SW', 'Smurfit Westrock plc', 'sp500', 52.10],
-    ['SNA', 'Snap-on Incorporated', 'sp500', 342.00],
-    ['SOLV', 'Solventum Corporation', 'sp500', 74.20],
-    ['SO', 'The Southern Company', 'sp500', 88.60],
-    ['LUV', 'Southwest Airlines Co.', 'sp500', 32.40],
-    ['SWK', 'Stanley Black & Decker, Inc.', 'sp500', 92.80],
-    ['SBUX', 'Starbucks Corporation', 'sp500', 98.60],
-    ['STT', 'State Street Corporation', 'sp500', 98.40],
-    ['STE', 'STERIS plc', 'sp500', 224.00],
-    ['SYF', 'Synchrony Financial', 'sp500', 64.20],
-    ['SNPS', 'Synopsys, Inc.', 'sp500', 548.00],
-    ['SYY', 'Sysco Corporation', 'sp500', 78.90],
-    ['TROW', 'T. Rowe Price Group, Inc.', 'sp500', 116.40],
-    ['TTWO', 'Take-Two Interactive Software, Inc.', 'sp500', 184.00],
-    ['TPR', 'Tapestry, Inc.', 'sp500', 62.40],
-    ['TRGP', 'Targa Resources Corp.', 'sp500', 182.50],
-    ['TGT', 'Target Corporation', 'sp500', 134.20],
-    ['TEL', 'TE Connectivity plc', 'sp500', 148.60],
-    ['TDY', 'Teledyne Technologies Incorporated', 'sp500', 468.00],
-    ['TFX', 'Teleflex Incorporated', 'sp500', 204.00],
-    ['TXT', 'Textron Inc.', 'sp500', 86.40],
-    ['TJX', 'The TJX Companies, Inc.', 'sp500', 122.40],
-    ['TSCO', 'Tractor Supply Company', 'sp500', 54.80],
-    ['TT', 'Trane Technologies plc', 'sp500', 384.00],
-    ['TDG', 'TransDigm Group Incorporated', 'sp500', 1340.00],
-    ['TRV', 'The Travelers Companies, Inc.', 'sp500', 254.00],
-    ['TFC', 'Truist Financial Corporation', 'sp500', 44.80],
-    ['TYL', 'Tyler Technologies, Inc.', 'sp500', 618.00],
-    ['USB', 'U.S. Bancorp', 'sp500', 49.60],
-    ['UBER', 'Uber Technologies, Inc.', 'sp500', 74.20],
-    ['UDR', 'UDR, Inc.', 'sp500', 44.60],
-    ['ULTA', 'Ulta Beauty, Inc.', 'sp500', 418.00],
-    ['UNP', 'Union Pacific Corporation', 'sp500', 238.40],
-    ['UAL', 'United Airlines Holdings, Inc.', 'sp500', 96.40],
-    ['UPS', 'United Parcel Service, Inc.', 'sp500', 132.80],
-    ['URI', 'United Rentals, Inc.', 'sp500', 824.00],
-    ['UHS', 'Universal Health Services, Inc.', 'sp500', 198.40],
-    ['VLO', 'Valero Energy Corporation', 'sp500', 142.30],
-    ['VTR', 'Ventas, Inc.', 'sp500', 62.80],
-    ['VRSN', 'VeriSign, Inc.', 'sp500', 196.40],
-    ['VRSK', 'Verisk Analytics, Inc.', 'sp500', 284.00],
-    ['VTRS', 'Viatris Inc.', 'sp500', 12.40],
-    ['VICI', 'VICI Properties Inc.', 'sp500', 31.80],
-    ['VST', 'Vistra Corp.', 'sp500', 148.60],
-    ['VMC', 'Vulcan Materials Company', 'sp500', 274.00],
-    ['WRB', 'W. R. Berkley Corporation', 'sp500', 61.40],
-    ['GWW', 'W. W. Grainger, Inc.', 'sp500', 1140.00],
-    ['WAB', 'Westinghouse Air Brake Technologies Corporation', 'sp500', 196.00],
-    ['WBA', 'Walgreens Boots Alliance, Inc.', 'sp500', 9.20],
-    ['WM', 'Waste Management, Inc.', 'sp500', 222.00],
-    ['WEC', 'WEC Energy Group, Inc.', 'sp500', 98.40],
-    ['WFC', 'Wells Fargo & Company', 'sp500', 71.40],
-    ['WELL', 'Welltower Inc.', 'sp500', 132.60],
-    ['WST', 'West Pharmaceutical Services, Inc.', 'sp500', 324.00],
-    ['WDC', 'Western Digital Corporation', 'sp500', 66.80],
-    ['WY', 'Weyerhaeuser Company', 'sp500', 31.40],
-    ['WMB', 'The Williams Companies, Inc.', 'sp500', 54.60],
-    ['WTW', 'Willis Towers Watson Public Limited Company', 'sp500', 314.00],
-    ['WDAY', 'Workday, Inc.', 'sp500', 268.00],
-    ['WYNN', 'Wynn Resorts, Limited', 'sp500', 94.60],
-    ['XEL', 'Xcel Energy Inc.', 'sp500', 68.40],
-    ['XYL', 'Xylem Inc.', 'sp500', 124.80],
-    ['YUM', 'Yum! Brands, Inc.', 'sp500', 136.40],
+    ['BR', 'Broadridge Financial Solutions, Inc.', 'sp500', 'acciones', 234.00],
+    ['BRO', 'Brown & Brown, Inc.', 'sp500', 'acciones', 108.60],
+    ['CPAY', 'Corpay, Inc.', 'sp500', 'acciones', 348.00],
+    ['CHRW', 'C.H. Robinson Worldwide, Inc.', 'sp500', 'acciones', 106.40],
+    ['CDNS', 'Cadence Design Systems, Inc.', 'sp500', 'acciones', 308.00],
+    ['CZR', 'Caesars Entertainment, Inc.', 'sp500', 'acciones', 38.40],
+    ['CPT', 'Camden Property Trust', 'sp500', 'acciones', 118.20],
+    ['CPB', "The Campbell's Company", 'sp500', 'acciones', 44.80],
+    ['COF', 'Capital One Financial Corporation', 'sp500', 'acciones', 178.90],
+    ['KMX', 'CarMax, Inc.', 'sp500', 'acciones', 82.40],
+    ['CCL', 'Carnival Corporation & plc', 'sp500', 'acciones', 25.80],
+    ['CARR', 'Carrier Global Corporation', 'sp500', 'acciones', 72.40],
+    ['CBRE', 'CBRE Group, Inc.', 'sp500', 'acciones', 136.80],
+    ['CDW', 'CDW Corporation', 'sp500', 'acciones', 178.40],
+    ['CNP', 'CenterPoint Energy, Inc.', 'sp500', 'acciones', 31.40],
+    ['SCHW', 'The Charles Schwab Corporation', 'sp500', 'acciones', 78.40],
+    ['CHTR', 'Charter Communications, Inc.', 'sp500', 'acciones', 384.00],
+    ['CMG', 'Chipotle Mexican Grill, Inc.', 'sp500', 'acciones', 61.80],
+    ['CB', 'Chubb Limited', 'sp500', 'acciones', 284.00],
+    ['CHD', 'Church & Dwight Co., Inc.', 'sp500', 'acciones', 106.20],
+    ['CINF', 'Cincinnati Financial Corporation', 'sp500', 'acciones', 148.60],
+    ['CTAS', 'Cintas Corporation', 'sp500', 'acciones', 214.00],
+    ['CFG', 'Citizens Financial Group, Inc.', 'sp500', 'acciones', 46.20],
+    ['CLX', 'The Clorox Company', 'sp500', 'acciones', 164.80],
+    ['CME', 'CME Group Inc.', 'sp500', 'acciones', 234.60],
+    ['CMS', 'CMS Energy Corporation', 'sp500', 'acciones', 68.40],
+    ['CTSH', 'Cognizant Technology Solutions Corporation', 'sp500', 'acciones', 78.90],
+    ['CL', 'Colgate-Palmolive Company', 'sp500', 'acciones', 94.20],
+    ['CMCSA', 'Comcast Corporation', 'sp500', 'acciones', 41.20],
+    ['CAG', 'Conagra Brands, Inc.', 'sp500', 'acciones', 28.90],
+    ['ED', 'Consolidated Edison, Inc.', 'sp500', 'acciones', 98.40],
+    ['STZ', 'Constellation Brands, Inc.', 'sp500', 'acciones', 232.00],
+    ['COO', 'The Cooper Companies, Inc.', 'sp500', 'acciones', 102.40],
+    ['CPRT', 'Copart, Inc.', 'sp500', 'acciones', 58.60],
+    ['GLW', 'Corning Incorporated', 'sp500', 'acciones', 48.20],
+    ['CSGP', 'CoStar Group, Inc.', 'sp500', 'acciones', 78.40],
+    ['CCI', 'Crown Castle Inc.', 'sp500', 'acciones', 96.80],
+    ['CSX', 'CSX Corporation', 'sp500', 'acciones', 34.80],
+    ['CMI', 'Cummins Inc.', 'sp500', 'acciones', 364.00],
+    ['DRI', 'Darden Restaurants, Inc.', 'sp500', 'acciones', 172.40],
+    ['DVA', 'DaVita Inc.', 'sp500', 'acciones', 162.80],
+    ['DAY', 'Dayforce, Inc.', 'sp500', 'acciones', 74.20],
+    ['DECK', 'Deckers Outdoor Corporation', 'sp500', 'acciones', 198.40],
+    ['DAL', 'Delta Air Lines, Inc.', 'sp500', 'acciones', 64.20],
+    ['DVN', 'Devon Energy Corporation', 'sp500', 'acciones', 38.90],
+    ['FANG', 'Diamondback Energy, Inc.', 'sp500', 'acciones', 176.40],
+    ['DLR', 'Digital Realty Trust, Inc.', 'sp500', 'acciones', 184.60],
+    ['DG', 'Dollar General Corporation', 'sp500', 'acciones', 78.40],
+    ['DLTR', 'Dollar Tree, Inc.', 'sp500', 'acciones', 72.80],
+    ['D', 'Dominion Energy, Inc.', 'sp500', 'acciones', 56.40],
+    ['DPZ', "Domino's Pizza, Inc.", 'sp500', 'acciones', 442.00],
+    ['DOV', 'Dover Corporation', 'sp500', 'acciones', 198.20],
+    ['DOW', 'Dow Inc.', 'sp500', 'acciones', 44.60],
+    ['DHI', 'D.R. Horton, Inc.', 'sp500', 'acciones', 158.40],
+    ['DD', 'DuPont de Nemours, Inc.', 'sp500', 'acciones', 82.60],
+    ['EMN', 'Eastman Chemical Company', 'sp500', 'acciones', 98.40],
+    ['EBAY', 'eBay Inc.', 'sp500', 'acciones', 64.80],
+    ['ECL', 'Ecolab Inc.', 'sp500', 'acciones', 242.00],
+    ['EIX', 'Edison International', 'sp500', 'acciones', 82.40],
+    ['EA', 'Electronic Arts Inc.', 'sp500', 'acciones', 158.60],
+    ['ENPH', 'Enphase Energy, Inc.', 'sp500', 'acciones', 72.40],
+    ['ETR', 'Entergy Corporation', 'sp500', 'acciones', 78.90],
+    ['EPAM', 'EPAM Systems, Inc.', 'sp500', 'acciones', 242.00],
+    ['EQT', 'EQT Corporation', 'sp500', 'acciones', 44.20],
+    ['EFX', 'Equifax Inc.', 'sp500', 'acciones', 258.00],
+    ['EQIX', 'Equinix, Inc.', 'sp500', 'acciones', 942.00],
+    ['EQR', 'Equity Residential', 'sp500', 'acciones', 74.60],
+    ['ESS', 'Essex Property Trust, Inc.', 'sp500', 'acciones', 298.40],
+    ['EL', 'The Estée Lauder Companies Inc.', 'sp500', 'acciones', 74.20],
+    ['ETSY', 'Etsy, Inc.', 'sp500', 'acciones', 56.80],
+    ['EG', 'Everest Group, Ltd.', 'sp500', 'acciones', 368.00],
+    ['EVRG', 'Evergy, Inc.', 'sp500', 'acciones', 64.20],
+    ['ES', 'Eversource Energy', 'sp500', 'acciones', 62.80],
+    ['EXC', 'Exelon Corporation', 'sp500', 'acciones', 39.40],
+    ['EXPE', 'Expedia Group, Inc.', 'sp500', 'acciones', 178.60],
+    ['EXPD', 'Expeditors International of Washington, Inc.', 'sp500', 'acciones', 118.40],
+    ['EXR', 'Extra Space Storage Inc.', 'sp500', 'acciones', 158.90],
+    ['FFIV', 'F5, Inc.', 'sp500', 'acciones', 248.00],
+    ['FDS', 'FactSet Research Systems Inc.', 'sp500', 'acciones', 478.00],
+    ['FICO', 'Fair Isaac Corporation', 'sp500', 'acciones', 2180.00],
+    ['FAST', 'Fastenal Company', 'sp500', 'acciones', 78.40],
+    ['FRT', 'Federal Realty Investment Trust', 'sp500', 'acciones', 112.40],
+    ['FDX', 'FedEx Corporation', 'sp500', 'acciones', 284.00],
+    ['FIS', 'Fidelity National Information Services, Inc.', 'sp500', 'acciones', 84.60],
+    ['FITB', 'Fifth Third Bancorp', 'sp500', 'acciones', 44.80],
+    ['FSLR', 'First Solar, Inc.', 'sp500', 'acciones', 196.40],
+    ['FE', 'FirstEnergy Corp.', 'sp500', 'acciones', 41.20],
+    ['FI', 'Fiserv, Inc.', 'sp500', 'acciones', 212.00],
+    ['F', 'Ford Motor Company', 'sp500', 'acciones', 10.60],
+    ['FTNT', 'Fortinet, Inc.', 'sp500', 'acciones', 96.40],
+    ['FTV', 'Fortive Corporation', 'sp500', 'acciones', 78.20],
+    ['FOXA', 'Fox Corporation (Class A)', 'sp500', 'acciones', 46.80],
+    ['FOX', 'Fox Corporation (Class B)', 'sp500', 'acciones', 43.20],
+    ['BEN', 'Franklin Resources, Inc.', 'sp500', 'acciones', 21.80],
+    ['GRMN', 'Garmin Ltd.', 'sp500', 'acciones', 208.40],
+    ['IT', 'Gartner, Inc.', 'sp500', 'acciones', 518.00],
+    ['GEN', 'Gen Digital Inc.', 'sp500', 'acciones', 29.80],
+    ['GNRC', 'Generac Holdings Inc.', 'sp500', 'acciones', 168.40],
+    ['GIS', 'General Mills, Inc.', 'sp500', 'acciones', 64.80],
+    ['GM', 'General Motors Company', 'sp500', 'acciones', 54.20],
+    ['GPC', 'Genuine Parts Company', 'sp500', 'acciones', 124.60],
+    ['GPN', 'Global Payments Inc.', 'sp500', 'acciones', 112.80],
+    ['GL', 'Globe Life Inc.', 'sp500', 'acciones', 112.40],
+    ['GDDY', 'GoDaddy Inc.', 'sp500', 'acciones', 194.00],
+    ['HAL', 'Halliburton Company', 'sp500', 'acciones', 29.80],
+    ['HIG', 'The Hartford Financial Services Group, Inc.', 'sp500', 'acciones', 118.60],
+    ['HAS', 'Hasbro, Inc.', 'sp500', 'acciones', 64.20],
+    ['DOC', 'Healthpeak Properties, Inc.', 'sp500', 'acciones', 21.80],
+    ['HSIC', 'Henry Schein, Inc.', 'sp500', 'acciones', 72.40],
+    ['HSY', 'The Hershey Company', 'sp500', 'acciones', 176.80],
+    ['HPE', 'Hewlett Packard Enterprise Company', 'sp500', 'acciones', 21.40],
+    ['HLT', 'Hilton Worldwide Holdings Inc.', 'sp500', 'acciones', 248.00],
+    ['HRL', 'Hormel Foods Corporation', 'sp500', 'acciones', 31.80],
+    ['HST', 'Host Hotels & Resorts, Inc.', 'sp500', 'acciones', 18.40],
+    ['HWM', 'Howmet Aerospace Inc.', 'sp500', 'acciones', 116.40],
+    ['HPQ', 'HP Inc.', 'sp500', 'acciones', 36.80],
+    ['HUBB', 'Hubbell Incorporated', 'sp500', 'acciones', 428.00],
+    ['HUM', 'Humana Inc.', 'sp500', 'acciones', 268.00],
+    ['HBAN', 'Huntington Bancshares Incorporated', 'sp500', 'acciones', 16.80],
+    ['HII', 'Huntington Ingalls Industries, Inc.', 'sp500', 'acciones', 198.40],
+    ['IEX', 'IDEX Corporation', 'sp500', 'acciones', 218.00],
+    ['IR', 'Ingersoll Rand Inc.', 'sp500', 'acciones', 102.40],
+    ['ICE', 'Intercontinental Exchange, Inc.', 'sp500', 'acciones', 158.40],
+    ['IFF', 'International Flavors & Fragrances Inc.', 'sp500', 'acciones', 88.60],
+    ['IP', 'International Paper Company', 'sp500', 'acciones', 54.20],
+    ['IPG', 'The Interpublic Group of Companies, Inc.', 'sp500', 'acciones', 29.40],
+    ['IVZ', 'Invesco Ltd.', 'sp500', 'acciones', 18.60],
+    ['IRM', 'Iron Mountain Incorporated', 'sp500', 'acciones', 124.80],
+    ['JBHT', 'J.B. Hunt Transport Services, Inc.', 'sp500', 'acciones', 184.20],
+    ['JBL', 'Jabil Inc.', 'sp500', 'acciones', 136.40],
+    ['JKHY', 'Jack Henry & Associates, Inc.', 'sp500', 'acciones', 182.00],
+    ['J', 'Jacobs Solutions Inc.', 'sp500', 'acciones', 138.60],
+    ['JCI', 'Johnson Controls International plc', 'sp500', 'acciones', 78.90],
+    ['JNPR', 'Juniper Networks, Inc.', 'sp500', 'acciones', 39.80],
+    ['K', 'Kellanova', 'sp500', 'acciones', 81.20],
+    ['KVUE', 'Kenvue Inc.', 'sp500', 'acciones', 23.40],
+    ['KDP', 'Keurig Dr Pepper Inc.', 'sp500', 'acciones', 32.60],
+    ['KEY', 'KeyCorp', 'sp500', 'acciones', 18.40],
+    ['KMB', 'Kimberly-Clark Corporation', 'sp500', 'acciones', 136.80],
+    ['KIM', 'Kimco Realty Corporation', 'sp500', 'acciones', 24.60],
+    ['KMI', 'Kinder Morgan, Inc.', 'sp500', 'acciones', 27.40],
+    ['KKR', 'KKR & Co. Inc.', 'sp500', 'acciones', 148.60],
+    ['KHC', 'The Kraft Heinz Company', 'sp500', 'acciones', 31.40],
+    ['KR', 'The Kroger Co.', 'sp500', 'acciones', 61.20],
+    ['LHX', 'L3Harris Technologies, Inc.', 'sp500', 'acciones', 248.00],
+    ['LH', 'Labcorp Holdings Inc.', 'sp500', 'acciones', 236.40],
+    ['LW', 'Lamb Weston Holdings, Inc.', 'sp500', 'acciones', 74.60],
+    ['LVS', 'Las Vegas Sands Corp.', 'sp500', 'acciones', 52.40],
+    ['LDOS', 'Leidos Holdings, Inc.', 'sp500', 'acciones', 168.40],
+    ['LEN', 'Lennar Corporation', 'sp500', 'acciones', 168.90],
+    ['LII', 'Lennox International Inc.', 'sp500', 'acciones', 624.00],
+    ['LIN', 'Linde plc', 'sp500', 'acciones', 458.20],
+    ['LYV', 'Live Nation Entertainment, Inc.', 'sp500', 'acciones', 132.40],
+    ['LKQ', 'LKQ Corporation', 'sp500', 'acciones', 38.60],
+    ['LMT', 'Lockheed Martin Corporation', 'sp500', 'acciones', 524.80],
+    ['L', 'Loews Corporation', 'sp500', 'acciones', 84.20],
+    ['LOW', "Lowe's Companies, Inc.", 'sp500', 'acciones', 268.40],
+    ['LULU', 'Lululemon Athletica Inc.', 'sp500', 'acciones', 334.00],
+    ['LYB', 'LyondellBasell Industries N.V.', 'sp500', 'acciones', 84.60],
+    ['MTB', 'M&T Bank Corporation', 'sp500', 'acciones', 208.40],
+    ['MPC', 'Marathon Petroleum Corporation', 'sp500', 'acciones', 158.90],
+    ['MKTX', 'MarketAxess Holdings Inc.', 'sp500', 'acciones', 242.00],
+    ['MAR', 'Marriott International, Inc.', 'sp500', 'acciones', 284.00],
+    ['MMC', 'Marsh & McLennan Companies, Inc.', 'sp500', 'acciones', 224.60],
+    ['MLM', 'Martin Marietta Materials, Inc.', 'sp500', 'acciones', 584.00],
+    ['MAS', 'Masco Corporation', 'sp500', 'acciones', 78.90],
+    ['MTCH', 'Match Group, Inc.', 'sp500', 'acciones', 34.20],
+    ['MKC', 'McCormick & Company, Incorporated', 'sp500', 'acciones', 76.80],
+    ['MET', 'MetLife, Inc.', 'sp500', 'acciones', 84.60],
+    ['MGM', 'MGM Resorts International', 'sp500', 'acciones', 38.40],
+    ['MAA', 'Mid-America Apartment Communities, Inc.', 'sp500', 'acciones', 158.40],
+    ['MHK', 'Mohawk Industries, Inc.', 'sp500', 'acciones', 128.40],
+    ['MOH', 'Molina Healthcare, Inc.', 'sp500', 'acciones', 308.00],
+    ['TAP', 'Molson Coors Beverage Company', 'sp500', 'acciones', 58.90],
+    ['MDLZ', 'Mondelez International, Inc.', 'sp500', 'acciones', 62.40],
+    ['MNST', 'Monster Beverage Corporation', 'sp500', 'acciones', 54.80],
+    ['MCO', "Moody's Corporation", 'sp500', 'acciones', 478.00],
+    ['MS', 'Morgan Stanley', 'sp500', 'acciones', 128.90],
+    ['MSI', 'Motorola Solutions, Inc.', 'sp500', 'acciones', 478.00],
+    ['MSCI', 'MSCI Inc.', 'sp500', 'acciones', 608.00],
+    ['NDAQ', 'Nasdaq, Inc.', 'sp500', 'acciones', 78.40],
+    ['NTAP', 'NetApp, Inc.', 'sp500', 'acciones', 124.60],
+    ['NWL', 'Newell Brands Inc.', 'sp500', 'acciones', 9.80],
+    ['NWSA', 'News Corporation (Class A)', 'sp500', 'acciones', 29.40],
+    ['NWS', 'News Corporation (Class B)', 'sp500', 'acciones', 31.20],
+    ['NEE', 'NextEra Energy, Inc.', 'sp500', 'acciones', 76.40],
+    ['NKE', 'NIKE, Inc.', 'sp500', 'acciones', 78.40],
+    ['NI', 'NiSource Inc.', 'sp500', 'acciones', 36.80],
+    ['NDSN', 'Nordson Corporation', 'sp500', 'acciones', 248.00],
+    ['NSC', 'Norfolk Southern Corporation', 'sp500', 'acciones', 264.00],
+    ['NTRS', 'Northern Trust Corporation', 'sp500', 'acciones', 102.40],
+    ['NOC', 'Northrop Grumman Corporation', 'sp500', 'acciones', 492.40],
+    ['NCLH', 'Norwegian Cruise Line Holdings Ltd.', 'sp500', 'acciones', 26.80],
+    ['NRG', 'NRG Energy, Inc.', 'sp500', 'acciones', 96.40],
+    ['NVR', 'NVR, Inc.', 'sp500', 'acciones', 8840.00],
+    ['ORLY', "O'Reilly Automotive, Inc.", 'sp500', 'acciones', 1210.00],
+    ['OXY', 'Occidental Petroleum Corporation', 'sp500', 'acciones', 51.80],
+    ['ODFL', 'Old Dominion Freight Line, Inc.', 'sp500', 'acciones', 214.00],
+    ['OMC', 'Omnicom Group Inc.', 'sp500', 'acciones', 98.40],
+    ['OKE', 'ONEOK, Inc.', 'sp500', 'acciones', 98.40],
+    ['OTIS', 'Otis Worldwide Corporation', 'sp500', 'acciones', 98.60],
+    ['PCAR', 'PACCAR Inc', 'sp500', 'acciones', 112.40],
+    ['PKG', 'Packaging Corporation of America', 'sp500', 'acciones', 234.00],
+    ['PANW', 'Palo Alto Networks, Inc.', 'sp500', 'acciones', 184.60],
+    ['PARA', 'Paramount Global', 'sp500', 'acciones', 11.40],
+    ['PAYX', 'Paychex, Inc.', 'sp500', 'acciones', 142.60],
+    ['PAYC', 'Paycom Software, Inc.', 'sp500', 'acciones', 218.00],
+    ['PYPL', 'PayPal Holdings, Inc.', 'sp500', 'acciones', 88.40],
+    ['PENN', 'PENN Entertainment, Inc.', 'sp500', 'acciones', 21.60],
+    ['PNR', 'Pentair plc', 'sp500', 'acciones', 102.40],
+    ['PCG', 'PG&E Corporation', 'sp500', 'acciones', 20.80],
+    ['PM', 'Philip Morris International Inc.', 'sp500', 'acciones', 128.40],
+    ['PSX', 'Phillips 66', 'sp500', 'acciones', 132.40],
+    ['PNW', 'Pinnacle West Capital Corporation', 'sp500', 'acciones', 88.90],
+    ['PNC', 'The PNC Financial Services Group, Inc.', 'sp500', 'acciones', 204.00],
+    ['POOL', 'Pool Corporation', 'sp500', 'acciones', 364.00],
+    ['PPG', 'PPG Industries, Inc.', 'sp500', 'acciones', 124.80],
+    ['PPL', 'PPL Corporation', 'sp500', 'acciones', 32.80],
+    ['PFG', 'Principal Financial Group, Inc.', 'sp500', 'acciones', 84.20],
+    ['PGR', 'The Progressive Corporation', 'sp500', 'acciones', 254.00],
+    ['PLD', 'Prologis, Inc.', 'sp500', 'acciones', 112.80],
+    ['PRU', 'Prudential Financial, Inc.', 'sp500', 'acciones', 128.40],
+    ['PEG', 'Public Service Enterprise Group Incorporated', 'sp500', 'acciones', 92.60],
+    ['PTC', 'PTC Inc.', 'sp500', 'acciones', 194.00],
+    ['PSA', 'Public Storage', 'sp500', 'acciones', 318.00],
+    ['PHM', 'PulteGroup, Inc.', 'sp500', 'acciones', 132.40],
+    ['PWR', 'Quanta Services, Inc.', 'sp500', 'acciones', 318.00],
+    ['DGX', 'Quest Diagnostics Incorporated', 'sp500', 'acciones', 158.60],
+    ['RL', 'Ralph Lauren Corporation', 'sp500', 'acciones', 228.00],
+    ['RJF', 'Raymond James Financial, Inc.', 'sp500', 'acciones', 164.00],
+    ['RTX', 'RTX Corporation', 'sp500', 'acciones', 118.60],
+    ['REG', 'Regency Centers Corporation', 'sp500', 'acciones', 72.80],
+    ['RF', 'Regions Financial Corporation', 'sp500', 'acciones', 25.40],
+    ['RSG', 'Republic Services, Inc.', 'sp500', 'acciones', 214.00],
+    ['RVTY', 'Revvity, Inc.', 'sp500', 'acciones', 118.60],
+    ['ROL', 'Rollins, Inc.', 'sp500', 'acciones', 48.90],
+    ['ROP', 'Roper Technologies, Inc.', 'sp500', 'acciones', 542.00],
+    ['ROST', 'Ross Stores, Inc.', 'sp500', 'acciones', 148.60],
+    ['RCL', 'Royal Caribbean Cruises Ltd.', 'sp500', 'acciones', 238.00],
+    ['SPGI', 'S&P Global Inc.', 'sp500', 'acciones', 492.00],
+    ['CRM', 'Salesforce, Inc.', 'sp500', 'acciones', 334.50],
+    ['SBAC', 'SBA Communications Corporation', 'sp500', 'acciones', 218.00],
+    ['STX', 'Seagate Technology Holdings plc', 'sp500', 'acciones', 98.40],
+    ['SRE', 'Sempra', 'sp500', 'acciones', 88.60],
+    ['NOW', 'ServiceNow, Inc.', 'sp500', 'acciones', 1045.00],
+    ['SHW', 'The Sherwin-Williams Company', 'sp500', 'acciones', 368.40],
+    ['SPG', 'Simon Property Group, Inc.', 'sp500', 'acciones', 174.00],
+    ['SJM', 'The J. M. Smucker Company', 'sp500', 'acciones', 114.60],
+    ['SW', 'Smurfit Westrock plc', 'sp500', 'acciones', 52.10],
+    ['SNA', 'Snap-on Incorporated', 'sp500', 'acciones', 342.00],
+    ['SOLV', 'Solventum Corporation', 'sp500', 'acciones', 74.20],
+    ['SO', 'The Southern Company', 'sp500', 'acciones', 88.60],
+    ['LUV', 'Southwest Airlines Co.', 'sp500', 'acciones', 32.40],
+    ['SWK', 'Stanley Black & Decker, Inc.', 'sp500', 'acciones', 92.80],
+    ['SBUX', 'Starbucks Corporation', 'sp500', 'acciones', 98.60],
+    ['STT', 'State Street Corporation', 'sp500', 'acciones', 98.40],
+    ['STE', 'STERIS plc', 'sp500', 'acciones', 224.00],
+    ['SYF', 'Synchrony Financial', 'sp500', 'acciones', 64.20],
+    ['SNPS', 'Synopsys, Inc.', 'sp500', 'acciones', 548.00],
+    ['SYY', 'Sysco Corporation', 'sp500', 'acciones', 78.90],
+    ['TROW', 'T. Rowe Price Group, Inc.', 'sp500', 'acciones', 116.40],
+    ['TTWO', 'Take-Two Interactive Software, Inc.', 'sp500', 'acciones', 184.00],
+    ['TPR', 'Tapestry, Inc.', 'sp500', 'acciones', 62.40],
+    ['TRGP', 'Targa Resources Corp.', 'sp500', 'acciones', 182.50],
+    ['TGT', 'Target Corporation', 'sp500', 'acciones', 134.20],
+    ['TEL', 'TE Connectivity plc', 'sp500', 'acciones', 148.60],
+    ['TDY', 'Teledyne Technologies Incorporated', 'sp500', 'acciones', 468.00],
+    ['TFX', 'Teleflex Incorporated', 'sp500', 'acciones', 204.00],
+    ['TXT', 'Textron Inc.', 'sp500', 'acciones', 86.40],
+    ['TJX', 'The TJX Companies, Inc.', 'sp500', 'acciones', 122.40],
+    ['TSCO', 'Tractor Supply Company', 'sp500', 'acciones', 54.80],
+    ['TT', 'Trane Technologies plc', 'sp500', 'acciones', 384.00],
+    ['TDG', 'TransDigm Group Incorporated', 'sp500', 'acciones', 1340.00],
+    ['TRV', 'The Travelers Companies, Inc.', 'sp500', 'acciones', 254.00],
+    ['TFC', 'Truist Financial Corporation', 'sp500', 'acciones', 44.80],
+    ['TYL', 'Tyler Technologies, Inc.', 'sp500', 'acciones', 618.00],
+    ['USB', 'U.S. Bancorp', 'sp500', 'acciones', 49.60],
+    ['UBER', 'Uber Technologies, Inc.', 'sp500', 'acciones', 74.20],
+    ['UDR', 'UDR, Inc.', 'sp500', 'acciones', 44.60],
+    ['ULTA', 'Ulta Beauty, Inc.', 'sp500', 'acciones', 418.00],
+    ['UNP', 'Union Pacific Corporation', 'sp500', 'acciones', 238.40],
+    ['UAL', 'United Airlines Holdings, Inc.', 'sp500', 'acciones', 96.40],
+    ['UPS', 'United Parcel Service, Inc.', 'sp500', 'acciones', 132.80],
+    ['URI', 'United Rentals, Inc.', 'sp500', 'acciones', 824.00],
+    ['UHS', 'Universal Health Services, Inc.', 'sp500', 'acciones', 198.40],
+    ['VLO', 'Valero Energy Corporation', 'sp500', 'acciones', 142.30],
+    ['VTR', 'Ventas, Inc.', 'sp500', 'acciones', 62.80],
+    ['VRSN', 'VeriSign, Inc.', 'sp500', 'acciones', 196.40],
+    ['VRSK', 'Verisk Analytics, Inc.', 'sp500', 'acciones', 284.00],
+    ['VTRS', 'Viatris Inc.', 'sp500', 'acciones', 12.40],
+    ['VICI', 'VICI Properties Inc.', 'sp500', 'acciones', 31.80],
+    ['VST', 'Vistra Corp.', 'sp500', 'acciones', 148.60],
+    ['VMC', 'Vulcan Materials Company', 'sp500', 'acciones', 274.00],
+    ['WRB', 'W. R. Berkley Corporation', 'sp500', 'acciones', 61.40],
+    ['GWW', 'W. W. Grainger, Inc.', 'sp500', 'acciones', 1140.00],
+    ['WAB', 'Westinghouse Air Brake Technologies Corporation', 'sp500', 'acciones', 196.00],
+    ['WBA', 'Walgreens Boots Alliance, Inc.', 'sp500', 'acciones', 9.20],
+    ['WM', 'Waste Management, Inc.', 'sp500', 'acciones', 222.00],
+    ['WEC', 'WEC Energy Group, Inc.', 'sp500', 'acciones', 98.40],
+    ['WFC', 'Wells Fargo & Company', 'sp500', 'acciones', 71.40],
+    ['WELL', 'Welltower Inc.', 'sp500', 'acciones', 132.60],
+    ['WST', 'West Pharmaceutical Services, Inc.', 'sp500', 'acciones', 324.00],
+    ['WDC', 'Western Digital Corporation', 'sp500', 'acciones', 66.80],
+    ['WY', 'Weyerhaeuser Company', 'sp500', 'acciones', 31.40],
+    ['WMB', 'The Williams Companies, Inc.', 'sp500', 'acciones', 54.60],
+    ['WTW', 'Willis Towers Watson Public Limited Company', 'sp500', 'acciones', 314.00],
+    ['WDAY', 'Workday, Inc.', 'sp500', 'acciones', 268.00],
+    ['WYNN', 'Wynn Resorts, Limited', 'sp500', 'acciones', 94.60],
+    ['XEL', 'Xcel Energy Inc.', 'sp500', 'acciones', 68.40],
+    ['XYL', 'Xylem Inc.', 'sp500', 'acciones', 124.80],
+    ['YUM', 'Yum! Brands, Inc.', 'sp500', 'acciones', 136.40],
 
     // --- MEDICINA (REALES) ---
     ['LLY', 'Eli Lilly and Company', 'medicina', 'acciones', 815.00],
@@ -1038,6 +1038,19 @@ const SelectiveLivePriceEngine = (() => {
 
     async function fetchSingleQuote(symbol) {
         const cleanSym = String(symbol || '').trim().toUpperCase();
+        const cryptoMatch = TOP_CRYPTOS_CATALOG.find(c => `${c.sym}USD` === cleanSym || c.sym === cleanSym);
+        if (cryptoMatch) {
+            const binanceData = await fetchJsonWithTimeout(`https://api.binance.com/api/v3/ticker/price?symbol=${cryptoMatch.sym}USDT`, 3500);
+            if (binanceData && Number(binanceData.price) > 0) {
+                return Number(binanceData.price);
+            }
+            const cgData = await fetchJsonWithTimeout(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(cryptoMatch.id)}&vs_currencies=usd`, 3500);
+            const cgPrice = Number(cgData?.[cryptoMatch.id]?.usd);
+            if (Number.isFinite(cgPrice) && cgPrice > 0) {
+                return cgPrice;
+            }
+        }
+
         const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cleanSym)}?range=1d&interval=1m`;
         const data = await fetchProxiedJson(url, 3800);
         const meta = data?.chart?.result?.[0]?.meta;
@@ -2179,8 +2192,10 @@ function pickNextNonRepeatingQuote() {
 }
 
 function renderQuote() {
-    document.getElementById('dailyQuoteText').textContent = `"${currentDisplayedQuote.text}"`;
-    document.getElementById('dailyQuoteAuthor').textContent = currentDisplayedQuote.author;
+    const textEl = document.getElementById('dailyQuoteText');
+    const authorEl = document.getElementById('dailyQuoteAuthor');
+    if (textEl) textEl.textContent = `"${currentDisplayedQuote.text}"`;
+    if (authorEl) authorEl.textContent = currentDisplayedQuote.author;
 }
 
 function nextQuote() {
@@ -2221,16 +2236,18 @@ function switchTab(tabName, shouldScroll = false) {
         const panel = document.getElementById(`panel-${t}`);
         const btn = document.getElementById(`tab-${t}`);
         const isActive = t === tabName;
-        panel.classList.toggle('hidden', !isActive);
+        if (panel) panel.classList.toggle('hidden', !isActive);
 
-        const baseClasses = t === 'metas'
-            ? 'col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border'
-            : 'flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border';
+        if (btn) {
+            const baseClasses = t === 'metas'
+                ? 'col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border'
+                : 'flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border';
 
-        if (isActive) {
-            btn.className = `${baseClasses} ${activeColors[t]}`;
-        } else {
-            btn.className = `${baseClasses} text-slate-400 hover:text-white border-transparent`;
+            if (isActive) {
+                btn.className = `${baseClasses} ${activeColors[t]}`;
+            } else {
+                btn.className = `${baseClasses} text-slate-400 hover:text-white border-transparent`;
+            }
         }
     });
 
@@ -2578,7 +2595,7 @@ async function resolveLiveExternalTickerCandidate(rawQuery) {
         );
         const quotes = Array.isArray(ySearch?.quotes) ? ySearch.quotes : [];
         const match = quotes.find(q =>
-            q && q.symbol && ['EQUITY', 'ETF', 'CRYPTOCURRENCY', 'INDEX', 'MUTUALFUND'].includes(q.quoteType)
+            q && q.symbol && !String(q.symbol).includes('_') && ['EQUITY', 'ETF', 'CRYPTOCURRENCY', 'INDEX', 'MUTUALFUND'].includes(q.quoteType)
         );
         if (match) {
             const sym = String(match.symbol).toUpperCase();
@@ -2704,7 +2721,7 @@ function updateFundsModalPreview() {
     if (fundsInputMode === 'usd') {
         grossNative = rawAmt;
         const units = rawAmt / buyPrice;
-        outEl.textContent = `${formatUnits(units)}${asset?.ticker || sym}`;
+        outEl.textContent = `${formatUnits(units)} ${asset?.ticker || sym}`;
     } else {
         grossNative = rawAmt * buyPrice;
         outEl.textContent = formatMoney(grossNative);
@@ -2957,7 +2974,7 @@ function updateImportFormPreview() {
 
     if (importInputMode === 'usd') {
         const units = rawAmt / unitPrice;
-        summaryTag.textContent = `${formatUnits(units)}${asset?.ticker || sym}`;
+        summaryTag.textContent = `${formatUnits(units)} ${asset?.ticker || sym}`;
     } else {
         const val = rawAmt * unitPrice;
         summaryTag.textContent = formatMoney(val);
@@ -3046,7 +3063,7 @@ function renderStagedImportList() {
         row.innerHTML = `
             <div class="min-w-0">
                 <span class="text-xs font-extrabold text-white">${escapeHTML(item.symbol)}</span>
-                <span class="text-[11px] text-slate-400 ml-1.5">${formatUnits(item.quantity)}${escapeHTML(item.ticker)}</span>
+                <span class="text-[11px] text-slate-400 ml-1.5">${formatUnits(item.quantity)} ${escapeHTML(item.ticker)}</span>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
                 <span class="text-xs font-extrabold text-emerald-400">${formatMoney(item.totalNative)}</span>
@@ -3155,27 +3172,24 @@ function populateAssetSelectElement(selectId, preferredSymbol = 'SPY') {
     subset.forEach(a => {
         const opt = document.createElement('option');
         opt.value = a.symbol;
-        opt.textContent = `${a.symbol} —${a.name}`;
+        opt.textContent = `${a.symbol} — ${a.name}`;
         sel.appendChild(opt);
     });
     sel.value = subset.some(a => a.symbol === preferredSymbol) ? preferredSymbol : (subset[0]?.symbol || '');
 }
 
 async function ensureAssetInCatalog(candidate) {
-    if (!candidate || !candidate.symbol) return null;
-    const cleanSym = String(candidate.symbol).trim().toUpperCase();
-    if (cleanSym.includes('_')) return null;
-
-    let existing = state.assets.find(a => a.symbol.toUpperCase() === cleanSym);
+    if (!candidate || !candidate.symbol || String(candidate.symbol).includes('_')) return null;
+    let existing = state.assets.find(a => a.symbol.toUpperCase() === candidate.symbol.toUpperCase());
     if (existing) {
         await fetchExactMarketPrice(existing);
         return existing;
     }
 
     const newAsset = {
-        symbol: cleanSym,
-        ticker: candidate.ticker || cleanSym.replace(/(-USD|USD)$/i, ''),
-        name: candidate.name || cleanSym,
+        symbol: candidate.symbol,
+        ticker: candidate.ticker || candidate.symbol.replace(/(-USD|USD)$/i, ''),
+        name: candidate.name || candidate.symbol,
         kind: candidate.kind || 'stock',
         category: candidate.category || (candidate.kind === 'crypto' ? 'crypto' : 'sp500'),
         assetClass: candidate.kind === 'crypto' ? 'crypto' : (candidate.assetClass || 'acciones'),
@@ -3464,7 +3478,7 @@ async function searchRealCandidates(rawQuery) {
         );
         const quotes = Array.isArray(yData?.quotes) ? yData.quotes : [];
         quotes
-            .filter(item => item && item.symbol && ['EQUITY', 'ETF', 'CRYPTOCURRENCY'].includes(item.quoteType))
+            .filter(item => item && item.symbol && !String(item.symbol).includes('_') && ['EQUITY', 'ETF', 'CRYPTOCURRENCY'].includes(item.quoteType))
             .forEach(item => {
                 const rawSym = String(item.symbol).toUpperCase();
                 const displayName = item.longname || item.shortname || rawSym;
@@ -3656,10 +3670,10 @@ function updateMarketSyncBadge(statusText, isLive = true) {
         const fxRate = getUsdToActiveCurrencyRate();
         const fxText = curCode === 'USD'
             ? 'Moneda: USD'
-            : `Moneda: ${curCode} (1 USD =${fxRate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ${curCode})`;
+            : `Moneda: ${curCode} (1 USD = ${fxRate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ${curCode})`;
         syncInfo.textContent = state.lastMarketSync
-            ? `${fxText} • Última sync: ${state.lastMarketSync} • Motor selectivo activo (portafolio + visibles + búsqueda).`
-            : `${fxText} • Sincronizando precios en vivo • Motor selectivo activo (portafolio + visibles + búsqueda).`;
+            ? `${fxText} • Última sync: ${state.lastMarketSync} • Motor selectivo en vivo (visibles, portafolio y búsqueda).`
+            : `${fxText} • Motor selectivo en vivo • Visibles, portafolio y búsqueda.`;
     }
 }
 
@@ -3700,12 +3714,7 @@ function startMarketAutoSync() {
     SelectiveLivePriceEngine.start(() => state.assets, handleSelectivePriceUpdate);
     marketSyncTimer = setInterval(() => {
         if (marketSyncActive && !document.hidden) {
-            fetchBatchedCoinGeckoMarkets(state.assets).then(updated => {
-                if (updated) {
-                    saveState();
-                    refreshComputedPanelsOnly();
-                }
-            });
+            refreshLiveFxRates().catch(() => {});
         }
     }, 30000);
 }
@@ -3776,7 +3785,7 @@ function syncTradeSearchInputWithSelectedAsset(symbol) {
     if (!mounted) return;
     const asset = state.assets.find(a => a.symbol === symbol);
     if (asset && document.activeElement !== mounted.searchInput) {
-        mounted.searchInput.value = `${asset.ticker || asset.symbol} —${asset.name}`;
+        mounted.searchInput.value = `${asset.ticker || asset.symbol} — ${asset.name}`;
     }
 }
 
@@ -3800,14 +3809,6 @@ function onTradeAssetSearchInput() {
         if (currentQuery !== rawQuery) return;
 
         const qLower = rawQuery.toLowerCase();
-        const qUpper = rawQuery.toUpperCase();
-
-        const exactOrPrefix = state.assets.find(a =>
-            a.symbol.toUpperCase() === qUpper || a.symbol.toUpperCase().startsWith(qUpper)
-        );
-        if (exactOrPrefix) {
-            SelectiveLivePriceEngine.setFocusedSearchSymbol(exactOrPrefix.symbol);
-        }
 
         const localMatches = state.assets
             .filter(a =>
@@ -3847,6 +3848,11 @@ function onTradeAssetSearchInput() {
             }
         }
 
+        if (candidates[0]?.symbol) {
+            SelectiveLivePriceEngine.setFocusedSearchSymbol(candidates[0].symbol);
+            SelectiveLivePriceEngine.runNow(() => state.assets, handleSelectivePriceUpdate);
+        }
+
         resultsBox.innerHTML = '';
         if (candidates.length === 0) {
             resultsBox.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-400">No se encontró ningún activo para "${escapeHTML(rawQuery)}".</div>`;
@@ -3861,12 +3867,13 @@ function onTradeAssetSearchInput() {
 
             const liveNative = (Number(cand.usdPrice) || 0) * getUsdToActiveCurrencyRate();
             const qtyBadge = cand.qty > 0
-                ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">${formatUnits(cand.qty)}${escapeHTML(cand.ticker || cand.symbol)}</span>`
+                ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">${formatUnits(cand.qty)} ${escapeHTML(cand.ticker || cand.symbol)}</span>`
                 : '';
 
             btn.innerHTML = `
                 <div class="min-w-0">
-                    <span class="text-xs font-extrabold text-white">${escapeHTML(cand.ticker || cand.symbol)}</span>${qtyBadge}
+                    <span class="text-xs font-extrabold text-white">${escapeHTML(cand.ticker || cand.symbol)}</span>
+                    ${qtyBadge}
                     <span class="text-xs text-slate-300 ml-1.5 truncate">${escapeHTML(cand.name)}</span>
                 </div>
                 <span class="text-[11px] font-bold text-sky-300 shrink-0">${liveNative > 0 ? formatMoney(liveNative, liveNative < 10 ? 4 : 2) : 'En vivo'}</span>
@@ -4121,7 +4128,7 @@ function recalculateTradePreview() {
         gross = Math.max(0, rawVal);
         units = price > 0 ? gross / price : 0;
         document.getElementById('tradeEstSecondaryLabel').textContent = 'Unidades estimadas:';
-        document.getElementById('tradeEstSecondaryVal').textContent = `${formatUnits(units)}${asset.ticker}`;
+        document.getElementById('tradeEstSecondaryVal').textContent = `${formatUnits(units)} ${asset.ticker}`;
     } else {
         units = Math.max(0, rawVal);
         gross = units * price;
@@ -4243,7 +4250,7 @@ function submitTradeOrder() {
 
     state.ingresosExtras.push({
         id: 'sell-' + Date.now(),
-        name: `Venta ${asset.symbol} (${formatUnits(units)}${asset.ticker})`,
+        name: `Venta ${asset.symbol} (${formatUnits(units)} ${asset.ticker})`,
         amount: net
     });
 
@@ -4262,7 +4269,7 @@ function submitTradeOrder() {
     saveState();
     renderAll();
     recalculateTradePreview();
-    showTradeStatus(`Venta de ${formatUnits(units)}${asset.ticker} ejecutada. Líquido: ${formatMoney(net)}${fee > 0 ? ` · Comisión ${formatMoney(fee)} en Gastos` : ''}.`);
+    showTradeStatus(`Venta de ${formatUnits(units)} ${asset.ticker} ejecutada. Líquido: ${formatMoney(net)}${fee > 0 ? ` · Comisión ${formatMoney(fee)} en Gastos` : ''}.`);
 }
 
 // ==========================================
@@ -4293,12 +4300,6 @@ function onCatalogSearchInput() {
         return;
     }
 
-    const qUpper = q.toUpperCase();
-    const matchedLocal = state.assets.find(a =>
-        a.symbol.toUpperCase() === qUpper || a.symbol.toUpperCase().startsWith(qUpper)
-    );
-    SelectiveLivePriceEngine.setFocusedSearchSymbol(matchedLocal ? matchedLocal.symbol : qUpper);
-
     catalogSearchTimeout = setTimeout(async () => {
         const currentQ = (document.getElementById('assetSearchInput')?.value || '').trim();
         if (currentQ !== q) return;
@@ -4311,7 +4312,7 @@ function onCatalogSearchInput() {
         }
 
         const externalItems = combined
-            .filter(c => !String(c.symbol || '').includes('_') && !state.assets.some(a => a.symbol.toUpperCase() === c.symbol.toUpperCase()));
+            .filter(c => !state.assets.some(a => a.symbol.toUpperCase() === c.symbol.toUpperCase()));
 
         await Promise.allSettled(externalItems.map(item => fetchExactMarketPrice(item)));
 
@@ -4347,8 +4348,8 @@ function renderAssetsCards() {
     const countLbl = document.getElementById('marketCatalogCountLabel');
     if (!container) return;
 
-    const rawQuery = (document.getElementById('assetSearchInput')?.value || '').trim();
-    const q = rawQuery.toLowerCase();
+    const rawQ = (document.getElementById('assetSearchInput')?.value || '').trim();
+    const q = rawQ.toLowerCase();
     const selectedSym = document.getElementById('tradeAssetSelect')?.value || '';
 
     const filtered = state.assets.filter(a => {
@@ -4366,29 +4367,28 @@ function renderAssetsCards() {
         );
     });
 
-    const visibleSlice = filtered.slice(0, 60);
     const externalToShow = q && !['holdings'].includes(assetCategoryFilter)
         ? liveExternalCatalogResults
         : [];
 
-    const totalDisplayed = visibleSlice.length + externalToShow.length;
+    const totalDisplayed = filtered.length + externalToShow.length;
 
     if (countLbl) {
         const activeCode = getActiveCurrencyCode();
         countLbl.textContent = q
-            ? `Mostrando ${totalDisplayed} de${filtered.length + externalToShow.length} resultados para "${q}" (${activeCode})`
-            : `Mostrando ${visibleSlice.length} de${filtered.length} activos (Catálogo real limpio + Cripto)`;
+            ? `Mostrando ${totalDisplayed} resultados para "${q}" (${activeCode})`
+            : `Mostrando ${filtered.length} de ${state.assets.length} activos (S&P 500, Sectores, BMV, LatAm y Cripto)`;
     }
 
     container.innerHTML = '';
 
     if (totalDisplayed === 0) {
-        onRenderVisibleAssets([], state.assets, rawQuery);
         container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay activos que coincidan con el filtro.</p>`;
+        onRenderVisibleAssets([], state.assets, rawQ);
         return;
     }
 
-    visibleSlice.forEach(a => {
+    filtered.forEach(a => {
         const qty = Number(a.quantity) || 0;
         const price = getAssetLiveNativePrice(a);
         const val = qty * price;
@@ -4406,13 +4406,15 @@ function renderAssetsCards() {
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHTML(a.symbol)}</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold uppercase">${escapeHTML(a.category || a.kind)}</span>${qty > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">${formatUnits(qty)} ${escapeHTML(a.ticker)}</span>` : ''}
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold uppercase">${escapeHTML(a.category || a.kind)}</span>
+                    ${qty > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">${formatUnits(qty)} ${escapeHTML(a.ticker)}</span>` : ''}
                 </div>
                 <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHTML(a.name)}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
                 <div class="text-right mr-1">
-                    <div class="text-xs sm:text-sm font-extrabold text-sky-300">${price > 0 ? formatMoney(price, price < 10 ? 4 : 2) : '$0.00'}</div>${qty > 0 ? `<div class="text-[11px] font-bold text-emerald-400">${formatMoney(val)}</div>` : `<div class="text-[10px] text-slate-500">Sin posición</div>`}
+                    <div class="text-xs sm:text-sm font-extrabold text-sky-300">${price > 0 ? formatMoney(price, price < 10 ? 4 : 2) : '$0.00'}</div>
+                    ${qty > 0 ? `<div class="text-[11px] font-bold text-emerald-400">${formatMoney(val)}</div>` : `<div class="text-[10px] text-slate-500">Sin posición</div>`}
                 </div>
                 ${qty > 0 ? `
                     <button type="button" onclick="event.stopPropagation(); openEditHoldingModal('${escapeHTML(a.symbol)}')" title="Editar cantidad o precio promedio" class="p-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 transition cursor-pointer">
@@ -4434,4 +4436,627 @@ function renderAssetsCards() {
         row.innerHTML = `
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-xs sm:
+                    <span class="text-xs sm:text-sm font-extrabold text-emerald-300">${escapeHTML(ext.symbol)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-semibold uppercase">En vivo</span>
+                </div>
+                <p class="text-xs text-slate-300 truncate mt-0.5">${escapeHTML(ext.name)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs sm:text-sm font-extrabold text-sky-300">${extNativePrice > 0 ? formatMoney(extNativePrice, extNativePrice < 10 ? 4 : 2) : 'Buscando...'}</span>
+                <button type="button" onclick="addExternalAssetFromCatalog('${escapeHTML(ext.symbol)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+                    Agregar
+                </button>
+            </div>
+        `;
+        container.appendChild(row);
+    });
+
+    safeRenderIcons();
+    onRenderVisibleAssets(filtered.slice(0, 25), state.assets, rawQ);
+}
+
+// ==========================================
+// SIMULADOR DE PORTAFOLIO Y PROYECCIÓN DE AHORRO
+// ==========================================
+function setSimRate(rate) {
+    const inp = document.getElementById('simAnnualRate');
+    if (inp) {
+        inp.value = rate;
+        renderPortfolioSimulator();
+    }
+}
+
+function renderPortfolioSimulator() {
+    const tbody = document.getElementById('portfolioSimTableBody');
+    if (!tbody) return;
+
+    const bal = computeBalances();
+    const startVal = bal.portfolioTotal;
+    const monthlyContrib = Math.max(0, parseFloat(document.getElementById('simMonthlyContrib')?.value) || 0);
+    const annualRate = Math.max(0, parseFloat(document.getElementById('simAnnualRate')?.value) || 0) / 100;
+    const monthlyRate = annualRate / 12;
+
+    const horizons = [
+        { label: '1 Año', months: 12 },
+        { label: '3 Años', months: 36 },
+        { label: '5 Años', months: 60 },
+        { label: '10 Años', months: 120 }
+    ];
+
+    tbody.innerHTML = '';
+    horizons.forEach(h => {
+        let futureVal = startVal;
+        for (let m = 0; m < h.months; m++) {
+            futureVal = (futureVal + monthlyContrib) * (1 + monthlyRate);
+        }
+        const totalCapital = startVal + (monthlyContrib * h.months);
+        const estGain = futureVal - totalCapital;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="py-2.5 px-3 font-bold text-white">${h.label}</td>
+            <td class="py-2.5 px-3 text-slate-300">${formatMoney(totalCapital)}</td>
+            <td class="py-2.5 px-3 font-semibold text-emerald-400">+${formatMoney(estGain)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-sky-400">${formatMoney(futureVal)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function renderSavingsProjection() {
+    const tbody = document.getElementById('ahorroProjectionTable');
+    if (!tbody) return;
+
+    const sav = computeSavingsSummary();
+    const startBal = sav.totalCurrentSavings;
+    const monthlyContrib = sav.totalMonthlyContribution;
+    const annualRate = sav.weightedApr / 100;
+    const monthlyRate = annualRate / 12;
+
+    const badgeApr = document.getElementById('ahorroAvgAprBadge');
+    if (badgeApr) badgeApr.textContent = `${sav.weightedApr.toFixed(1)}% Anual Prom.`;
+
+    const yr1El = document.getElementById('ahorroYear1Badge');
+    let yr1Proj = startBal;
+    for (let m = 0; m < 12; m++) {
+        yr1Proj = (yr1Proj + monthlyContrib) * (1 + monthlyRate);
+    }
+    if (yr1El) yr1El.textContent = `1 Año: ${formatMoney(yr1Proj)}`;
+
+    const horizons = [
+        { label: '6 Meses', months: 6 },
+        { label: '1 Año', months: 12 },
+        { label: '3 Años', months: 36 },
+        { label: '5 Años', months: 60 }
+    ];
+
+    tbody.innerHTML = '';
+    horizons.forEach(h => {
+        let futureVal = startBal;
+        for (let m = 0; m < h.months; m++) {
+            futureVal = (futureVal + monthlyContrib) * (1 + monthlyRate);
+        }
+        const totalCap = startBal + (monthlyContrib * h.months);
+        const yieldEst = futureVal - totalCap;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="py-2.5 px-3 font-bold text-white">${h.label}</td>
+            <td class="py-2.5 px-3 text-slate-300">${formatMoney(totalCap)}</td>
+            <td class="py-2.5 px-3 font-semibold text-emerald-400">+${formatMoney(yieldEst)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-amber-400">${formatMoney(futureVal)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// ==========================================
+// METAS FINANCIERAS
+// ==========================================
+function syncGoalFormDrawerUI() {
+    const drawer = document.getElementById('goalCreatorDrawer');
+    const label = document.getElementById('labelToggleGoalForm');
+    if (!drawer) return;
+
+    if (goalFormExpanded) {
+        drawer.classList.remove('hidden');
+        if (label) label.textContent = 'Ocultar Formulario';
+    } else {
+        drawer.classList.add('hidden');
+        if (label) label.textContent = 'Agregar Meta';
+    }
+    safeRenderIcons();
+}
+
+function toggleGoalFormPanel() {
+    goalFormExpanded = !goalFormExpanded;
+    if (goalFormExpanded && (!Array.isArray(goalDraftRows) || goalDraftRows.length === 0)) {
+        goalDraftRows = [{ topGroup: 'efectivo', subAssetSymbol: '', percentage: 100 }];
+    }
+    syncGoalFormDrawerUI();
+    if (goalFormExpanded) {
+        renderGoalDraftRows();
+    }
+}
+
+function collapseGoalFormPanel() {
+    goalFormExpanded = false;
+    syncGoalFormDrawerUI();
+}
+
+function getHeldAssetsForGoals() {
+    return state.assets.filter(a => (Number(a.quantity) || 0) > 0);
+}
+
+function getGoalSourceValue(row) {
+    const bal = computeBalances();
+    const sav = computeSavingsSummary();
+
+    if (row.topGroup === 'efectivo') {
+        return Math.max(0, bal.efectivoDisponible);
+    }
+    if (row.topGroup === 'ahorro') {
+        return Math.max(0, sav.totalCurrentSavings);
+    }
+    if (row.topGroup === 'inversiones_total') {
+        return Math.max(0, bal.portfolioTotal);
+    }
+    if (row.topGroup === 'activo') {
+        const held = getHeldAssetsForGoals();
+        const chosen = held.find(a => a.symbol === row.subAssetSymbol) || held[0];
+        if (!chosen) return 0;
+        return Math.max(0, (Number(chosen.quantity) || 0) * getAssetLiveNativePrice(chosen));
+    }
+    return 0;
+}
+
+function rebalanceDraftPercentagesTo100(changedIndex = -1) {
+    if (!Array.isArray(goalDraftRows) || goalDraftRows.length === 0) return;
+    if (goalDraftRows.length === 1) {
+        goalDraftRows[0].percentage = 100;
+        return;
+    }
+
+    if (changedIndex >= 0 && changedIndex < goalDraftRows.length) {
+        const clamped = Math.max(0, Math.min(100, Number(goalDraftRows[changedIndex].percentage) || 0));
+        goalDraftRows[changedIndex].percentage = clamped;
+        const remainder = Math.max(0, 100 - clamped);
+        const otherIndices = goalDraftRows.map((_, idx) => idx).filter(idx => idx !== changedIndex);
+        const baseShare = Math.floor(remainder / otherIndices.length);
+        let leftover = remainder - (baseShare * otherIndices.length);
+
+        otherIndices.forEach(idx => {
+            const extra = leftover > 0 ? 1 : 0;
+            if (leftover > 0) leftover -= 1;
+            goalDraftRows[idx].percentage = baseShare + extra;
+        });
+        return;
+    }
+
+    const count = goalDraftRows.length;
+    const base = Math.floor(100 / count);
+    let rem = 100 - (base * count);
+    goalDraftRows.forEach(r => {
+        const add = rem > 0 ? 1 : 0;
+        if (rem > 0) rem -= 1;
+        r.percentage = base + add;
+    });
+}
+
+function addGoalDraftRow() {
+    const held = getHeldAssetsForGoals();
+    goalDraftRows.push({
+        topGroup: held.length > 0 ? 'activo' : 'ahorro',
+        subAssetSymbol: held[0]?.symbol || '',
+        percentage: 0
+    });
+    rebalanceDraftPercentagesTo100(-1);
+    renderGoalDraftRows();
+}
+
+function removeGoalDraftRow(index) {
+    if (goalDraftRows.length <= 1) return;
+    goalDraftRows.splice(index, 1);
+    rebalanceDraftPercentagesTo100(-1);
+    renderGoalDraftRows();
+}
+
+function onGoalDraftGroupChange(index, newGroup) {
+    const row = goalDraftRows[index];
+    if (!row) return;
+    row.topGroup = newGroup;
+    if (newGroup === 'activo') {
+        const held = getHeldAssetsForGoals();
+        row.subAssetSymbol = held[0]?.symbol || '';
+    } else {
+        row.subAssetSymbol = '';
+    }
+    renderGoalDraftRows();
+}
+
+function onGoalDraftSubAssetChange(index, newSymbol) {
+    const row = goalDraftRows[index];
+    if (!row) return;
+    row.subAssetSymbol = newSymbol;
+    renderGoalDraftRows();
+}
+
+function onGoalDraftPctInput(index, rawVal) {
+    const row = goalDraftRows[index];
+    if (!row) return;
+    row.percentage = parseFloat(rawVal) || 0;
+    rebalanceDraftPercentagesTo100(index);
+    renderGoalDraftRows(index);
+}
+
+function computeGoalCurrentAllocated(goal) {
+    const rows = Array.isArray(goal.sources) ? goal.sources : [];
+    return rows.reduce((sum, r) => {
+        const pct = Math.max(0, Number(r.percentage) || 0) / 100;
+        return sum + (getGoalSourceValue(r) * pct);
+    }, 0);
+}
+
+function describeGoalSourceRow(row) {
+    const pct = Math.round(Number(row.percentage) || 0);
+    if (row.topGroup === 'efectivo') return `Efectivo (${pct}%)`;
+    if (row.topGroup === 'ahorro') return `Ahorros (${pct}%)`;
+    if (row.topGroup === 'inversiones_total') return `Inversiones (${pct}%)`;
+    if (row.topGroup === 'activo') return `${row.subAssetSymbol || 'Activo'} (${pct}%)`;
+    return `Fuente (${pct}%)`;
+}
+
+function renderGoalDraftRows(preserveFocusIndex = -1) {
+    const container = document.getElementById('goalDraftRowsContainer');
+    const badge = document.getElementById('goalAllocationSumBadge');
+    if (!container) return;
+
+    const heldAssets = getHeldAssetsForGoals();
+    const totalPct = goalDraftRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0);
+
+    if (badge) {
+        const isExact100 = Math.abs(totalPct - 100) < 0.01;
+        badge.textContent = `Suma: ${Math.round(totalPct)}%`;
+        badge.className = isExact100
+            ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+            : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+    }
+
+    container.innerHTML = '';
+    goalDraftRows.forEach((row, idx) => {
+        const sourceAvail = getGoalSourceValue(row);
+        const allocatedVal = sourceAvail * ((Number(row.percentage) || 0) / 100);
+
+        const box = document.createElement('div');
+        box.className = 'p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5';
+
+        const subSelectHtml = row.topGroup === 'activo'
+            ? (heldAssets.length > 0
+                ? `<select onchange="onGoalDraftSubAssetChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-sky-300 focus:outline-none focus:border-violet-400">
+                    ${heldAssets.map(a => `<option value="${escapeHTML(a.symbol)}" ${row.subAssetSymbol === a.symbol ? 'selected' : ''}>${escapeHTML(a.symbol)} — ${escapeHTML(a.name)} (${formatMoney((Number(a.quantity) || 0) * getAssetLiveNativePrice(a))})</option>`).join('')}
+                   </select>`
+                : `<p class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-2">No tienes activos con saldo actualmente.</p>`)
+            : '';
+
+        box.innerHTML = `
+            <div class="grid grid-cols-12 gap-2 items-center">
+                <div class="col-span-7 sm:col-span-8">
+                    <select onchange="onGoalDraftGroupChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-violet-400">
+                        <option value="efectivo" ${row.topGroup === 'efectivo' ? 'selected' : ''}>Efectivo Disponible</option>
+                        <option value="ahorro" ${row.topGroup === 'ahorro' ? 'selected' : ''}>Ahorros</option>
+                        <option value="inversiones_total" ${row.topGroup === 'inversiones_total' ? 'selected' : ''}>Inversiones (Todo el Portafolio)</option>
+                        <option value="activo" ${row.topGroup === 'activo' ? 'selected' : ''}>Activos (Con Saldo)</option>
+                    </select>
+                </div>
+                <div class="col-span-3 sm:col-span-3 relative">
+                    <input
+                        type="number"
+                        data-draft-pct-idx="${idx}"
+                        step="1"
+                        min="0"
+                        max="100"
+                        value="${row.percentage}"
+                        oninput="onGoalDraftPctInput(${idx}, this.value)"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-2.5 pr-6 py-2 text-xs font-extrabold text-violet-300 focus:outline-none focus:border-violet-400"
+                    >
+                    <span class="absolute right-2 top-2 text-xs font-bold text-violet-400">%</span>
+                </div>
+                <div class="col-span-2 sm:col-span-1 flex justify-end">
+                    ${goalDraftRows.length > 1
+                        ? `<button type="button" onclick="removeGoalDraftRow(${idx})" title="Quitar fuente" class="p-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                           </button>`
+                        : `<span class="text-[10px] font-bold text-slate-500 px-1">100%</span>`}
+                </div>
+            </div>
+            ${subSelectHtml}
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                <span>Disponible en fuente: <strong class="text-slate-200">${formatMoney(sourceAvail)}</strong></span>
+                <span>Aporte a meta: <strong class="text-violet-300">${formatMoney(allocatedVal)}</strong></span>
+            </div>
+        `;
+        container.appendChild(box);
+    });
+
+    safeRenderIcons();
+
+    if (preserveFocusIndex >= 0) {
+        const targetInp = container.querySelector(`input[data-draft-pct-idx="${preserveFocusIndex}"]`);
+        if (targetInp && document.activeElement !== targetInp) {
+            targetInp.focus();
+        }
+    }
+}
+
+function addGoal(e) {
+    e.preventDefault();
+    const nameEl = document.getElementById('goalNameInput');
+    const targetEl = document.getElementById('goalTargetInput');
+    const name = nameEl.value.trim();
+    const target = parseFloat(targetEl.value);
+    if (!name || isNaN(target) || target <= 0) return;
+
+    rebalanceDraftPercentagesTo100(-1);
+    const sourcesCopy = goalDraftRows.map(r => ({
+        topGroup: r.topGroup,
+        subAssetSymbol: r.subAssetSymbol || '',
+        percentage: Number(r.percentage) || 0
+    }));
+
+    state.metas.push({
+        id: 'goal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        target,
+        sources: sourcesCopy
+    });
+
+    nameEl.value = '';
+    targetEl.value = '';
+    goalDraftRows = [{ topGroup: 'efectivo', subAssetSymbol: '', percentage: 100 }];
+    collapseGoalFormPanel();
+    saveState();
+    renderGoalsList();
+    refreshComputedPanelsOnly();
+}
+
+function deleteGoal(id) {
+    state.metas = state.metas.filter(g => g.id !== id);
+    saveState();
+    renderGoalsList();
+    refreshComputedPanelsOnly();
+}
+
+function renderGoalsList() {
+    const listEl = document.getElementById('goalsListContainer');
+    if (!listEl) return;
+
+    if (!state.metas.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Aún no has creado metas financieras. Pulsa "Agregar Meta" para comenzar.</p>`;
+        return;
+    }
+
+    listEl.innerHTML = '';
+    state.metas.forEach(g => {
+        const current = computeGoalCurrentAllocated(g);
+        const target = Math.max(0.01, Number(g.target) || 1);
+        const pct = Math.min(100, Math.max(0, (current / target) * 100));
+        const remaining = Math.max(0, target - current);
+        const sourcesText = Array.isArray(g.sources) && g.sources.length > 0
+            ? g.sources.map(describeGoalSourceRow).join(' • ')
+            : 'Efectivo (100%)';
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5';
+        card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h4 class="text-sm font-extrabold text-white">${escapeHTML(g.name)}</h4>
+                    <p class="text-[11px] text-violet-300/90 mt-0.5">${escapeHTML(sourcesText)}</p>
+                </div>
+                <button type="button" onclick="deleteGoal('${g.id}')" title="Eliminar meta" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-300 font-semibold">${formatMoney(current)} <span class="text-slate-500">/ ${formatMoney(target)}</span></span>
+                <span class="font-extrabold text-violet-300">${pct.toFixed(1)}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                <div class="h-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>${pct >= 100 ? '¡Meta alcanzada!' : `Faltan ${formatMoney(remaining)}`}</span>
+                <span>Objetivo: ${formatMoney(target)}</span>
+            </div>
+        `;
+        listEl.appendChild(card);
+    });
+    safeRenderIcons();
+}
+
+// ==========================================
+// RENDERIZADO GENERAL DE LISTAS Y PANELES
+// ==========================================
+function renderExtraIncomeList() {
+    const listEl = document.getElementById('extraIncomeList');
+    if (!listEl) return;
+
+    if (!state.ingresosExtras.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Sin ingresos extras o movimientos registrados este mes.</p>`;
+        return;
+    }
+
+    listEl.innerHTML = '';
+    state.ingresosExtras.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        const isPos = amt >= 0;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-slate-800/80';
+        row.innerHTML = `
+            <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</p>
+                <span class="text-[10px] uppercase font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? 'Ingreso / Abono' : 'Retiro / Ajuste'}</span>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-xs sm:text-sm font-extrabold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? '+' : ''}${formatMoney(amt)}</span>
+                <button type="button" onclick="deleteExtraIncome('${item.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        `;
+        listEl.appendChild(row);
+    });
+    safeRenderIcons();
+}
+
+function renderExpensesList() {
+    const listEl = document.getElementById('expensesListContainer');
+    const filterVal = document.getElementById('expenseFilterType')?.value || 'ALL';
+    if (!listEl) return;
+
+    const items = state.gastos.filter(g => filterVal === 'ALL' || g.type === filterVal);
+    if (!items.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay gastos registrados en esta categoría.</p>`;
+        return;
+    }
+
+    listEl.innerHTML = '';
+    items.forEach(g => {
+        const isFixed = g.type === 'Fijo';
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 gap-2';
+        row.innerHTML = `
+            <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHTML(g.name)}</p>
+                <span class="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded ${isFixed ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300'}">${escapeHTML(g.type || 'Variable')}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-xs sm:text-sm font-extrabold text-rose-400 mr-1">-${formatMoney(g.amount)}</span>
+                <button type="button" onclick="openEditExpenseModal('${g.id}')" title="Editar gasto" class="p-1.5 rounded-lg bg-slate-900 hover:bg-sky-500/20 text-slate-400 hover:text-sky-300 transition cursor-pointer">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="deleteExpense('${g.id}')" title="Eliminar gasto" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        `;
+        listEl.appendChild(row);
+    });
+    safeRenderIcons();
+}
+
+function refreshComputedPanelsOnly() {
+    updateRegionCurrencyHeaderLabel();
+    updateManualSavingsButtonLabel();
+
+    const bal = computeBalances();
+    const sav = computeSavingsSummary();
+
+    const setEl = (id, text, className = null) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        if (className) el.className = className;
+    };
+
+    setEl('kpiTotalIncome', formatMoney(bal.totalIncome));
+    setEl('kpiIncomeBreakdown', `Salario: ${formatMoney(bal.salarioFijo)} • Extras: ${formatMoney(bal.extrasIncome)}`);
+
+    setEl('kpiTotalExpenses', formatMoney(bal.totalExpenses));
+    setEl('kpiExpensesBreakdown', `Fijos: ${formatMoney(bal.fixedExpenses)} • Variables: ${formatMoney(bal.variableExpenses)}`);
+
+    setEl('kpiPortfolioTotal', formatMoney(bal.portfolioTotal));
+    setEl('kpiPortfolioBreakdown', `Invertido mes: ${formatMoney(bal.inversionesMes)} • Activos: ${bal.activeHoldingsCount}`);
+
+    setEl('kpiAhorroTotal', formatMoney(bal.ahorroTotal));
+    setEl('kpiAhorroBreakdown', `Aporte mes (${sav.totalMonthlyPct.toFixed(1)}%): ${formatMoney(bal.ahorroMonthly)} • ${sav.weightedApr.toFixed(1)}% APR`);
+
+    setEl('kpiMonthBalance', formatMoney(bal.monthBalance), `text-xl sm:text-2xl font-extrabold mt-1 ${bal.monthBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`);
+    setEl('kpiEfectivoDisponible', formatMoney(bal.efectivoDisponible), `text-sm font-extrabold ${bal.efectivoDisponible >= 0 ? 'text-emerald-400' : 'text-rose-400'}`);
+
+    setEl('salaryDisplayValue', formatMoney(bal.salarioFijo));
+    setEl('salarySubBreakdown', `Extras netos: ${formatMoney(bal.extrasIncome)} • Total ingresos: ${formatMoney(bal.totalIncome)}`);
+    setEl('ingresosTotalBadge', `Total: ${formatMoney(bal.totalIncome)}`);
+
+    setEl('gastosFijosTotalBadge', formatMoney(bal.fixedExpenses));
+    setEl('gastosVariablesTotalBadge', formatMoney(bal.variableExpenses));
+    setEl('gastosTotalBadge', `Total: ${formatMoney(bal.totalExpenses)}`);
+
+    const gainNative = bal.portfolioTotal - bal.portfolioCost;
+    const gainPct = bal.portfolioCost > 0 ? (gainNative / bal.portfolioCost) * 100 : 0;
+    setEl('invPortfolioValue', formatMoney(bal.portfolioTotal));
+    setEl('invCostBasis', formatMoney(bal.portfolioCost));
+    const gainEl = document.getElementById('invUnrealizedGain');
+    if (gainEl) {
+        const sign = gainNative >= 0 ? '+' : '';
+        gainEl.textContent = `${sign}${formatMoney(gainNative)} (${sign}${gainPct.toFixed(2)}%)`;
+        gainEl.className = `text-sm font-extrabold ${gainNative >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+
+    const costInp = document.getElementById('portfolioCostBasisInput');
+    if (costInp && document.activeElement !== costInp) {
+        costInp.value = bal.portfolioCost > 0 ? bal.portfolioCost.toFixed(2) : '';
+    }
+
+    setEl('ahorroSaldoTotalBadge', formatMoney(sav.totalCurrentSavings));
+    setEl('ahorroMonthlyContribText', formatMoney(sav.totalMonthlyContribution));
+    setEl('ahorroPrevBalanceText', formatMoney(sav.totalPrevBalance));
+    setEl('ahorroCurrentTotalText', formatMoney(sav.totalCurrentSavings));
+
+    renderAssetsCards();
+    renderPortfolioSimulator();
+    renderSavingsProjection();
+    renderGoalsList();
+    updateMarketSyncBadge(marketSyncActive ? 'Selectivo 15s' : 'Pausado', marketSyncActive);
+}
+
+function renderAll() {
+    renderExtraIncomeList();
+    renderExpensesList();
+    renderSavingsAccountsPanel();
+    refreshComputedPanelsOnly();
+    recalculateTradePreview();
+    safeRenderIcons();
+}
+
+// ==========================================
+// INICIALIZACIÓN
+// ==========================================
+document.addEventListener('DOMContentLoaded', async () => {
+    loadState();
+    initHeaderAndQuote();
+    populateBrokerSelect('hapi');
+    populateWithdrawAssetSelect();
+    ensureEditableOptionInSelect('withdrawChannelSelect');
+    ensureTradeSearchInputMounted();
+
+    const currentTradeSym = document.getElementById('tradeAssetSelect')?.value || 'SPY';
+    populateAssetSelectElement('tradeAssetSelect', currentTradeSym);
+    syncTradeSearchInputWithSelectedAsset(document.getElementById('tradeAssetSelect')?.value || 'SPY');
+
+    setTradeSide(tradeSide);
+    setTradeUnitMode(tradeUnitMode);
+    toggleEditableCommissionContainer('funds');
+    toggleEditableCommissionContainer('trade');
+    toggleEditableCommissionContainer('withdraw');
+    switchTab('ingresos', false);
+    renderAll();
+
+    if (!state.regionConfigured) {
+        openRegionCurrencyModal();
+    }
+
+    refreshLiveFxRates().then(() => {
+        refreshComputedPanelsOnly();
+        recalculateTradePreview();
+    });
+
+    await refreshMarketPrices(false);
+    startMarketAutoSync();
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && marketSyncActive) {
+            SelectiveLivePriceEngine.runNow(() => state.assets, handleSelectivePriceUpdate);
+        }
+    });
+});
