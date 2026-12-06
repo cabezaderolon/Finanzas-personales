@@ -214,7 +214,6 @@ const US_AND_EUROPE_ETFS_CATALOG = [
     { sym: 'SPXN', name: 'ProShares S&P 500 Ex-Technology ETF', category: 'sp500', assetClass: 'etf', fallbackUsd: 74.50 },
     { sym: 'SPYN', name: 'SPDR S&P 500 ETF (SIC / México)', category: 'sp500', assetClass: 'etf', fallbackUsd: SPY_REF_USD },
     { sym: 'VOON', name: 'Vanguard S&P 500 ETF (SIC / México)', category: 'sp500', assetClass: 'etf', fallbackUsd: 669.37 },
-
     { sym: 'VTI', name: 'Vanguard Total Stock Market ETF (EE. UU.)', category: 'etf_eeuu', assetClass: 'etf', fallbackUsd: 298.40 },
     { sym: 'QQQ', name: 'Invesco QQQ Trust Nasdaq 100 (EE. UU.)', category: 'etf_eeuu', assetClass: 'etf', fallbackUsd: 515.40 },
     { sym: 'DIA', name: 'SPDR Dow Jones Industrial Average ETF (EE. UU.)', category: 'etf_eeuu', assetClass: 'etf', fallbackUsd: 448.20 },
@@ -239,7 +238,6 @@ const US_AND_EUROPE_ETFS_CATALOG = [
     { sym: 'IRBO', name: 'iShares Robotics and Artificial Intelligence ETF (Robótica)', category: 'robotica', assetClass: 'etf', fallbackUsd: 46.90 },
     { sym: 'AIQ', name: 'Global X Artificial Intelligence & Technology ETF (IA)', category: 'ia', assetClass: 'etf', fallbackUsd: 41.20 },
     { sym: 'THNQ', name: 'ROBO Global Artificial Intelligence ETF (IA)', category: 'ia', assetClass: 'etf', fallbackUsd: 48.70 },
-
     { sym: 'VGK', name: 'Vanguard FTSE Europe ETF (Europa)', category: 'etf_europa', assetClass: 'etf', fallbackUsd: 71.80 },
     { sym: 'EZU', name: 'iShares MSCI Eurozone ETF (Europa)', category: 'etf_europa', assetClass: 'etf', fallbackUsd: 52.40 },
     { sym: 'FEZ', name: 'SPDR EURO STOXX 50 ETF (Europa)', category: 'etf_europa', assetClass: 'etf', fallbackUsd: 54.10 },
@@ -288,7 +286,6 @@ const SECTOR_AND_SP500_COMPANIES = [
     ['EW', 'Edwards Lifesciences Corporation', 'medicina', 72.40],
     ['IDXX', 'IDEXX Laboratories, Inc.', 'medicina', 418.90],
     ['RMD', 'ResMed Inc.', 'medicina', 238.40],
-
     ['DE', 'Deere & Company (John Deere)', 'agricultura', 448.60],
     ['ADM', 'Archer-Daniels-Midland Company', 'agricultura', 54.80],
     ['BG', 'Bunge Global SA', 'agricultura', 88.15],
@@ -303,7 +300,6 @@ const SECTOR_AND_SP500_COMPANIES = [
     ['DAR', 'Darling Ingredients Inc.', 'agricultura', 39.60],
     ['NTR', 'Nutrien Ltd.', 'agricultura', 49.80],
     ['FMC', 'FMC Corporation', 'agricultura', 58.20],
-
     ['NVDA', 'NVIDIA Corporation', 'semiconductores', 139.50],
     ['AVGO', 'Broadcom Inc.', 'semiconductores', 178.40],
     ['AMD', 'Advanced Micro Devices, Inc.', 'semiconductores', 142.80],
@@ -324,7 +320,6 @@ const SECTOR_AND_SP500_COMPANIES = [
     ['MCHP', 'Microchip Technology Incorporated', 'semiconductores', 62.30],
     ['ASML', 'ASML Holding N.V.', 'semiconductores', 715.00],
     ['TSM', 'Taiwan Semiconductor Manufacturing Company', 'semiconductores', 192.40],
-
     ['XOM', 'Exxon Mobil Corporation', 'combustible', 118.40],
     ['CVX', 'Chevron Corporation', 'combustible', 161.20],
     ['COP', 'ConocoPhillips', 'combustible', 108.60],
@@ -345,7 +340,6 @@ const SECTOR_AND_SP500_COMPANIES = [
     ['HAL', 'Halliburton Company', 'combustible', 29.80],
     ['APA', 'APA Corporation', 'combustible', 23.40],
     ['TPL', 'Texas Pacific Land Corporation', 'combustible', 1120.00],
-
     ['ISRG', 'Intuitive Surgical, Inc. (Robótica Quirúrgica)', 'robotica', 524.00],
     ['SYM', 'Symbotic Inc. (Robótica Logística)', 'robotica', 28.90],
     ['TER', 'Teradyne, Inc. (Robótica Industrial)', 'robotica', 124.50],
@@ -356,7 +350,6 @@ const SECTOR_AND_SP500_COMPANIES = [
     ['ZBRA', 'Zebra Technologies Corporation', 'robotica', 384.20],
     ['CGNX', 'Cognex Corporation', 'robotica', 41.80],
     ['PRCT', 'PROCEPT BioRobotics Corporation', 'robotica', 86.50],
-
     ['NVDA', 'NVIDIA Corporation (IA / GPUs)', 'ia', 139.50],
     ['MSFT', 'Microsoft Corporation (IA / Azure / Copilot)', 'ia', 432.00],
     ['GOOGL', 'Alphabet Inc. (IA / Gemini / Cloud)', 'ia', 176.40],
@@ -372,7 +365,6 @@ const SECTOR_AND_SP500_COMPANIES = [
     ['DELL', 'Dell Technologies Inc. (Infraestructura IA)', 'ia', 122.40],
     ['ANET', 'Arista Networks, Inc. (Redes IA)', 'ia', 112.60],
     ['ORCL', 'Oracle Corporation (Nube e IA)', 'ia', 178.20],
-
     ['VZ', 'Verizon Communications Inc.', 'sp500', 42.80],
     ['AAPL', 'Apple Inc.', 'sp500', 238.50],
     ['MSFT', 'Microsoft Corporation', 'sp500', 432.00],
@@ -746,8 +738,52 @@ function saveState() {
 }
 
 // ==========================================
-// COMISIONES EDITABLES POR MONTO ($) O PORCENTAJE (%)
+// COMISIONES EDITABLES POR MEDIO / MÉTODO
 // ==========================================
+function isEditableCommissionSelected(context) {
+    if (context === 'withdraw') {
+        const ch = (document.getElementById('withdrawChannelSelect')?.value || '').toLowerCase();
+        return ch === 'editable' || ch === 'comision_editable' || ch === 'custom';
+    }
+    if (context === 'trade') {
+        const m = (document.getElementById('tradeMethodSelect')?.value || '').toLowerCase();
+        return m === 'editable' || m === 'comision_editable' || m === 'custom';
+    }
+    const m = (document.getElementById('fundsMethodSelect')?.value || '').toLowerCase();
+    return m === 'editable' || m === 'comision_editable' || m === 'custom';
+}
+
+function toggleEditableCommissionContainer(context) {
+    const isEditable = isEditableCommissionSelected(context);
+    const containerIds = {
+        funds: ['fundsCustomFeeBox', 'fundsCustomFeeContainer', 'fundsEditableFeeBox'],
+        trade: ['tradeCustomFeeBox', 'tradeCustomFeeContainer', 'tradeEditableFeeBox'],
+        withdraw: ['withdrawCustomFeeBox', 'withdrawCustomFeeContainer', 'withdrawEditableFeeBox']
+    };
+    const ids = containerIds[context] || [];
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.classList.toggle('hidden', !isEditable);
+            el.style.display = isEditable ? '' : 'none';
+        }
+    });
+
+    const inputMap = {
+        funds: 'fundsCustomFeeInput',
+        trade: 'tradeCustomFeeInput',
+        withdraw: 'withdrawCustomFeeInput'
+    };
+    const inp = document.getElementById(inputMap[context]);
+    if (inp) {
+        const parentBox = inp.closest('[data-editable-fee-box]') || inp.parentElement?.parentElement;
+        if (parentBox && !ids.includes(parentBox.id)) {
+            parentBox.classList.toggle('hidden', !isEditable);
+            parentBox.style.display = isEditable ? '' : 'none';
+        }
+    }
+}
+
 function setCustomFeeMode(context, mode) {
     feeModes[context] = mode === 'percent' ? 'percent' : 'amount';
 
@@ -790,7 +826,6 @@ function setCustomFeeMode(context, mode) {
 }
 
 function getDefaultFeeValueForContext(context, grossNative) {
-    const fxRate = getUsdToActiveCurrencyRate();
     if (context === 'withdraw') {
         const channelId = document.getElementById('withdrawChannelSelect')?.value || 'bancaria';
         return calculateWithdrawChannelCommission(grossNative, channelId);
@@ -825,6 +860,11 @@ function syncFeeInputToDefault(context, grossNative) {
 
 function computeEffectiveFeeNative(context, grossNative) {
     if (!(grossNative > 0)) return 0;
+
+    if (!isEditableCommissionSelected(context)) {
+        return getDefaultFeeValueForContext(context, grossNative);
+    }
+
     const inputMap = {
         funds: 'fundsCustomFeeInput',
         trade: 'tradeCustomFeeInput',
@@ -1665,20 +1705,36 @@ const BROKER_PAYMENT_METHODS = [
     { id: 'tarjeta', label: 'Tarjeta' },
     { id: 'transferencia', label: 'Transferencia' },
     { id: 'airtm', label: 'Airtm' },
-    { id: 'bac', label: 'BAC' }
+    { id: 'bac', label: 'BAC' },
+    { id: 'comision_editable', label: 'Comisión editable' }
 ];
 
 const WITHDRAW_CHANNEL_INFO = {
     bancaria: { label: 'Bancaria', hint: 'Fija $5.00 + 0.5%' },
     airtm: { label: 'Airtm', hint: 'Mín. $2.99 o 1.0%' },
     swift: { label: 'SWIFT', hint: 'Fija $25.00 + 0.25%' },
-    transferencia: { label: 'Transferencia', hint: 'Fija $1.50 + 0.2%' }
+    transferencia: { label: 'Transferencia', hint: 'Fija $1.50 + 0.2%' },
+    comision_editable: { label: 'Comisión editable', hint: 'Define tu comisión manualmente' }
 };
+
+function ensureEditableOptionInSelect(selectId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const exists = Array.from(sel.options).some(o =>
+        ['comision_editable', 'editable'].includes(String(o.value || '').toLowerCase())
+    );
+    if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = 'comision_editable';
+        opt.textContent = 'Comisión editable';
+        sel.appendChild(opt);
+    }
+}
 
 function calculateWithdrawChannelCommission(grossNative, channelId) {
     if (!(grossNative > 0)) return 0;
     const fxRate = getUsdToActiveCurrencyRate();
-    switch (channelId) {
+    switch ((channelId || '').toLowerCase()) {
         case 'bancaria':
             return (5.00 * fxRate) + (grossNative * 0.005);
         case 'airtm':
@@ -1686,8 +1742,11 @@ function calculateWithdrawChannelCommission(grossNative, channelId) {
         case 'swift':
             return (25.00 * fxRate) + (grossNative * 0.0025);
         case 'transferencia':
-        default:
             return (1.50 * fxRate) + (grossNative * 0.002);
+        case 'comision_editable':
+        case 'editable':
+        default:
+            return 0;
     }
 }
 
@@ -1751,9 +1810,11 @@ function populateMethodSelect(selectId, defaultMethod = 'tarjeta') {
         sel.appendChild(opt);
     });
     sel.value = BROKER_PAYMENT_METHODS.some(m => m.id === prev) ? prev : defaultMethod;
+    toggleEditableCommissionContainer(selectId === 'fundsMethodSelect' ? 'funds' : 'trade');
 }
 
 function onBrokerSelectionChange(context) {
+    toggleEditableCommissionContainer(context);
     if (context === 'funds') {
         const rawAmt = parseFloat(document.getElementById('fundsAmountInput')?.value) || 0;
         const buyPrice = parseFloat(document.getElementById('fundsBuyPriceInput')?.value) || 0;
@@ -1770,19 +1831,34 @@ function onBrokerSelectionChange(context) {
     }
 }
 
-function onMethodSelectionChange(context) {
-    onBrokerSelectionChange(context);
+function onMethodSelectionChange(contextOrValue) {
+    if (contextOrValue === 'funds' || contextOrValue === 'trade') {
+        onBrokerSelectionChange(contextOrValue);
+        return;
+    }
+    toggleEditableCommissionContainer('funds');
+    toggleEditableCommissionContainer('trade');
+    onBrokerSelectionChange('funds');
+    onBrokerSelectionChange('trade');
 }
 
 function onWithdrawChannelChange() {
+    ensureEditableOptionInSelect('withdrawChannelSelect');
+    toggleEditableCommissionContainer('withdraw');
     const gross = Math.max(0, parseFloat(document.getElementById('tradeInputAmount')?.value) || 0);
     syncFeeInputToDefault('withdraw', gross);
     recalculateTradePreview();
 }
 
+window.onWithdrawChannelChange = onWithdrawChannelChange;
+window.onMethodSelectionChange = onMethodSelectionChange;
+window.onBrokerSelectionChange = onBrokerSelectionChange;
+
 function calculateBrokerMethodFee(grossNative, brokerId, methodId, side = 'buy') {
     if (!(grossNative > 0)) return 0;
     if (brokerId === 'sin_comision') return 0;
+    const mKey = String(methodId || '').toLowerCase();
+    if (mKey === 'comision_editable' || mKey === 'editable') return 0;
 
     const fxRate = getUsdToActiveCurrencyRate();
     const profile = BROKER_PROFILES.find(b => b.id === brokerId) || BROKER_PROFILES[1];
@@ -1791,11 +1867,11 @@ function calculateBrokerMethodFee(grossNative, brokerId, methodId, side = 'buy')
         const wPct = Number(profile.withdrawPct) || 0;
         const wFixedNative = (Number(profile.withdrawFixedUsd) || 0) * fxRate;
         let methodExtra = 0;
-        if (methodId === 'transferencia') {
+        if (mKey === 'transferencia') {
             methodExtra = (brokerId === 'hapi' ? 20.00 : 10.00) * fxRate;
-        } else if (methodId === 'airtm') {
+        } else if (mKey === 'airtm') {
             methodExtra = Math.max(4.99 * fxRate, grossNative * 0.01);
-        } else if (methodId === 'tarjeta') {
+        } else if (mKey === 'tarjeta') {
             methodExtra = grossNative * 0.005;
         }
         return (grossNative * (wPct / 100)) + wFixedNative + methodExtra;
@@ -1805,11 +1881,11 @@ function calculateBrokerMethodFee(grossNative, brokerId, methodId, side = 'buy')
         const sPct = Number(profile.sellPct) || 0;
         const sFixedNative = (Number(profile.sellFixedUsd) || 0) * fxRate;
         let methodExtra = 0;
-        if (methodId === 'tarjeta') {
+        if (mKey === 'tarjeta') {
             methodExtra = grossNative * 0.005;
-        } else if (methodId === 'airtm') {
+        } else if (mKey === 'airtm') {
             methodExtra = Math.max(2.99 * fxRate, grossNative * 0.0065);
-        } else if (methodId === 'transferencia') {
+        } else if (mKey === 'transferencia') {
             methodExtra = 1.50 * fxRate;
         }
         return (grossNative * (sPct / 100)) + sFixedNative + methodExtra;
@@ -1818,9 +1894,9 @@ function calculateBrokerMethodFee(grossNative, brokerId, methodId, side = 'buy')
     const bPct = Number(profile.buyPct) || 0;
     const bFixedNative = (Number(profile.buyFixedUsd) || 0) * fxRate;
     let methodExtra = 0;
-    if (methodId === 'tarjeta') {
+    if (mKey === 'tarjeta') {
         methodExtra = grossNative <= (80 * fxRate) ? (2.99 * fxRate) : grossNative * 0.0385;
-    } else if (methodId === 'airtm') {
+    } else if (mKey === 'airtm') {
         methodExtra = Math.max(2.99 * fxRate, grossNative * 0.0065);
     }
     return (grossNative * (bPct / 100)) + bFixedNative + methodExtra;
@@ -1850,6 +1926,7 @@ function openAddFundsModal() {
     const feeInp = document.getElementById('fundsCustomFeeInput');
     if (feeInp) feeInp.value = '';
 
+    toggleEditableCommissionContainer('funds');
     onFundsAssetSelectChange(document.getElementById('fundsAssetSelect').value);
 
     const m = document.getElementById('addFundsModal');
@@ -1895,13 +1972,82 @@ function buildCustomTickerCandidate(rawQuery) {
     return {
         symbol: cleanSym,
         ticker: cleanSym,
-        name: `${cleanSym} (Ticker personalizado / en vivo)`,
+        name: `${cleanSym} (Ticker en vivo)`,
         kind: 'stock',
         category: 'sp500',
         assetClass: 'acciones',
         usdPrice: 0,
         isCustomCandidate: true
     };
+}
+
+async function resolveLiveExternalTickerCandidate(rawQuery) {
+    const cleanSym = String(rawQuery || '').trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
+    if (!cleanSym) return null;
+
+    const existing = state.assets.find(a =>
+        a.symbol.toUpperCase() === cleanSym || a.ticker.toUpperCase() === cleanSym
+    );
+    if (existing) {
+        await fetchExactMarketPrice(existing);
+        return {
+            symbol: existing.symbol,
+            ticker: existing.ticker,
+            name: existing.name,
+            kind: existing.kind,
+            category: existing.category,
+            assetClass: inferAssetClass(existing),
+            usdPrice: Number(existing.usdPrice) || 0
+        };
+    }
+
+    try {
+        const ySearch = await fetchProxiedJson(
+            `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(cleanSym)}&quotesCount=5&newsCount=0`,
+            3800
+        );
+        const quotes = Array.isArray(ySearch?.quotes) ? ySearch.quotes : [];
+        const match = quotes.find(q =>
+            q && q.symbol && ['EQUITY', 'ETF', 'CRYPTOCURRENCY', 'INDEX', 'MUTUALFUND'].includes(q.quoteType)
+        );
+        if (match) {
+            const sym = String(match.symbol).toUpperCase();
+            const isCrypto = match.quoteType === 'CRYPTOCURRENCY';
+            const isEtf = match.quoteType === 'ETF';
+            const tempAsset = {
+                symbol: sym,
+                ticker: isCrypto ? normalizeCryptoBaseSymbol(sym) : sym,
+                name: match.longname || match.shortname || sym,
+                kind: isCrypto ? 'crypto' : 'stock',
+                category: isCrypto ? 'crypto' : (isEtf ? 'etf_eeuu' : 'sp500'),
+                assetClass: isCrypto ? 'crypto' : (isEtf ? 'etf' : 'acciones'),
+                usdPrice: 0
+            };
+            await fetchExactMarketPrice(tempAsset);
+            return tempAsset;
+        }
+    } catch (_) {}
+
+    const directStockAsset = {
+        symbol: cleanSym,
+        ticker: cleanSym,
+        name: `${cleanSym} (Cotización en vivo)`,
+        kind: 'stock',
+        category: 'sp500',
+        assetClass: 'acciones',
+        usdPrice: 0
+    };
+    const foundStock = await fetchExactMarketPrice(directStockAsset);
+    if (foundStock && Number(directStockAsset.usdPrice) > 0) {
+        return directStockAsset;
+    }
+
+    const cryptoCand = await resolveDynamicCoinGeckoId(cleanSym);
+    if (cryptoCand && Number(cryptoCand.usdPrice) > 0) {
+        return cryptoCand;
+    }
+
+    return directStockAsset;
 }
 
 let fundsSearchDebounce = null;
@@ -1920,33 +2066,36 @@ function onFundsSearchInput() {
         const currentQ = document.getElementById('fundsSearchInput').value.trim();
         if (currentQ !== q) return;
 
-        const listToRender = candidates.length > 0
-            ? candidates
-            : [buildCustomTickerCandidate(q)].filter(Boolean);
+        let listToRender = candidates;
+        if (listToRender.length === 0) {
+            const liveCand = await resolveLiveExternalTickerCandidate(q);
+            listToRender = liveCand ? [liveCand] : [buildCustomTickerCandidate(q)].filter(Boolean);
+        }
 
         resBox.innerHTML = '';
         listToRender.forEach(cand => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-slate-900 transition cursor-pointer';
+            const liveNative = (Number(cand.usdPrice) || 0) * getUsdToActiveCurrencyRate();
             btn.innerHTML = `
                 <div class="min-w-0">
                     <span class="text-xs font-extrabold text-white">${escapeHTML(cand.symbol)}</span>
                     <span class="text-xs text-slate-300 ml-1.5 truncate">${escapeHTML(cand.name)}</span>
                 </div>
-                <span class="text-[11px] font-bold ${cand.isCustomCandidate ? 'text-emerald-400' : 'text-sky-400'} shrink-0">${cand.isCustomCandidate ? '+ Agregar' : (cand.kind === 'crypto' ? 'Cripto' : 'Acción/ETF')}</span>
+                <span class="text-[11px] font-bold text-emerald-400 shrink-0">${liveNative > 0 ? formatMoney(liveNative, liveNative < 10 ? 4 : 2) : '+ En vivo'}</span>
             `;
             btn.onclick = async () => {
-                await ensureAssetInCatalog(cand);
-                populateAssetSelectElement('fundsAssetSelect', cand.symbol);
-                onFundsAssetSelectChange(cand.symbol);
+                const added = await ensureAssetInCatalog(cand);
+                populateAssetSelectElement('fundsAssetSelect', added.symbol);
+                await onFundsAssetSelectChange(added.symbol);
                 resBox.classList.add('hidden');
-                document.getElementById('fundsSearchInput').value = `${cand.symbol} — ${cand.name}`;
+                document.getElementById('fundsSearchInput').value = `${added.symbol} — ${added.name}`;
             };
             resBox.appendChild(btn);
         });
         resBox.classList.remove('hidden');
-    }, 180);
+    }, 200);
 }
 
 async function onFundsAssetSelectChange(symbol) {
@@ -2008,7 +2157,12 @@ async function saveAddedFundsToAsset() {
         if (!asset) return;
 
         const rawAmt = parseFloat(document.getElementById('fundsAmountInput').value) || 0;
-        const buyPrice = parseFloat(document.getElementById('fundsBuyPriceInput').value) || 0;
+        let buyPrice = parseFloat(document.getElementById('fundsBuyPriceInput').value) || 0;
+        if (!(buyPrice > 0)) {
+            await fetchExactMarketPrice(asset);
+            buyPrice = getAssetLiveNativePrice(asset);
+        }
+
         const brokerId = document.getElementById('fundsBrokerSelect')?.value || 'hapi';
         const methodId = document.getElementById('fundsMethodSelect')?.value || 'tarjeta';
         const brokerObj = BROKER_PROFILES.find(b => b.id === brokerId);
@@ -2016,7 +2170,7 @@ async function saveAddedFundsToAsset() {
 
         if (rawAmt <= 0 || buyPrice <= 0) {
             if (fb) {
-                fb.textContent = 'Ingresa un monto/cantidad válido y su precio de compra.';
+                fb.textContent = 'Ingresa un monto/cantidad válido o espera la cotización en vivo.';
                 fb.classList.remove('hidden');
             }
             return;
@@ -2168,33 +2322,36 @@ function onImportSearchInput() {
         const currentQ = document.getElementById('importSearchInput').value.trim();
         if (currentQ !== q) return;
 
-        const listToRender = candidates.length > 0
-            ? candidates
-            : [buildCustomTickerCandidate(q)].filter(Boolean);
+        let listToRender = candidates;
+        if (listToRender.length === 0) {
+            const liveCand = await resolveLiveExternalTickerCandidate(q);
+            listToRender = liveCand ? [liveCand] : [buildCustomTickerCandidate(q)].filter(Boolean);
+        }
 
         resBox.innerHTML = '';
         listToRender.forEach(cand => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-slate-800 transition cursor-pointer';
+            const liveNative = (Number(cand.usdPrice) || 0) * getUsdToActiveCurrencyRate();
             btn.innerHTML = `
                 <div class="min-w-0">
                     <span class="text-xs font-extrabold text-white">${escapeHTML(cand.symbol)}</span>
                     <span class="text-xs text-slate-300 ml-1.5 truncate">${escapeHTML(cand.name)}</span>
                 </div>
-                <span class="text-[11px] font-bold text-emerald-400 shrink-0">${cand.isCustomCandidate ? '+ Agregar' : (cand.kind === 'crypto' ? 'Cripto' : 'Acción/ETF')}</span>
+                <span class="text-[11px] font-bold text-emerald-400 shrink-0">${liveNative > 0 ? formatMoney(liveNative, liveNative < 10 ? 4 : 2) : '+ En vivo'}</span>
             `;
             btn.onclick = async () => {
-                await ensureAssetInCatalog(cand);
-                populateAssetSelectElement('importAssetSelect', cand.symbol);
-                onImportAssetSelectChange(cand.symbol);
+                const added = await ensureAssetInCatalog(cand);
+                populateAssetSelectElement('importAssetSelect', added.symbol);
+                await onImportAssetSelectChange(added.symbol);
                 resBox.classList.add('hidden');
-                document.getElementById('importSearchInput').value = `${cand.symbol} — ${cand.name}`;
+                document.getElementById('importSearchInput').value = `${added.symbol} — ${added.name}`;
             };
             resBox.appendChild(btn);
         });
         resBox.classList.remove('hidden');
-    }, 180);
+    }, 200);
 }
 
 async function onImportAssetSelectChange(symbol) {
@@ -2734,19 +2891,20 @@ async function searchRealCandidates(rawQuery) {
         );
         const quotes = Array.isArray(yData?.quotes) ? yData.quotes : [];
         quotes
-            .filter(item => item && item.symbol && ['EQUITY', 'ETF'].includes(item.quoteType))
+            .filter(item => item && item.symbol && ['EQUITY', 'ETF', 'CRYPTOCURRENCY'].includes(item.quoteType))
             .forEach(item => {
                 const rawSym = String(item.symbol).toUpperCase();
                 const displayName = item.longname || item.shortname || rawSym;
+                const isCrypto = item.quoteType === 'CRYPTOCURRENCY';
                 const isEtf = item.quoteType === 'ETF';
 
                 pushCandidate({
                     symbol: rawSym,
-                    ticker: rawSym,
+                    ticker: isCrypto ? normalizeCryptoBaseSymbol(rawSym) : rawSym,
                     name: displayName,
-                    kind: 'stock',
-                    category: isEtf ? 'etf_eeuu' : 'sp500',
-                    assetClass: isEtf ? 'etf' : 'acciones'
+                    kind: isCrypto ? 'crypto' : 'stock',
+                    category: isCrypto ? 'crypto' : (isEtf ? 'etf_eeuu' : 'sp500'),
+                    assetClass: isCrypto ? 'crypto' : (isEtf ? 'etf' : 'acciones')
                 });
             });
     } catch (_) {}
@@ -3061,10 +3219,12 @@ function setTradeSide(side) {
         unitBtns.classList.add('hidden');
         setTradeUnitMode('usd');
         populateWithdrawAssetSelect();
+        ensureEditableOptionInSelect('withdrawChannelSelect');
         const chId = document.getElementById('withdrawChannelSelect')?.value || 'bancaria';
         if (WITHDRAW_CHANNEL_INFO[chId]) {
             document.getElementById('withdrawChannelRateHint').textContent = WITHDRAW_CHANNEL_INFO[chId].hint;
         }
+        toggleEditableCommissionContainer('withdraw');
         netLabel.textContent = 'Fondos líquidos a recibir';
         submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer';
         submitBtn.textContent = 'Confirmar Retiro';
@@ -3079,6 +3239,7 @@ function setTradeSide(side) {
         wdChannelBox.classList.add('hidden');
         commissionAcc.classList.remove('hidden');
         unitBtns.classList.remove('hidden');
+        toggleEditableCommissionContainer('trade');
         netLabel.textContent = 'Fondos líquidos a recibir';
         submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-sm transition cursor-pointer';
         submitBtn.textContent = 'Confirmar Venta';
@@ -3095,6 +3256,7 @@ function toggleTradeCommissionPanel() {
     const chev = document.getElementById('tradeFeeChevron');
     if (body) body.classList.toggle('hidden', !tradeFeeOpen);
     if (chev) chev.style.transform = tradeFeeOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    toggleEditableCommissionContainer('trade');
 }
 
 function setTradeUnitMode(mode) {
@@ -3184,6 +3346,7 @@ function recalculateTradePreview() {
     const rawVal = parseFloat(document.getElementById('tradeInputAmount')?.value) || 0;
 
     if (tradeSide === 'withdraw') {
+        toggleEditableCommissionContainer('withdraw');
         const channelId = document.getElementById('withdrawChannelSelect')?.value || 'bancaria';
         const hintEl = document.getElementById('withdrawChannelRateHint');
         if (hintEl && WITHDRAW_CHANNEL_INFO[channelId]) {
@@ -3199,6 +3362,7 @@ function recalculateTradePreview() {
         return;
     }
 
+    toggleEditableCommissionContainer('trade');
     const asset = getActiveTradeAsset();
     if (!asset) return;
 
@@ -3255,7 +3419,7 @@ function submitTradeOrder() {
     if (tradeSide === 'withdraw') {
         const wdSymbol = document.getElementById('withdrawAssetSelect')?.value || '__CASH__';
         const channelId = document.getElementById('withdrawChannelSelect')?.value || 'bancaria';
-        const channelObj = WITHDRAW_CHANNEL_INFO[channelId] || { label: 'Bancaria' };
+        const channelObj = WITHDRAW_CHANNEL_INFO[channelId] || { label: channelId };
         const gross = rawVal;
         const fee = Number(computeEffectiveFeeNative('withdraw', gross).toFixed(2));
         const net = Math.max(0, gross - fee);
@@ -3396,24 +3560,30 @@ function onCatalogSearchInput() {
         if (currentQ !== q) return;
 
         const cands = await searchRealCandidates(q);
-        const customCand = buildCustomTickerCandidate(q);
-        const combined = cands.length > 0 ? cands : (customCand ? [customCand] : []);
+        let combined = cands;
+        if (combined.length === 0) {
+            const liveCand = await resolveLiveExternalTickerCandidate(q);
+            combined = liveCand ? [liveCand] : [buildCustomTickerCandidate(q)].filter(Boolean);
+        }
 
-        liveExternalCatalogResults = combined
-            .filter(c => !state.assets.some(a => a.symbol.toUpperCase() === c.symbol.toUpperCase()))
-            .map(c => ({
-                symbol: c.symbol,
-                ticker: c.ticker || c.symbol,
-                name: c.name || c.symbol,
-                kind: c.kind || 'stock',
-                category: c.category || 'sp500',
-                assetClass: c.assetClass || 'acciones',
-                quantity: 0,
-                avgCost: 0,
-                usdPrice: Number(c.usdPrice) || 0,
-                priceVerified: false,
-                isExternalResult: true
-            }));
+        const externalItems = combined
+            .filter(c => !state.assets.some(a => a.symbol.toUpperCase() === c.symbol.toUpperCase()));
+
+        await Promise.allSettled(externalItems.map(item => fetchExactMarketPrice(item)));
+
+        liveExternalCatalogResults = externalItems.map(c => ({
+            symbol: c.symbol,
+            ticker: c.ticker || c.symbol,
+            name: c.name || c.symbol,
+            kind: c.kind || 'stock',
+            category: c.category || 'sp500',
+            assetClass: c.assetClass || 'acciones',
+            quantity: 0,
+            avgCost: 0,
+            usdPrice: Number(c.usdPrice) || 0,
+            priceVerified: Number(c.usdPrice) > 0,
+            isExternalResult: true
+        }));
 
         renderAssetsCards();
     }, 220);
@@ -3513,19 +3683,23 @@ function renderAssetsCards() {
     });
 
     externalToShow.forEach(ext => {
+        const extNativePrice = getAssetLiveNativePrice(ext);
         const row = document.createElement('div');
         row.className = 'p-3 rounded-xl border border-emerald-500/35 bg-emerald-950/20 flex items-center justify-between gap-2';
         row.innerHTML = `
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-xs sm:text-sm font-extrabold text-emerald-300">${escapeHTML(ext.symbol)}</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-semibold uppercase">Externo / En vivo</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-semibold uppercase">En vivo</span>
                 </div>
                 <p class="text-xs text-slate-300 truncate mt-0.5">${escapeHTML(ext.name)}</p>
             </div>
-            <button type="button" onclick="addExternalAssetFromCatalog('${escapeHTML(ext.symbol)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 cursor-pointer">
-                Agregar
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs sm:text-sm font-extrabold text-sky-300">${extNativePrice > 0 ? formatMoney(extNativePrice, extNativePrice < 10 ? 4 : 2) : 'Buscando...'}</span>
+                <button type="button" onclick="addExternalAssetFromCatalog('${escapeHTML(ext.symbol)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+                    Agregar
+                </button>
+            </div>
         `;
         container.appendChild(row);
     });
@@ -4277,6 +4451,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadState();
     initHeaderAndQuote();
     populateBrokerSelect('hapi');
+    ensureEditableOptionInSelect('withdrawChannelSelect');
     setCustomFeeMode('funds', 'amount');
     setCustomFeeMode('trade', 'amount');
     setCustomFeeMode('withdraw', 'amount');
