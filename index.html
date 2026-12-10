@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f47521" />
+  <title>STREAMSV PWA — Películas y Listas Completas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0d12;
+      color: #f3f4f6;
+    }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    .card-hover { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 35px -10px rgba(244, 117, 33, 0.28);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 bg-[#0b0d12]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+
+      <!-- LOGO VERTICAL ESTILO CRUNCHYROLL -->
+      <a href="#" onclick="resetFilters()" class="flex flex-col items-center group select-none">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#ff8a00] via-[#f47521] to-[#e52e71] p-2 shadow-lg shadow-orange-500/25 group-hover:scale-105 transition-transform flex items-center justify-center">
+          <svg viewBox="0 0 64 64" class="w-full h-full fill-white">
+            <path d="M32 6C17.64 6 6 17.64 6 32s11.64 26 26 26c9.85 0 18.42-5.48 22.83-13.56-3.42 3.1-7.96 4.98-12.95 4.98-10.65 0-19.28-8.63-19.28-19.28 0-8.98 6.14-16.52 14.46-18.67A26.2 26.2 0 0 0 32 6z"/>
+            <polygon points="33,22 48,31 33,40" />
+          </svg>
+        </div>
+        <span class="mt-1 text-xs font-extrabold tracking-[0.22em] text-white uppercase">STREAMSV</span>
+      </a>
+
+      <!-- BUSCADOR -->
+      <div class="flex-1 max-w-md">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Buscar A dos metros de ti, El libro de la vida..."
+            class="w-full bg-white/5 border border-white/10 rounded-full py-2 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#f47521] transition" />
+          <span class="absolute right-3.5 top-2.5 text-gray-400 text-sm">🔍</span>
+        </div>
+      </div>
+
+      <!-- ACCIONES -->
+      <div class="flex items-center gap-2.5">
+        <button id="installPwaBtn" onclick="installPWA()"
+          class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition cursor-pointer">
+          Instalar App
+        </button>
+        <button onclick="openAddSeriesModal()"
+          class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg shadow-orange-500/20 transition cursor-pointer">
+          + Agregar Título
+        </button>
+        <button onclick="restoreDefaultCatalog()" title="Restaurar catálogo"
+          class="bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-xs font-semibold px-3 py-2 rounded-full transition cursor-pointer">
+          Restaurar
+        </button>
+      </div>
+    </div>
+
+    <!-- CATEGORÍAS -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 flex items-center gap-2 overflow-x-auto scrollbar-hide" id="categoryBar"></div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#131722] via-[#1c1324] to-[#0b0d12]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+      <div class="max-w-2xl space-y-2.5">
+        <span class="inline-block bg-[#f47521]/20 text-[#ff944d] border border-[#f47521]/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+          PWA • Solo Enlaces Completos Encontrados
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+          Películas completas y listas seleccionadas sin viñetas vacías.
+        </h1>
+        <p class="text-gray-400 text-xs sm:text-sm">
+          La disponibilidad en reproductor incrustado depende de los permisos regionales o de inserción del origen en YouTube.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATÁLOGO -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h2 id="sectionTitle" class="text-lg sm:text-xl font-bold text-white">Catálogo Completo</h2>
+      <span id="resultsCount" class="text-xs text-gray-400"></span>
+    </div>
+
+    <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
+  </main>
+
+  <!-- MODAL REPRODUCTOR -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <div class="bg-[#131722] border border-white/10 rounded-2xl w-full max-w-5xl overflow-hidden shadow-2xl">
+
+        <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+          <div>
+            <span id="modalCategory" class="text-[11px] font-bold uppercase tracking-wider text-[#f47521]"></span>
+            <h3 id="modalTitle" class="text-lg sm:text-xl font-extrabold text-white"></h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleManageEpisodes()"
+              class="bg-white/10 hover:bg-white/20 text-xs font-semibold px-3 py-1.5 rounded-lg text-white transition cursor-pointer">
+              ⚙️ Administrar Enlaces
+            </button>
+            <button onclick="closePlayerModal()"
+              class="w-9 h-9 rounded-full bg-white/10 hover:bg-red-500/80 text-white font-bold flex items-center justify-center transition cursor-pointer">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-black aspect-video w-full relative" id="videoContainer"></div>
+
+        <div class="px-5 py-3 bg-[#0e1119] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs text-gray-400">Reproduciendo ahora:</p>
+            <p id="currentEpisodeLabel" class="text-sm font-bold text-white">Selecciona un enlace</p>
+          </div>
+          <span id="playerFormatBadge" class="text-[11px] bg-white/10 text-gray-300 px-2.5 py-1 rounded-md font-mono"></span>
+        </div>
+
+        <div id="manageEpisodesPanel" class="hidden p-5 bg-[#181d2b] border-b border-white/10 space-y-3">
+          <h4 class="text-sm font-bold text-orange-400">Agregar enlace o playlist a este título</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="newEpTitle" type="text" placeholder="Nombre del enlace o parte"
+              class="bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
+            <input id="newEpUrl" type="text" placeholder="URL de YouTube, Playlist, .m3u8 o .mp4"
+              class="sm:col-span-2 bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
+          </div>
+          <div class="flex justify-end">
+            <button onclick="addEpisodeToCurrentSeries()"
+              class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs font-bold px-4 py-2 rounded-lg transition cursor-pointer">
+              Guardar Enlace
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5">
+          <h4 class="text-sm font-bold text-gray-300 mb-3">Enlaces disponibles (<span id="episodeCount">0</span>)</h4>
+          <div id="episodeList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO TÍTULO -->
+  <div id="addSeriesModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131722] border border-white/10 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Agregar Película o Serie Completa</h3>
+        <button onclick="closeAddSeriesModal()" class="text-gray-400 hover:text-white text-lg cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Título</label>
+          <input id="seriesTitleInput" type="text" placeholder="Ej: Nombre de la película o serie"
+            class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Categoría</label>
+          <select id="seriesCategoryInput"
+            class="w-full bg-[#0e1119] border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]">
+            <option value="Películas Completas">Películas Completas</option>
+            <option value="Animación">Animación</option>
+            <option value="Series y Canales">Series y Canales</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">URL de Portada (Opcional)</label>
+          <input id="seriesCoverInput" type="text" placeholder="https://..."
+            class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Enlace completo (Video o Playlist)</label>
+          <input id="seriesFirstEpInput" type="text" placeholder="https://www.youtube.com/watch?v=..."
+            class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAddSeriesModal()" class="px-4 py-2 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">Cancelar</button>
+        <button onclick="saveNewSeries()" class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs font-bold px-5 py-2 rounded-lg cursor-pointer">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-gray-500">
+    STREAMSV PWA — Catálogo de Enlaces Completos
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'streamsv_catalog_pwa_v1';
+
+    const defaultCatalog = [
+      {
+        id: 'a-dos-metros-de-ti-1m',
+        title: 'A Dos Metros de Ti (1M Vistas)',
+        category: 'Películas Completas',
+        badge: '1M Vistas',
+        cover: 'https://i.ytimg.com/vi/aAEOAbADcXI/hqdefault.jpg',
+        episodes: [
+          { title: 'A Dos Metros de Ti — Película Completa Doblada (1M)', url: 'https://www.youtube.com/watch?v=aAEOAbADcXI' }
+        ]
+      },
+      {
+        id: 'el-libro-de-la-vida',
+        title: 'El Libro de la Vida (2014)',
+        category: 'Animación',
+        badge: 'Película Completa',
+        cover: 'https://i.ytimg.com/vi/R4jHgZGISHE/hqdefault.jpg',
+        episodes: [
+          { title: 'El Libro de la Vida (2014) — Español', url: 'https://www.youtube.com/watch?v=R4jHgZGISHE' }
+        ]
+      },
+      {
+        id: 'bilal-animacion',
+        title: 'Bilal: La Película de Animación Épica',
+        category: 'Animación',
+        badge: 'Película Completa',
+        cover: 'https://i.ytimg.com/vi/OBn5MHLfa94/hqdefault.jpg',
+        episodes: [
+          { title: 'Bilal — Película Completa en Español', url: 'https://www.youtube.com/watch?v=OBn5MHLfa94' }
+        ]
+      },
+      {
+        id: 'cien-peliculas-animadas',
+        title: '100 Películas de Dibujos Animados en Español',
+        category: 'Animación',
+        badge: 'Playlist • 98 Videos',
+        cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+        episodes: [
+          { title: 'Lista de Películas Animadas en Español (videoXIAN)', url: 'https://www.youtube.com/playlist?list=PLNq2eaZvd5PumPjmilxrHpS0hrCZJQxZ5&app=desktop' }
+        ]
+      },
+      {
+        id: 'series-espanol-completas',
+        title: 'Series en Español Completas',
+        category: 'Series y Canales',
+        badge: 'Canal YouTube',
+        cover: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',
+        episodes: [
+          { title: 'Canal Series en Español Completas', url: 'https://www.youtube.com/@SeriesEnEspa%C3%B1olCompletas/videos' }
+        ]
+      },
+      {
+        id: 'cipitio-sv-completo',
+        title: 'Las Aventuras del Cipitío',
+        category: 'Series y Canales',
+        badge: 'Canal 10 Oficial',
+        cover: 'https://i.ytimg.com/vi/yqaebnhfE-E/hqdefault.jpg',
+        episodes: [
+          { title: 'EP 1 - El Encuentro (Parte 1)', url: 'https://www.youtube.com/watch?v=yqaebnhfE-E' },
+          { title: 'EP 2 - El Encuentro (Parte 2)', url: 'https://www.youtube.com/watch?v=e7rtXRMG9mk' },
+          { title: 'EP 3 - La Misión', url: 'https://www.youtube.com/watch?v=6hTO_S0my5Y' },
+          { title: 'EP 4 - Hermano Tiltik', url: 'https://www.youtube.com/watch?v=j9wj0qxaWyM' },
+          { title: 'EP 6 - Los Perros del Río', url: 'https://www.youtube.com/watch?v=exbKe92NESg' },
+          { title: 'EP 8 - Los Guardianes', url: 'https://www.youtube.com/watch?v=LkbQ9ldPHvg' }
+        ]
+      }
+    ];
+
+    let catalog = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultCatalog);
+    let activeCategory = 'Todos';
+    let currentSeriesId = null;
+    let hlsInstance = null;
+    let deferredPrompt = null;
+
+    const categories = ['Todos', 'Películas Completas', 'Animación', 'Series y Canales'];
+
+    function saveCatalog() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+    }
+
+    function restoreDefaultCatalog() {
+      catalog = structuredClone(defaultCatalog);
+      saveCatalog();
+      renderCategories();
+      renderCatalog();
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = categories.map(cat => {
+        const isActive = activeCategory === cat;
+        return `
+          <button onclick="selectCategory('${cat}')"
+            class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              isActive
+                ? 'bg-[#f47521] text-white shadow-md shadow-orange-500/25'
+                : 'bg-white/5 text-gray-300 hover:bg-white/10'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Catálogo Completo' : cat;
+      renderCategories();
+      renderCatalog();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      selectCategory('Todos');
+    }
+
+    function renderCatalog() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = catalog.filter(item => {
+        const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
+        const matchQuery = item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById('resultsCount').textContent = `${filtered.length} título(s)`;
+      const grid = document.getElementById('catalogGrid');
+
+      grid.innerHTML = filtered.map(series => {
+        const epCount = series.episodes.length;
+        return `
+          <div onclick="openPlayerModal('${series.id}')"
+            class="group bg-[#131722] border border-white/10 rounded-2xl overflow-hidden cursor-pointer card-hover flex flex-col">
+            <div class="relative aspect-[3/4] bg-gray-900 overflow-hidden">
+              <img src="${series.cover}" alt="${series.title}"
+                onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0b0d12] via-transparent to-transparent opacity-90"></div>
+              <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-[10px] font-bold px-2.5 py-1 rounded-md text-orange-400 border border-white/10">
+                ${series.badge}
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 bg-[#f47521] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                ${epCount} ${epCount === 1 ? 'enlace' : 'enlaces'}
+              </span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between">
+              <div>
+                <p class="text-[11px] text-gray-400 font-medium">${series.category}</p>
+                <h3 class="text-sm font-bold text-white group-hover:text-[#f47521] transition line-clamp-2 mt-0.5">${series.title}</h3>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function parseYouTubeUrl(url) {
+      const listMatch = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+      const vidMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (listMatch && !vidMatch) {
+        return { type: 'playlist', listId: listMatch[1] };
+      }
+      if (vidMatch) {
+        return { type: 'video', videoId: vidMatch[1], listId: listMatch ? listMatch[1] : null };
+      }
+      return null;
+    }
+
+    function playVideoUrl(url, title) {
+      const container = document.getElementById('videoContainer');
+      const label = document.getElementById('currentEpisodeLabel');
+      const badge = document.getElementById('playerFormatBadge');
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      label.textContent = title;
+      const yt = parseYouTubeUrl(url);
+
+      if (yt) {
+        if (yt.type === 'playlist') {
+          badge.textContent = 'YOUTUBE PLAYLIST';
+          container.innerHTML = `
+            <iframe class="w-full h-full"
+              src="https://www.youtube.com/embed/videoseries?list=${yt.listId}&autoplay=1"
+              title="${title}" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          `;
+        } else {
+          badge.textContent = yt.listId ? 'YOUTUBE VIDEO + LISTA' : 'YOUTUBE EMBED';
+          const listParam = yt.listId ? `&list=${yt.listId}` : '';
+          container.innerHTML = `
+            <iframe class="w-full h-full"
+              src="https://www.youtube.com/embed/${yt.videoId}?autoplay=1&rel=0${listParam}"
+              title="${title}" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          `;
+        }
+      } else if (url.includes('.m3u8')) {
+        badge.textContent = 'HLS STREAM (.m3u8)';
+        container.innerHTML = `<video id="html5Player" class="w-full h-full" controls autoplay></video>`;
+        const video = document.getElementById('html5Player');
+        if (Hls.isSupported()) {
+          hlsInstance = new Hls();
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(video);
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = url;
+        }
+      } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+        badge.textContent = 'VIDEO DIRECTO';
+        container.innerHTML = `<video class="w-full h-full" src="${url}" controls autoplay></video>`;
+      } else {
+        badge.textContent = 'ENLACE EXTERNO';
+        container.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center text-center p-6 space-y-3 bg-[#0c0f17]">
+            <p class="text-xs text-gray-400 max-w-md">Este enlace abre un canal o lista externa en una pestaña nueva.</p>
+            <a href="${url}" target="_blank" rel="noopener noreferrer"
+              class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs font-bold px-4 py-2 rounded-full transition">
+              Abrir enlace en nueva pestaña ↗
+            </a>
+          </div>
+        `;
+      }
+    }
+
+    function openPlayerModal(seriesId) {
+      currentSeriesId = seriesId;
+      const series = catalog.find(s => s.id === seriesId);
+      if (!series || series.episodes.length === 0) return;
+
+      document.getElementById('modalCategory').textContent = series.category;
+      document.getElementById('modalTitle').textContent = series.title;
+      document.getElementById('manageEpisodesPanel').classList.add('hidden');
+      renderEpisodeList(series);
+      playVideoUrl(series.episodes[0].url, series.episodes[0].title);
+      document.getElementById('playerModal').classList.remove('hidden');
+    }
+
+    function renderEpisodeList(series) {
+      document.getElementById('episodeCount').textContent = series.episodes.length;
+      const list = document.getElementById('episodeList');
+      list.innerHTML = series.episodes.map((ep, idx) => `
+        <div class="flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-3 py-2.5 transition">
+          <button onclick="playVideoUrl('${ep.url.replace(/'/g, "\\'")}', '${ep.title.replace(/'/g, "\\'")}')"
+            class="text-left text-xs font-semibold text-white hover:text-[#f47521] flex-1 truncate pr-2 cursor-pointer">
+            ▶ ${ep.title}
+          </button>
+          <button onclick="deleteEpisode(${idx})" title="Eliminar enlace"
+            class="text-gray-500 hover:text-red-400 text-xs px-1.5 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleManageEpisodes() {
+      document.getElementById('manageEpisodesPanel').classList.toggle('hidden');
+    }
+
+    function addEpisodeToCurrentSeries() {
+      const title = document.getElementById('newEpTitle').value.trim();
+      const url = document.getElementById('newEpUrl').value.trim();
+      if (!title || !url) return;
+
+      const series = catalog.find(s => s.id === currentSeriesId);
+      if (!series) return;
+
+      series.episodes.push({ title, url });
+      saveCatalog();
+      document.getElementById('newEpTitle').value = '';
+      document.getElementById('newEpUrl').value = '';
+      renderEpisodeList(series);
+      renderCatalog();
+      playVideoUrl(url, title);
+    }
+
+    function deleteEpisode(index) {
+      const series = catalog.find(s => s.id === currentSeriesId);
+      if (!series) return;
+      series.episodes.splice(index, 1);
+      if (series.episodes.length === 0) {
+        catalog = catalog.filter(s => s.id !== currentSeriesId);
+        saveCatalog();
+        closePlayerModal();
+        renderCatalog();
+        return;
+      }
+      saveCatalog();
+      renderEpisodeList(series);
+      renderCatalog();
+    }
+
+    function closePlayerModal() {
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      document.getElementById('videoContainer').innerHTML = '';
+      document.getElementById('playerModal').classList.add('hidden');
+    }
+
+    function openAddSeriesModal() {
+      document.getElementById('addSeriesModal').classList.remove('hidden');
+    }
+
+    function closeAddSeriesModal() {
+      document.getElementById('addSeriesModal').classList.add('hidden');
+    }
+
+    function saveNewSeries() {
+      const title = document.getElementById('seriesTitleInput').value.trim();
+      const category = document.getElementById('seriesCategoryInput').value;
+      const cover = document.getElementById('seriesCoverInput').value.trim() ||
+        'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80';
+      const firstEpUrl = document.getElementById('seriesFirstEpInput').value.trim();
+
+      if (!title || !firstEpUrl) return;
+
+      const newSeries = {
+        id: 'custom-' + Date.now(),
+        title,
+        category,
+        badge: 'Completo',
+        cover,
+        episodes: [{ title, url: firstEpUrl }]
+      };
+
+      catalog.unshift(newSeries);
+      saveCatalog();
+      renderCatalog();
+      closeAddSeriesModal();
+
+      document.getElementById('seriesTitleInput').value = '';
+      document.getElementById('seriesCoverInput').value = '';
+      document.getElementById('seriesFirstEpInput').value = '';
+    }
+
+    // PWA Manifest & Service Worker
+    const manifestData = {
+      name: 'STREAMSV',
+      short_name: 'STREAMSV',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#0b0d12',
+      theme_color: '#f47521',
+      icons: [
+        {
+          src: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#f47521"/><path fill="#fff" d="M32 10C19.85 10 10 19.85 10 32s9.85 22 22 22c8.3 0 15.53-4.6 19.25-11.4-2.88 2.6-6.7 4.18-10.9 4.18-8.98 0-16.25-7.27-16.25-16.25 0-7.57 5.17-13.93 12.18-15.74A22.1 22.1 0 0 0 32 10z"/><polygon fill="#fff" points="34,24 47,32 34,40"/></svg>'),
+          sizes: '192x192',
+          type: 'image/svg+xml'
+        }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      const swCode = `
+        const CACHE = 'streamsv-pwa-v1';
+        self.addEventListener('install', e => {
+          e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+        });
+        self.addEventListener('fetch', e => {
+          e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installPwaBtn').classList.remove('hidden');
+    });
+
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById('installPwaBtn').classList.add('hidden');
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderCatalog);
+
+    renderCategories();
+    renderCatalog();
+  </script>
+</body>
+</html>
