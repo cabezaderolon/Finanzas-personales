@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f47521" />
-  <title>STREAMSV PWA — Selector de Lista</title>
+  <title>STREAMSV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -43,25 +43,17 @@
       <!-- BUSCADOR -->
       <div class="flex-1 max-w-md">
         <div class="relative">
-          <input id="searchInput" type="text" placeholder="Buscar película o serie..."
+          <input id="searchInput" type="text" placeholder="Buscar..."
             class="w-full bg-white/5 border border-white/10 rounded-full py-2 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#f47521] transition" />
           <span class="absolute right-3.5 top-2.5 text-gray-400 text-sm">🔍</span>
         </div>
       </div>
 
-      <!-- ACCIONES -->
-      <div class="flex items-center gap-2.5">
+      <!-- INSTALAR PWA -->
+      <div class="flex items-center gap-2">
         <button id="installPwaBtn" onclick="installPWA()"
           class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition cursor-pointer">
           Instalar App
-        </button>
-        <button onclick="openAddSeriesModal()"
-          class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg shadow-orange-500/20 transition cursor-pointer">
-          + Agregar Título
-        </button>
-        <button onclick="restoreDefaultCatalog()" title="Restaurar catálogo"
-          class="bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-xs font-semibold px-3 py-2 rounded-full transition cursor-pointer">
-          Restaurar
         </button>
       </div>
     </div>
@@ -70,34 +62,21 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 flex items-center gap-2 overflow-x-auto scrollbar-hide" id="categoryBar"></div>
   </header>
 
-  <!-- AVISO DE NAVEGADOR Y REPRODUCCIÓN -->
-  <div class="bg-amber-500/10 border-b border-amber-400/20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
-      <span>
-        <strong>Aviso:</strong> Una página web no puede forzar que un enlace abra directo en Brave en el dispositivo de otra persona. Para bloquear anuncios en enlaces externos, abre el sitio en <strong>Brave</strong> con <strong>Brave Shields</strong> activo.
-      </span>
-      <span class="text-amber-300/80 font-mono">Selector de lista</span>
+  <!-- AVISO PARA EL PÚBLICO -->
+  <div class="bg-[#f47521]/15 border-b border-[#f47521]/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 text-xs sm:text-sm text-orange-100">
+      Para tener una mejor experiencia sin anuncios te recomendamos usar
+      <a href="https://brave.com/download/" target="_blank" rel="noopener noreferrer"
+        class="font-extrabold underline text-[#ff9a52] hover:text-white transition">
+        Brave
+      </a>.
     </div>
   </div>
-
-  <!-- HERO -->
-  <section class="relative overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#131722] via-[#1c1324] to-[#0b0d12]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <div class="max-w-2xl space-y-2">
-        <span class="inline-block bg-[#f47521]/20 text-[#ff944d] border border-[#f47521]/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-          Reproductor con Selección de Lista
-        </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-          Escoge un título o cambia de posición dentro de una lista de YouTube.
-        </h1>
-      </div>
-    </div>
-  </section>
 
   <!-- CATÁLOGO -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex items-center justify-between mb-6">
-      <h2 id="sectionTitle" class="text-lg sm:text-xl font-bold text-white">Catálogo</h2>
+      <h1 id="sectionTitle" class="text-xl sm:text-2xl font-extrabold text-white">Todo el Catálogo</h1>
       <span id="resultsCount" class="text-xs text-gray-400"></span>
     </div>
 
@@ -112,209 +91,265 @@
         <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
           <div>
             <span id="modalCategory" class="text-[11px] font-bold uppercase tracking-wider text-[#f47521]"></span>
-            <h3 id="modalTitle" class="text-lg sm:text-xl font-extrabold text-white"></h3>
+            <h2 id="modalTitle" class="text-lg sm:text-xl font-extrabold text-white"></h2>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="toggleManageEpisodes()"
-              class="bg-white/10 hover:bg-white/20 text-xs font-semibold px-3 py-1.5 rounded-lg text-white transition cursor-pointer">
-              ⚙️ Administrar Enlaces
-            </button>
-            <button onclick="closePlayerModal()"
-              class="w-9 h-9 rounded-full bg-white/10 hover:bg-red-500/80 text-white font-bold flex items-center justify-center transition cursor-pointer">
-              ✕
-            </button>
-          </div>
+          <button onclick="closePlayerModal()"
+            class="w-9 h-9 rounded-full bg-white/10 hover:bg-red-500/80 text-white font-bold flex items-center justify-center transition cursor-pointer">
+            ✕
+          </button>
         </div>
 
         <div class="bg-black aspect-video w-full relative" id="videoContainer"></div>
 
-        <!-- SELECTOR DE POSICIÓN PARA PLAYLISTS -->
-        <div id="playlistSelectorBar" class="hidden px-5 py-3 bg-[#161b29] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <label for="playlistIndexSelect" class="text-xs font-bold text-orange-400">Elegir video de la lista (posición):</label>
-            <select id="playlistIndexSelect" onchange="jumpToPlaylistIndex(this.value)"
-              class="bg-[#0b0d12] border border-white/15 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#f47521]">
-            </select>
-          </div>
-          <p class="text-[11px] text-gray-400">
-            También puedes usar el menú de lista dentro del reproductor de YouTube si el video permite inserción.
-          </p>
+        <div class="px-5 py-3 bg-[#0e1119] border-t border-white/10">
+          <p id="currentEpisodeLabel" class="text-sm font-bold text-white"></p>
         </div>
 
-        <div class="px-5 py-3 bg-[#0e1119] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-xs text-gray-400">Reproduciendo ahora:</p>
-            <p id="currentEpisodeLabel" class="text-sm font-bold text-white">Selecciona un enlace</p>
-          </div>
-          <span id="playerFormatBadge" class="text-[11px] bg-white/10 text-gray-300 px-2.5 py-1 rounded-md font-mono"></span>
-        </div>
-
-        <div id="manageEpisodesPanel" class="hidden p-5 bg-[#181d2b] border-b border-white/10 space-y-3">
-          <h4 class="text-sm font-bold text-orange-400">Agregar enlace a este título</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="newEpTitle" type="text" placeholder="Nombre del enlace"
-              class="bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
-            <input id="newEpUrl" type="text" placeholder="URL de YouTube, Playlist, .mp4 o .m3u8"
-              class="sm:col-span-2 bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
-          </div>
-          <div class="flex justify-end">
-            <button onclick="addEpisodeToCurrentSeries()"
-              class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs font-bold px-4 py-2 rounded-lg transition cursor-pointer">
-              Guardar Enlace
-            </button>
-          </div>
-        </div>
-
-        <div class="p-5">
-          <h4 class="text-sm font-bold text-gray-300 mb-3">Enlaces guardados (<span id="episodeCount">0</span>)</h4>
-          <div id="episodeList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL NUEVO TÍTULO -->
-  <div id="addSeriesModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131722] border border-white/10 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-white">Agregar Título</h3>
-        <button onclick="closeAddSeriesModal()" class="text-gray-400 hover:text-white text-lg cursor-pointer">✕</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Título</label>
-          <input id="seriesTitleInput" type="text" placeholder="Nombre de la película o serie"
-            class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
-        </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Categoría</label>
-          <select id="seriesCategoryInput"
-            class="w-full bg-[#0e1119] border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]">
-            <option value="Animación">Animación</option>
-            <option value="Películas">Películas</option>
-            <option value="Series">Series</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">URL de Portada (Opcional)</label>
-          <input id="seriesCoverInput" type="text" placeholder="https://..."
-            class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
-        </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Enlace (Video individual o Playlist)</label>
-          <input id="seriesFirstEpInput" type="text" placeholder="https://www.youtube.com/watch?v=..."
-            class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeAddSeriesModal()" class="px-4 py-2 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">Cancelar</button>
-        <button onclick="saveNewSeries()" class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs font-bold px-5 py-2 rounded-lg cursor-pointer">Crear</button>
       </div>
     </div>
   </div>
 
   <!-- FOOTER -->
   <footer class="border-t border-white/10 py-6 text-center text-xs text-gray-500">
-    STREAMSV PWA — Reproductor con Selector de Lista
+    STREAMSV
   </footer>
 
   <script>
-    const STORAGE_KEY = 'streamsv_catalog_v7';
-
     const defaultCatalog = [
+      // PRINCESAS
       {
-        id: 'lista-animacion-es',
-        title: '100 Películas de Dibujos Animados en Español',
-        category: 'Animación',
-        badge: 'Lista • 98 videos',
-        cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
-        episodes: [
-          { title: 'Lista Completa en Español (videoXIAN)', url: 'https://www.youtube.com/playlist?list=PLNq2eaZvd5PumPjmilxrHpS0hrCZJQxZ5&app=desktop' }
-        ]
+        id: 'barbie-escuela-de-princesas',
+        title: 'Barbie: Escuela de Princesas',
+        category: 'Princesas',
+        badge: 'Princesas',
+        cover: 'https://i.ytimg.com/vi/4_8cYTt7D-4/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=4_8cYTt7D-4'
       },
       {
-        id: 'a-dos-metros-de-ti-1m',
-        title: 'A Dos Metros de Ti (1M Vistas)',
-        category: 'Películas',
-        badge: '1M Vistas',
-        cover: 'https://i.ytimg.com/vi/aAEOAbADcXI/hqdefault.jpg',
-        episodes: [
-          { title: 'A Dos Metros de Ti — Película Completa Doblada', url: 'https://www.youtube.com/watch?v=aAEOAbADcXI' }
-        ]
+        id: 'barbie-12-princesas-bailarinas',
+        title: 'Barbie en las 12 Princesas Bailarinas',
+        category: 'Princesas',
+        badge: 'Princesas',
+        cover: 'https://i.ytimg.com/vi/4_8cYTt7D-4/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=4_8cYTt7D-4'
+      },
+      {
+        id: 'aventuras-de-princesas',
+        title: 'Aventuras de Princesas',
+        category: 'Princesas',
+        badge: 'Princesas',
+        cover: 'https://i.ytimg.com/vi/TFInKP2HHsk/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=TFInKP2HHsk'
+      },
+      {
+        id: 'princesa-y-pony-prohibido',
+        title: 'La Princesa y el Pony Prohibido',
+        category: 'Princesas',
+        badge: 'Princesas',
+        cover: 'https://i.ytimg.com/vi/Dhn0MS_qu9o/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=Dhn0MS_qu9o'
+      },
+
+      // ANIMADAS
+      {
+        id: 'valiente-2012',
+        title: 'Valiente (2012)',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://i.ytimg.com/vi/z56YXLmgAb8/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=z56YXLmgAb8'
+      },
+      {
+        id: 'arthur-y-los-minimoys',
+        title: 'Arthur y los Minimoys',
+        category: 'Animadas',
+        badge: 'Rocket Películas',
+        cover: 'https://i.ytimg.com/vi/-jQqy5g2Qm0/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=-jQqy5g2Qm0'
       },
       {
         id: 'el-libro-de-la-vida',
         title: 'El Libro de la Vida (2014)',
-        category: 'Animación',
-        badge: 'Película',
+        category: 'Animadas',
+        badge: 'Animación',
         cover: 'https://i.ytimg.com/vi/R4jHgZGISHE/hqdefault.jpg',
-        episodes: [
-          { title: 'El Libro de la Vida (2014) — Español', url: 'https://www.youtube.com/watch?v=R4jHgZGISHE' }
-        ]
+        url: 'https://www.youtube.com/watch?v=R4jHgZGISHE'
       },
       {
-        id: 'bilal-animacion',
-        title: 'Bilal: La Película de Animación Épica',
-        category: 'Animación',
-        badge: 'Película',
+        id: 'bilal-animada',
+        title: 'Bilal',
+        category: 'Animadas',
+        badge: 'Animación',
         cover: 'https://i.ytimg.com/vi/OBn5MHLfa94/hqdefault.jpg',
-        episodes: [
-          { title: 'Bilal — Película Completa en Español', url: 'https://www.youtube.com/watch?v=OBn5MHLfa94' }
-        ]
+        url: 'https://www.youtube.com/watch?v=OBn5MHLfa94'
       },
       {
-        id: 'cipitio-ep1',
-        title: 'Las Aventuras del Cipitío — EP 1',
-        category: 'Series',
-        badge: 'Canal 10 SV',
-        cover: 'https://i.ytimg.com/vi/yqaebnhfE-E/hqdefault.jpg',
-        episodes: [
-          { title: 'EP 1 - El Encuentro (Parte 1)', url: 'https://www.youtube.com/watch?v=yqaebnhfE-E' }
-        ]
+        id: 'ozzy-animada',
+        title: 'Ozzy',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://i.ytimg.com/vi/H_KR9TgdtMk/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=H_KR9TgdtMk'
       },
       {
-        id: 'cipitio-ep2',
-        title: 'Las Aventuras del Cipitío — EP 2',
-        category: 'Series',
-        badge: 'Canal 10 SV',
-        cover: 'https://i.ytimg.com/vi/e7rtXRMG9mk/hqdefault.jpg',
-        episodes: [
-          { title: 'EP 2 - El Encuentro (Parte 2)', url: 'https://www.youtube.com/watch?v=e7rtXRMG9mk' }
-        ]
+        id: 'barbie-magia-de-pegaso',
+        title: 'Barbie y La Magia de Pegaso',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://i.ytimg.com/vi/in7HFmjQZF8/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=in7HFmjQZF8'
       },
       {
-        id: 'cipitio-ep3',
-        title: 'Las Aventuras del Cipitío — EP 3',
-        category: 'Series',
-        badge: 'Canal 10 SV',
-        cover: 'https://i.ytimg.com/vi/6hTO_S0my5Y/hqdefault.jpg',
-        episodes: [
-          { title: 'EP 3 - La Misión', url: 'https://www.youtube.com/watch?v=6hTO_S0my5Y' }
-        ]
+        id: 'barbie-big-city-big-dreams',
+        title: 'Barbie: Big City, Big Dreams',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://i.ytimg.com/vi/3xf8zI5smJM/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=3xf8zI5smJM'
+      },
+      {
+        id: 'la-era-de-hielo-4',
+        title: 'La Era de Hielo 4',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://i.ytimg.com/vi/iY5VbPSMun8/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=iY5VbPSMun8'
+      },
+
+      // ACCIÓN & AVENTURA
+      {
+        id: 'cubo-cero-rocket',
+        title: 'Cubo Cero',
+        category: 'Acción & Aventura',
+        badge: 'Rocket Películas',
+        cover: 'https://i.ytimg.com/vi/s6jFSNsRT9Y/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=s6jFSNsRT9Y'
+      },
+      {
+        id: 'persecucion-implacable-rocket',
+        title: 'Un Viaje sin Salida | Persecución Implacable',
+        category: 'Acción & Aventura',
+        badge: 'Rocket Películas',
+        cover: 'https://i.ytimg.com/vi/_GGCB14r_wM/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=_GGCB14r_wM'
+      },
+      {
+        id: 'impacto-mortal-rocket',
+        title: 'Un Vuelo Fuera de Control | Impacto Mortal',
+        category: 'Acción & Aventura',
+        badge: 'Rocket Películas',
+        cover: 'https://i.ytimg.com/vi/13yBwol3JUY/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=13yBwol3JUY'
+      },
+      {
+        id: 'ecos-de-balas',
+        title: 'Ecos de Balas',
+        category: 'Acción & Aventura',
+        badge: 'Acción',
+        cover: 'https://i.ytimg.com/vi/FZsIQl8kWbI/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=FZsIQl8kWbI'
+      },
+      {
+        id: 'dos-veintidos-222',
+        title: '2:22',
+        category: 'Acción & Aventura',
+        badge: 'Acción',
+        cover: 'https://i.ytimg.com/vi/OX0kRtUNmIs/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=OX0kRtUNmIs'
+      },
+      {
+        id: 'despertar-de-aventuras',
+        title: 'Despertar de Aventuras',
+        category: 'Acción & Aventura',
+        badge: 'Aventura',
+        cover: 'https://i.ytimg.com/vi/eTEjbLn9jBw/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=eTEjbLn9jBw'
+      },
+      {
+        id: 'unexpected-getaway',
+        title: 'Unexpected Getaway',
+        category: 'Acción & Aventura',
+        badge: 'Aventura',
+        cover: 'https://i.ytimg.com/vi/vmdY39-633g/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=vmdY39-633g'
+      },
+
+      // ROMÁNTICAS
+      {
+        id: 'a-dos-metros-de-ti',
+        title: 'A Dos Metros de Ti',
+        category: 'Románticas',
+        badge: 'Romance',
+        cover: 'https://i.ytimg.com/vi/aAEOAbADcXI/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=aAEOAbADcXI'
+      },
+      {
+        id: 'un-paraiso-real',
+        title: 'Un Paraíso Real',
+        category: 'Románticas',
+        badge: 'Romance',
+        cover: 'https://i.ytimg.com/vi/RJJ1OElsBUc/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=RJJ1OElsBUc'
+      },
+      {
+        id: 'un-paraiso-real-2',
+        title: 'Un Paraíso Real 2',
+        category: 'Románticas',
+        badge: 'Romance',
+        cover: 'https://i.ytimg.com/vi/RJJ1OElsBUc/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=RJJ1OElsBUc'
+      },
+      {
+        id: 'me-vuelves-loca',
+        title: 'Me Vuelves Loca',
+        category: 'Románticas',
+        badge: 'Romance',
+        cover: 'https://i.ytimg.com/vi/wZnwigveQv8/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=wZnwigveQv8'
+      },
+
+      // GUERRA
+      {
+        id: 'trampa-de-guerra',
+        title: 'Trampa de Guerra',
+        category: 'Guerra',
+        badge: 'Guerra',
+        cover: 'https://i.ytimg.com/vi/Jqh0iWCOfis/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=Jqh0iWCOfis'
+      },
+      {
+        id: 'guerra-del-pacifico-2',
+        title: 'La Guerra del Pacífico 2',
+        category: 'Guerra',
+        badge: 'Guerra',
+        cover: 'https://i.ytimg.com/vi/TkStLhyXSAc/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=TkStLhyXSAc'
+      },
+      {
+        id: 'vietnam-prisionero-de-guerra',
+        title: 'Vietnam, Prisionero de Guerra',
+        category: 'Guerra',
+        badge: 'Guerra',
+        cover: 'https://i.ytimg.com/vi/mYqS5JY6u5I/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=mYqS5JY6u5I'
+      },
+
+      // SUPERHÉROES
+      {
+        id: 'superheroes-la-pelicula',
+        title: 'Superhéroes: La Película',
+        category: 'Superhéroes',
+        badge: 'Superhéroes',
+        cover: 'https://i.ytimg.com/vi/ooEQE4prcTo/hqdefault.jpg',
+        url: 'https://www.youtube.com/watch?v=ooEQE4prcTo'
       }
     ];
 
-    let catalog = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultCatalog);
     let activeCategory = 'Todos';
-    let currentSeriesId = null;
-    let currentActivePlaylistId = null;
-    let currentActiveTitle = '';
     let hlsInstance = null;
     let deferredPrompt = null;
 
-    const categories = ['Todos', 'Animación', 'Películas', 'Series'];
-
-    function saveCatalog() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
-    }
-
-    function restoreDefaultCatalog() {
-      catalog = structuredClone(defaultCatalog);
-      saveCatalog();
-      renderCategories();
-      renderCatalog();
-    }
+    const categories = ['Todos', 'Princesas', 'Animadas', 'Acción & Aventura', 'Románticas', 'Guerra', 'Superhéroes'];
 
     function renderCategories() {
       const bar = document.getElementById('categoryBar');
@@ -335,7 +370,7 @@
 
     function selectCategory(cat) {
       activeCategory = cat;
-      document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Catálogo' : cat;
+      document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Todo el Catálogo' : cat;
       renderCategories();
       renderCatalog();
     }
@@ -347,215 +382,85 @@
 
     function renderCatalog() {
       const query = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = catalog.filter(item => {
+      const filtered = defaultCatalog.filter(item => {
         const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
         const matchQuery = item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
         return matchCat && matchQuery;
       });
 
-      document.getElementById('resultsCount').textContent = `${filtered.length} título(s)`;
+      document.getElementById('resultsCount').textContent = `${filtered.length} película(s)`;
       const grid = document.getElementById('catalogGrid');
 
-      grid.innerHTML = filtered.map(series => {
-        return `
-          <div onclick="openPlayerModal('${series.id}')"
-            class="group bg-[#131722] border border-white/10 rounded-2xl overflow-hidden cursor-pointer card-hover flex flex-col">
-            <div class="relative aspect-[3/4] bg-gray-900 overflow-hidden">
-              <img src="${series.cover}" alt="${series.title}"
-                onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0b0d12] via-transparent to-transparent opacity-90"></div>
-              <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-[10px] font-bold px-2.5 py-1 rounded-md text-orange-400 border border-white/10">
-                ${series.badge}
-              </span>
-              <span class="absolute bottom-2.5 right-2.5 bg-[#f47521] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
-                Ver título
-              </span>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col justify-between">
-              <div>
-                <p class="text-[11px] text-gray-400 font-medium">${series.category}</p>
-                <h3 class="text-sm font-bold text-white group-hover:text-[#f47521] transition line-clamp-2 mt-0.5">${series.title}</h3>
-              </div>
+      grid.innerHTML = filtered.map(item => `
+        <div onclick="openPlayerModal('${item.id}')"
+          class="group bg-[#131722] border border-white/10 rounded-2xl overflow-hidden cursor-pointer card-hover flex flex-col">
+          <div class="relative aspect-[3/4] bg-gray-900 overflow-hidden">
+            <img src="${item.cover}" alt="${item.title}"
+              onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0d12] via-transparent to-transparent opacity-90"></div>
+            <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-[10px] font-bold px-2.5 py-1 rounded-md text-orange-400 border border-white/10">
+              ${item.badge}
+            </span>
+            <span class="absolute bottom-2.5 right-2.5 bg-[#f47521] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+              Reproducir
+            </span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] text-gray-400 font-medium">${item.category}</p>
+              <h3 class="text-sm font-bold text-white group-hover:text-[#f47521] transition line-clamp-2 mt-0.5">${item.title}</h3>
             </div>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
     }
 
-    function parseYouTubeUrl(url) {
-      const listMatch = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-      const vidMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (listMatch && !vidMatch) {
-        return { type: 'playlist', listId: listMatch[1] };
-      }
-      if (vidMatch) {
-        return { type: 'video', videoId: vidMatch[1], listId: listMatch ? listMatch[1] : null };
-      }
-      return null;
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
     }
 
-    function populatePlaylistSelector(listId, selectedIndex = 0) {
-      const bar = document.getElementById('playlistSelectorBar');
-      const select = document.getElementById('playlistIndexSelect');
-      select.innerHTML = '';
-      for (let i = 0; i < 98; i++) {
-        const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = `Video #${i + 1} (índice ${i})`;
-        if (i === Number(selectedIndex)) opt.selected = true;
-        select.appendChild(opt);
-      }
-      bar.classList.remove('hidden');
-    }
-
-    function jumpToPlaylistIndex(index) {
-      if (!currentActivePlaylistId) return;
-      const idx = Number(index);
-      const container = document.getElementById('videoContainer');
-      document.getElementById('currentEpisodeLabel').textContent = `${currentActiveTitle} — Posición #${idx + 1}`;
-      container.innerHTML = `
-        <iframe class="w-full h-full"
-          src="https://www.youtube.com/embed?listType=playlist&list=${currentActivePlaylistId}&index=${idx}&autoplay=1"
-          title="${currentActiveTitle}" frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen></iframe>
-      `;
-    }
-
-    function playVideoUrl(url, title) {
-      const container = document.getElementById('videoContainer');
-      const label = document.getElementById('currentEpisodeLabel');
-      const badge = document.getElementById('playerFormatBadge');
-      const playlistBar = document.getElementById('playlistSelectorBar');
+    function openPlayerModal(itemId) {
+      const item = defaultCatalog.find(s => s.id === itemId);
+      if (!item) return;
 
       if (hlsInstance) {
         hlsInstance.destroy();
         hlsInstance = null;
       }
 
-      currentActivePlaylistId = null;
-      currentActiveTitle = title;
-      playlistBar.classList.add('hidden');
-      label.textContent = title;
+      document.getElementById('modalCategory').textContent = item.category;
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('currentEpisodeLabel').textContent = item.title;
 
-      const yt = parseYouTubeUrl(url);
+      const container = document.getElementById('videoContainer');
+      const ytId = extractYouTubeId(item.url);
 
-      if (yt) {
-        if (yt.type === 'playlist') {
-          currentActivePlaylistId = yt.listId;
-          badge.textContent = 'YOUTUBE PLAYLIST';
-          populatePlaylistSelector(yt.listId, 0);
-          container.innerHTML = `
-            <iframe class="w-full h-full"
-              src="https://www.youtube.com/embed?listType=playlist&list=${yt.listId}&index=0&autoplay=1"
-              title="${title}" frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen></iframe>
-          `;
-        } else {
-          badge.textContent = 'YOUTUBE EMBED';
-          container.innerHTML = `
-            <iframe class="w-full h-full"
-              src="https://www.youtube.com/embed/${yt.videoId}?autoplay=1&rel=0"
-              title="${title}" frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen></iframe>
-          `;
-        }
-      } else if (url.includes('.m3u8')) {
-        badge.textContent = 'HLS (.m3u8)';
+      if (ytId) {
+        container.innerHTML = `
+          <iframe class="w-full h-full"
+            src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0"
+            title="${item.title}" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        `;
+      } else if (item.url.includes('.m3u8')) {
         container.innerHTML = `<video id="html5Player" class="w-full h-full" controls autoplay></video>`;
         const video = document.getElementById('html5Player');
         if (Hls.isSupported()) {
           hlsInstance = new Hls();
-          hlsInstance.loadSource(url);
+          hlsInstance.loadSource(item.url);
           hlsInstance.attachMedia(video);
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-          video.src = url;
+          video.src = item.url;
         }
-      } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-        badge.textContent = 'VIDEO DIRECTO';
-        container.innerHTML = `<video class="w-full h-full" src="${url}" controls autoplay></video>`;
       } else {
-        badge.textContent = 'ENLACE EXTERNO';
-        container.innerHTML = `
-          <div class="w-full h-full flex flex-col items-center justify-center text-center p-6 space-y-3 bg-[#0c0f17]">
-            <p class="text-xs text-gray-400 max-w-md">Este enlace se abre en una nueva pestaña.</p>
-            <a href="${url}" target="_blank" rel="noopener noreferrer"
-              class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs font-bold px-4 py-2 rounded-full transition">
-              Abrir enlace ↗
-            </a>
-          </div>
-        `;
+        container.innerHTML = `<video class="w-full h-full" src="${item.url}" controls autoplay></video>`;
       }
-    }
 
-    function openPlayerModal(seriesId) {
-      currentSeriesId = seriesId;
-      const series = catalog.find(s => s.id === seriesId);
-      if (!series || series.episodes.length === 0) return;
-
-      document.getElementById('modalCategory').textContent = series.category;
-      document.getElementById('modalTitle').textContent = series.title;
-      document.getElementById('manageEpisodesPanel').classList.add('hidden');
-      renderEpisodeList(series);
-      playVideoUrl(series.episodes[0].url, series.episodes[0].title);
       document.getElementById('playerModal').classList.remove('hidden');
-    }
-
-    function renderEpisodeList(series) {
-      document.getElementById('episodeCount').textContent = series.episodes.length;
-      const list = document.getElementById('episodeList');
-      list.innerHTML = series.episodes.map((ep, idx) => `
-        <div class="flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-3 py-2.5 transition">
-          <button onclick="playVideoUrl('${ep.url.replace(/'/g, "\\'")}', '${ep.title.replace(/'/g, "\\'")}')"
-            class="text-left text-xs font-semibold text-white hover:text-[#f47521] flex-1 truncate pr-2 cursor-pointer">
-            ▶ ${ep.title}
-          </button>
-          <button onclick="deleteEpisode(${idx})" title="Eliminar enlace"
-            class="text-gray-500 hover:text-red-400 text-xs px-1.5 cursor-pointer">
-            ✕
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function toggleManageEpisodes() {
-      document.getElementById('manageEpisodesPanel').classList.toggle('hidden');
-    }
-
-    function addEpisodeToCurrentSeries() {
-      const title = document.getElementById('newEpTitle').value.trim();
-      const url = document.getElementById('newEpUrl').value.trim();
-      if (!title || !url) return;
-
-      const series = catalog.find(s => s.id === currentSeriesId);
-      if (!series) return;
-
-      series.episodes.push({ title, url });
-      saveCatalog();
-      document.getElementById('newEpTitle').value = '';
-      document.getElementById('newEpUrl').value = '';
-      renderEpisodeList(series);
-      renderCatalog();
-      playVideoUrl(url, title);
-    }
-
-    function deleteEpisode(index) {
-      const series = catalog.find(s => s.id === currentSeriesId);
-      if (!series) return;
-      series.episodes.splice(index, 1);
-      if (series.episodes.length === 0) {
-        catalog = catalog.filter(s => s.id !== currentSeriesId);
-        saveCatalog();
-        closePlayerModal();
-        renderCatalog();
-        return;
-      }
-      saveCatalog();
-      renderEpisodeList(series);
-      renderCatalog();
     }
 
     function closePlayerModal() {
@@ -563,45 +468,8 @@
         hlsInstance.destroy();
         hlsInstance = null;
       }
-      document.getElementById('playlistSelectorBar').classList.add('hidden');
       document.getElementById('videoContainer').innerHTML = '';
       document.getElementById('playerModal').classList.add('hidden');
-    }
-
-    function openAddSeriesModal() {
-      document.getElementById('addSeriesModal').classList.remove('hidden');
-    }
-
-    function closeAddSeriesModal() {
-      document.getElementById('addSeriesModal').classList.add('hidden');
-    }
-
-    function saveNewSeries() {
-      const title = document.getElementById('seriesTitleInput').value.trim();
-      const category = document.getElementById('seriesCategoryInput').value;
-      const cover = document.getElementById('seriesCoverInput').value.trim() ||
-        'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80';
-      const firstEpUrl = document.getElementById('seriesFirstEpInput').value.trim();
-
-      if (!title || !firstEpUrl) return;
-
-      const newSeries = {
-        id: 'custom-' + Date.now(),
-        title,
-        category,
-        badge: 'Título',
-        cover,
-        episodes: [{ title, url: firstEpUrl }]
-      };
-
-      catalog.unshift(newSeries);
-      saveCatalog();
-      renderCatalog();
-      closeAddSeriesModal();
-
-      document.getElementById('seriesTitleInput').value = '';
-      document.getElementById('seriesCoverInput').value = '';
-      document.getElementById('seriesFirstEpInput').value = '';
     }
 
     // PWA Manifest & Service Worker
@@ -628,7 +496,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const swCode = `
-        const CACHE = 'streamsv-pwa-v7';
+        const CACHE = 'streamsv-pwa-v13';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
         });
