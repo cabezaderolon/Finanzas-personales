@@ -152,11 +152,43 @@
 
       // ANIMADAS
       {
+        id: 'la-era-de-hielo-1',
+        title: 'La Era de Hielo 1',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://i.ytimg.com/vi/EgO7nlihBck/hqdefault.jpg',
+        url: 'https://youtu.be/EgO7nlihBck?feature=shared'
+      },
+      {
+        id: 'la-era-de-hielo-2',
+        title: 'La Era de Hielo 2',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://i.ytimg.com/vi/XEEr3ZUn6Ww/hqdefault.jpg',
+        url: 'https://youtu.be/XEEr3ZUn6Ww?feature=shared'
+      },
+      {
+        id: 'la-era-de-hielo-3',
+        title: 'La Era de Hielo 3: El Origen de los Dinosaurios',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://i.ytimg.com/vi/z1Erxwh1J0o/hqdefault.jpg',
+        url: 'https://youtu.be/z1Erxwh1J0o?si=eTi77kzo9tpwyLA9'
+      },
+      {
+        id: 'la-era-de-hielo-4',
+        title: 'La Era de Hielo 4',
+        category: 'Animadas',
+        badge: 'Animación',
+        cover: 'https://play-lh.googleusercontent.com/yx_bFBkWnGO2WzWbdZV5tSs3RDVZPyysdo6T5x06stS1ZM66_3yA_G5ofpuvC5EYwr0',
+        url: 'https://www.youtube.com/watch?v=iY5VbPSMun8'
+      },
+      {
         id: 'valiente-2012',
         title: 'Valiente (2012)',
         category: 'Animadas',
         badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/z56YXLmgAb8/hqdefault.jpg',
+        cover: 'https://static.wikia.nocookie.net/doblaje/images/d/d7/ValientePixar.jpg/revision/latest?cb=20200731231525&path-prefix=es',
         url: 'https://www.youtube.com/watch?v=z56YXLmgAb8'
       },
       {
@@ -206,14 +238,6 @@
         badge: 'Animación',
         cover: 'https://i.ytimg.com/vi/3xf8zI5smJM/hqdefault.jpg',
         url: 'https://www.youtube.com/watch?v=3xf8zI5smJM'
-      },
-      {
-        id: 'la-era-de-hielo-4',
-        title: 'La Era de Hielo 4',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/iY5VbPSMun8/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=iY5VbPSMun8'
       },
 
       // ACCIÓN & AVENTURA
@@ -496,7 +520,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const swCode = `
-        const CACHE = 'streamsv-pwa-v13';
+        const CACHE = 'streamsv-pwa-v14';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
         });
