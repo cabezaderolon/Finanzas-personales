@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f47521" />
-  <title>STREAMSV PWA — Películas y Listas Completas</title>
+  <title>STREAMSV PWA — Selector de Lista</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
       <!-- BUSCADOR -->
       <div class="flex-1 max-w-md">
         <div class="relative">
-          <input id="searchInput" type="text" placeholder="Buscar A dos metros de ti, El libro de la vida..."
+          <input id="searchInput" type="text" placeholder="Buscar película o serie..."
             class="w-full bg-white/5 border border-white/10 rounded-full py-2 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#f47521] transition" />
           <span class="absolute right-3.5 top-2.5 text-gray-400 text-sm">🔍</span>
         </div>
@@ -70,19 +70,26 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 flex items-center gap-2 overflow-x-auto scrollbar-hide" id="categoryBar"></div>
   </header>
 
+  <!-- AVISO DE NAVEGADOR Y REPRODUCCIÓN -->
+  <div class="bg-amber-500/10 border-b border-amber-400/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+      <span>
+        <strong>Aviso:</strong> Una página web no puede forzar que un enlace abra directo en Brave en el dispositivo de otra persona. Para bloquear anuncios en enlaces externos, abre el sitio en <strong>Brave</strong> con <strong>Brave Shields</strong> activo.
+      </span>
+      <span class="text-amber-300/80 font-mono">Selector de lista</span>
+    </div>
+  </div>
+
   <!-- HERO -->
   <section class="relative overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#131722] via-[#1c1324] to-[#0b0d12]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
-      <div class="max-w-2xl space-y-2.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="max-w-2xl space-y-2">
         <span class="inline-block bg-[#f47521]/20 text-[#ff944d] border border-[#f47521]/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-          PWA • Solo Enlaces Completos Encontrados
+          Reproductor con Selección de Lista
         </span>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-          Películas completas y listas seleccionadas sin viñetas vacías.
+          Escoge un título o cambia de posición dentro de una lista de YouTube.
         </h1>
-        <p class="text-gray-400 text-xs sm:text-sm">
-          La disponibilidad en reproductor incrustado depende de los permisos regionales o de inserción del origen en YouTube.
-        </p>
       </div>
     </div>
   </section>
@@ -90,7 +97,7 @@
   <!-- CATÁLOGO -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex items-center justify-between mb-6">
-      <h2 id="sectionTitle" class="text-lg sm:text-xl font-bold text-white">Catálogo Completo</h2>
+      <h2 id="sectionTitle" class="text-lg sm:text-xl font-bold text-white">Catálogo</h2>
       <span id="resultsCount" class="text-xs text-gray-400"></span>
     </div>
 
@@ -121,6 +128,19 @@
 
         <div class="bg-black aspect-video w-full relative" id="videoContainer"></div>
 
+        <!-- SELECTOR DE POSICIÓN PARA PLAYLISTS -->
+        <div id="playlistSelectorBar" class="hidden px-5 py-3 bg-[#161b29] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label for="playlistIndexSelect" class="text-xs font-bold text-orange-400">Elegir video de la lista (posición):</label>
+            <select id="playlistIndexSelect" onchange="jumpToPlaylistIndex(this.value)"
+              class="bg-[#0b0d12] border border-white/15 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#f47521]">
+            </select>
+          </div>
+          <p class="text-[11px] text-gray-400">
+            También puedes usar el menú de lista dentro del reproductor de YouTube si el video permite inserción.
+          </p>
+        </div>
+
         <div class="px-5 py-3 bg-[#0e1119] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
           <div>
             <p class="text-xs text-gray-400">Reproduciendo ahora:</p>
@@ -130,11 +150,11 @@
         </div>
 
         <div id="manageEpisodesPanel" class="hidden p-5 bg-[#181d2b] border-b border-white/10 space-y-3">
-          <h4 class="text-sm font-bold text-orange-400">Agregar enlace o playlist a este título</h4>
+          <h4 class="text-sm font-bold text-orange-400">Agregar enlace a este título</h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="newEpTitle" type="text" placeholder="Nombre del enlace o parte"
+            <input id="newEpTitle" type="text" placeholder="Nombre del enlace"
               class="bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
-            <input id="newEpUrl" type="text" placeholder="URL de YouTube, Playlist, .m3u8 o .mp4"
+            <input id="newEpUrl" type="text" placeholder="URL de YouTube, Playlist, .mp4 o .m3u8"
               class="sm:col-span-2 bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
           </div>
           <div class="flex justify-end">
@@ -146,7 +166,7 @@
         </div>
 
         <div class="p-5">
-          <h4 class="text-sm font-bold text-gray-300 mb-3">Enlaces disponibles (<span id="episodeCount">0</span>)</h4>
+          <h4 class="text-sm font-bold text-gray-300 mb-3">Enlaces guardados (<span id="episodeCount">0</span>)</h4>
           <div id="episodeList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
         </div>
 
@@ -158,22 +178,22 @@
   <div id="addSeriesModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#131722] border border-white/10 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-white">Agregar Película o Serie Completa</h3>
+        <h3 class="text-lg font-extrabold text-white">Agregar Título</h3>
         <button onclick="closeAddSeriesModal()" class="text-gray-400 hover:text-white text-lg cursor-pointer">✕</button>
       </div>
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-gray-400 mb-1">Título</label>
-          <input id="seriesTitleInput" type="text" placeholder="Ej: Nombre de la película o serie"
+          <input id="seriesTitleInput" type="text" placeholder="Nombre de la película o serie"
             class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
         </div>
         <div>
           <label class="block text-xs text-gray-400 mb-1">Categoría</label>
           <select id="seriesCategoryInput"
             class="w-full bg-[#0e1119] border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]">
-            <option value="Películas Completas">Películas Completas</option>
             <option value="Animación">Animación</option>
-            <option value="Series y Canales">Series y Canales</option>
+            <option value="Películas">Películas</option>
+            <option value="Series">Series</option>
           </select>
         </div>
         <div>
@@ -182,7 +202,7 @@
             class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
         </div>
         <div>
-          <label class="block text-xs text-gray-400 mb-1">Enlace completo (Video o Playlist)</label>
+          <label class="block text-xs text-gray-400 mb-1">Enlace (Video individual o Playlist)</label>
           <input id="seriesFirstEpInput" type="text" placeholder="https://www.youtube.com/watch?v=..."
             class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f47521]" />
         </div>
@@ -196,28 +216,38 @@
 
   <!-- FOOTER -->
   <footer class="border-t border-white/10 py-6 text-center text-xs text-gray-500">
-    STREAMSV PWA — Catálogo de Enlaces Completos
+    STREAMSV PWA — Reproductor con Selector de Lista
   </footer>
 
   <script>
-    const STORAGE_KEY = 'streamsv_catalog_pwa_v1';
+    const STORAGE_KEY = 'streamsv_catalog_v7';
 
     const defaultCatalog = [
       {
+        id: 'lista-animacion-es',
+        title: '100 Películas de Dibujos Animados en Español',
+        category: 'Animación',
+        badge: 'Lista • 98 videos',
+        cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+        episodes: [
+          { title: 'Lista Completa en Español (videoXIAN)', url: 'https://www.youtube.com/playlist?list=PLNq2eaZvd5PumPjmilxrHpS0hrCZJQxZ5&app=desktop' }
+        ]
+      },
+      {
         id: 'a-dos-metros-de-ti-1m',
         title: 'A Dos Metros de Ti (1M Vistas)',
-        category: 'Películas Completas',
+        category: 'Películas',
         badge: '1M Vistas',
         cover: 'https://i.ytimg.com/vi/aAEOAbADcXI/hqdefault.jpg',
         episodes: [
-          { title: 'A Dos Metros de Ti — Película Completa Doblada (1M)', url: 'https://www.youtube.com/watch?v=aAEOAbADcXI' }
+          { title: 'A Dos Metros de Ti — Película Completa Doblada', url: 'https://www.youtube.com/watch?v=aAEOAbADcXI' }
         ]
       },
       {
         id: 'el-libro-de-la-vida',
         title: 'El Libro de la Vida (2014)',
         category: 'Animación',
-        badge: 'Película Completa',
+        badge: 'Película',
         cover: 'https://i.ytimg.com/vi/R4jHgZGISHE/hqdefault.jpg',
         episodes: [
           { title: 'El Libro de la Vida (2014) — Español', url: 'https://www.youtube.com/watch?v=R4jHgZGISHE' }
@@ -227,45 +257,40 @@
         id: 'bilal-animacion',
         title: 'Bilal: La Película de Animación Épica',
         category: 'Animación',
-        badge: 'Película Completa',
+        badge: 'Película',
         cover: 'https://i.ytimg.com/vi/OBn5MHLfa94/hqdefault.jpg',
         episodes: [
           { title: 'Bilal — Película Completa en Español', url: 'https://www.youtube.com/watch?v=OBn5MHLfa94' }
         ]
       },
       {
-        id: 'cien-peliculas-animadas',
-        title: '100 Películas de Dibujos Animados en Español',
-        category: 'Animación',
-        badge: 'Playlist • 98 Videos',
-        cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
-        episodes: [
-          { title: 'Lista de Películas Animadas en Español (videoXIAN)', url: 'https://www.youtube.com/playlist?list=PLNq2eaZvd5PumPjmilxrHpS0hrCZJQxZ5&app=desktop' }
-        ]
-      },
-      {
-        id: 'series-espanol-completas',
-        title: 'Series en Español Completas',
-        category: 'Series y Canales',
-        badge: 'Canal YouTube',
-        cover: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',
-        episodes: [
-          { title: 'Canal Series en Español Completas', url: 'https://www.youtube.com/@SeriesEnEspa%C3%B1olCompletas/videos' }
-        ]
-      },
-      {
-        id: 'cipitio-sv-completo',
-        title: 'Las Aventuras del Cipitío',
-        category: 'Series y Canales',
-        badge: 'Canal 10 Oficial',
+        id: 'cipitio-ep1',
+        title: 'Las Aventuras del Cipitío — EP 1',
+        category: 'Series',
+        badge: 'Canal 10 SV',
         cover: 'https://i.ytimg.com/vi/yqaebnhfE-E/hqdefault.jpg',
         episodes: [
-          { title: 'EP 1 - El Encuentro (Parte 1)', url: 'https://www.youtube.com/watch?v=yqaebnhfE-E' },
-          { title: 'EP 2 - El Encuentro (Parte 2)', url: 'https://www.youtube.com/watch?v=e7rtXRMG9mk' },
-          { title: 'EP 3 - La Misión', url: 'https://www.youtube.com/watch?v=6hTO_S0my5Y' },
-          { title: 'EP 4 - Hermano Tiltik', url: 'https://www.youtube.com/watch?v=j9wj0qxaWyM' },
-          { title: 'EP 6 - Los Perros del Río', url: 'https://www.youtube.com/watch?v=exbKe92NESg' },
-          { title: 'EP 8 - Los Guardianes', url: 'https://www.youtube.com/watch?v=LkbQ9ldPHvg' }
+          { title: 'EP 1 - El Encuentro (Parte 1)', url: 'https://www.youtube.com/watch?v=yqaebnhfE-E' }
+        ]
+      },
+      {
+        id: 'cipitio-ep2',
+        title: 'Las Aventuras del Cipitío — EP 2',
+        category: 'Series',
+        badge: 'Canal 10 SV',
+        cover: 'https://i.ytimg.com/vi/e7rtXRMG9mk/hqdefault.jpg',
+        episodes: [
+          { title: 'EP 2 - El Encuentro (Parte 2)', url: 'https://www.youtube.com/watch?v=e7rtXRMG9mk' }
+        ]
+      },
+      {
+        id: 'cipitio-ep3',
+        title: 'Las Aventuras del Cipitío — EP 3',
+        category: 'Series',
+        badge: 'Canal 10 SV',
+        cover: 'https://i.ytimg.com/vi/6hTO_S0my5Y/hqdefault.jpg',
+        episodes: [
+          { title: 'EP 3 - La Misión', url: 'https://www.youtube.com/watch?v=6hTO_S0my5Y' }
         ]
       }
     ];
@@ -273,10 +298,12 @@
     let catalog = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultCatalog);
     let activeCategory = 'Todos';
     let currentSeriesId = null;
+    let currentActivePlaylistId = null;
+    let currentActiveTitle = '';
     let hlsInstance = null;
     let deferredPrompt = null;
 
-    const categories = ['Todos', 'Películas Completas', 'Animación', 'Series y Canales'];
+    const categories = ['Todos', 'Animación', 'Películas', 'Series'];
 
     function saveCatalog() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
@@ -308,7 +335,7 @@
 
     function selectCategory(cat) {
       activeCategory = cat;
-      document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Catálogo Completo' : cat;
+      document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Catálogo' : cat;
       renderCategories();
       renderCatalog();
     }
@@ -330,7 +357,6 @@
       const grid = document.getElementById('catalogGrid');
 
       grid.innerHTML = filtered.map(series => {
-        const epCount = series.episodes.length;
         return `
           <div onclick="openPlayerModal('${series.id}')"
             class="group bg-[#131722] border border-white/10 rounded-2xl overflow-hidden cursor-pointer card-hover flex flex-col">
@@ -343,7 +369,7 @@
                 ${series.badge}
               </span>
               <span class="absolute bottom-2.5 right-2.5 bg-[#f47521] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
-                ${epCount} ${epCount === 1 ? 'enlace' : 'enlaces'}
+                Ver título
               </span>
             </div>
             <div class="p-3.5 flex-1 flex flex-col justify-between">
@@ -369,42 +395,76 @@
       return null;
     }
 
+    function populatePlaylistSelector(listId, selectedIndex = 0) {
+      const bar = document.getElementById('playlistSelectorBar');
+      const select = document.getElementById('playlistIndexSelect');
+      select.innerHTML = '';
+      for (let i = 0; i < 98; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `Video #${i + 1} (índice ${i})`;
+        if (i === Number(selectedIndex)) opt.selected = true;
+        select.appendChild(opt);
+      }
+      bar.classList.remove('hidden');
+    }
+
+    function jumpToPlaylistIndex(index) {
+      if (!currentActivePlaylistId) return;
+      const idx = Number(index);
+      const container = document.getElementById('videoContainer');
+      document.getElementById('currentEpisodeLabel').textContent = `${currentActiveTitle} — Posición #${idx + 1}`;
+      container.innerHTML = `
+        <iframe class="w-full h-full"
+          src="https://www.youtube.com/embed?listType=playlist&list=${currentActivePlaylistId}&index=${idx}&autoplay=1"
+          title="${currentActiveTitle}" frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen></iframe>
+      `;
+    }
+
     function playVideoUrl(url, title) {
       const container = document.getElementById('videoContainer');
       const label = document.getElementById('currentEpisodeLabel');
       const badge = document.getElementById('playerFormatBadge');
+      const playlistBar = document.getElementById('playlistSelectorBar');
 
       if (hlsInstance) {
         hlsInstance.destroy();
         hlsInstance = null;
       }
 
+      currentActivePlaylistId = null;
+      currentActiveTitle = title;
+      playlistBar.classList.add('hidden');
       label.textContent = title;
+
       const yt = parseYouTubeUrl(url);
 
       if (yt) {
         if (yt.type === 'playlist') {
+          currentActivePlaylistId = yt.listId;
           badge.textContent = 'YOUTUBE PLAYLIST';
+          populatePlaylistSelector(yt.listId, 0);
           container.innerHTML = `
             <iframe class="w-full h-full"
-              src="https://www.youtube.com/embed/videoseries?list=${yt.listId}&autoplay=1"
+              src="https://www.youtube.com/embed?listType=playlist&list=${yt.listId}&index=0&autoplay=1"
               title="${title}" frameborder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowfullscreen></iframe>
           `;
         } else {
-          badge.textContent = yt.listId ? 'YOUTUBE VIDEO + LISTA' : 'YOUTUBE EMBED';
-          const listParam = yt.listId ? `&list=${yt.listId}` : '';
+          badge.textContent = 'YOUTUBE EMBED';
           container.innerHTML = `
             <iframe class="w-full h-full"
-              src="https://www.youtube.com/embed/${yt.videoId}?autoplay=1&rel=0${listParam}"
+              src="https://www.youtube.com/embed/${yt.videoId}?autoplay=1&rel=0"
               title="${title}" frameborder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowfullscreen></iframe>
           `;
         }
       } else if (url.includes('.m3u8')) {
-        badge.textContent = 'HLS STREAM (.m3u8)';
+        badge.textContent = 'HLS (.m3u8)';
         container.innerHTML = `<video id="html5Player" class="w-full h-full" controls autoplay></video>`;
         const video = document.getElementById('html5Player');
         if (Hls.isSupported()) {
@@ -421,10 +481,10 @@
         badge.textContent = 'ENLACE EXTERNO';
         container.innerHTML = `
           <div class="w-full h-full flex flex-col items-center justify-center text-center p-6 space-y-3 bg-[#0c0f17]">
-            <p class="text-xs text-gray-400 max-w-md">Este enlace abre un canal o lista externa en una pestaña nueva.</p>
+            <p class="text-xs text-gray-400 max-w-md">Este enlace se abre en una nueva pestaña.</p>
             <a href="${url}" target="_blank" rel="noopener noreferrer"
               class="bg-[#f47521] hover:bg-[#ff8533] text-white text-xs font-bold px-4 py-2 rounded-full transition">
-              Abrir enlace en nueva pestaña ↗
+              Abrir enlace ↗
             </a>
           </div>
         `;
@@ -503,6 +563,7 @@
         hlsInstance.destroy();
         hlsInstance = null;
       }
+      document.getElementById('playlistSelectorBar').classList.add('hidden');
       document.getElementById('videoContainer').innerHTML = '';
       document.getElementById('playerModal').classList.add('hidden');
     }
@@ -528,7 +589,7 @@
         id: 'custom-' + Date.now(),
         title,
         category,
-        badge: 'Completo',
+        badge: 'Título',
         cover,
         episodes: [{ title, url: firstEpUrl }]
       };
@@ -567,7 +628,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const swCode = `
-        const CACHE = 'streamsv-pwa-v1';
+        const CACHE = 'streamsv-pwa-v7';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
         });
