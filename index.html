@@ -133,10 +133,10 @@
         id: 'onegai-my-melody-temp-1',
         title: 'Onegai My Melody Temp 1',
         category: 'Series',
-        badge: 'Temp 1 • 52 caps.',
+        badge: '224 eps.',
         cover: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80',
-        baseUrl: 'https://anichan.to/anime/2489/onegai-my-melody',
-        totalEpisodes: 52
+        playlistUrl: 'https://youtube.com/playlist?list=PLDJiHfL7CHG3Wdz_k83XuF753YDw9EUC8&si=ODwPXy_qTW0R66g6',
+        totalEpisodes: 224
       },
 
       // PRINCESAS
@@ -502,24 +502,12 @@
       }
       if (item.playlistUrl) {
         const listId = extractPlaylistId(item.playlistUrl);
-        const count = item.totalEpisodes || 52;
+        const count = item.totalEpisodes || 224;
         const list = [];
         for (let i = 0; i < count; i++) {
           list.push({
             title: `Capítulo ${i + 1}`,
             embedUrl: `https://www.youtube.com/embed/videoseries?list=${listId}&index=${i}&autoplay=1&rel=0`
-          });
-        }
-        return list;
-      }
-      if (item.baseUrl) {
-        const count = item.totalEpisodes || 52;
-        const list = [];
-        for (let i = 0; i < count; i++) {
-          const epNum = i + 1;
-          list.push({
-            title: `Capítulo ${epNum}`,
-            url: item.baseUrl
           });
         }
         return list;
@@ -681,7 +669,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const swCode = `
-        const CACHE = 'streamsv-pwa-v21';
+        const CACHE = 'streamsv-pwa-v22';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
         });
