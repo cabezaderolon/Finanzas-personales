@@ -98,6 +98,15 @@
       height: 100%;
       border: 0;
     }
+
+    /* Ajuste para enfocar más abajo en páginas de Blogspot y reducir cabecera/foto inicial */
+    #videoContainer iframe.blog-focus-frame {
+      width: 125%;
+      height: 175%;
+      top: -42%;
+      left: -12.5%;
+      transform-origin: top center;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -191,7 +200,9 @@
         </div>
 
         <!-- CONTENEDOR DE VIDEO FIJO (16:9) -->
-        <div class="bg-black aspect-video w-full relative overflow-hidden" id="videoContainer"></div>
+        <div class="bg-black aspect-video w-full relative overflow-hidden" id="videoStage">
+          <div id="videoContainer" class="w-full h-full relative"></div>
+        </div>
 
         <!-- BARRA DE REPRODUCCIÓN -->
         <div class="px-5 py-3 bg-[#0c0816]/90 border-t border-purple-300/15 flex flex-wrap items-center justify-between gap-3">
@@ -722,6 +733,13 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    function followPlayerStage() {
+      const stage = document.getElementById('videoStage');
+      if (stage) {
+        stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
     function mergeItemWithFallback(remoteItem, fallbackItem) {
       if (!fallbackItem) return remoteItem;
       const merged = { ...fallbackItem, ...remoteItem };
@@ -1035,6 +1053,7 @@
       if (ep.url) {
         clearPlayerNotice();
         renderSingleSource(ep.url, `${prefix}${epLabel}`);
+        followPlayerStage();
       } else {
         document.getElementById('videoContainer').innerHTML = '';
         showPlayerNotice('Este capítulo aún no tiene enlace asignado.');
@@ -1143,7 +1162,10 @@
     }
 
     function jumpToEpisode(idx) {
-      if (ytPlayer && typeof ytPlayer.playVideoAt === 'function') ytPlayer.playVideoAt(idx);
+      if (ytPlayer && typeof ytPlayer.playVideoAt === 'function') {
+        ytPlayer.playVideoAt(idx);
+        followPlayerStage();
+      }
     }
     function nextEpisode() {
       if (manualEpisodes.length) {
@@ -1152,7 +1174,10 @@
       }
       if (!ytPlayer) return;
       const idx = ytPlayer.getPlaylistIndex();
-      if (idx < episodeIds.length - 1) ytPlayer.playVideoAt(idx + 1);
+      if (idx < episodeIds.length - 1) {
+        ytPlayer.playVideoAt(idx + 1);
+        followPlayerStage();
+      }
     }
     function prevEpisode() {
       if (manualEpisodes.length) {
@@ -1161,7 +1186,10 @@
       }
       if (!ytPlayer) return;
       const idx = ytPlayer.getPlaylistIndex();
-      if (idx > 0) ytPlayer.playVideoAt(idx - 1);
+      if (idx > 0) {
+        ytPlayer.playVideoAt(idx - 1);
+        followPlayerStage();
+      }
     }
 
     function onYtError(e) {
@@ -1209,19 +1237,25 @@
         container.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
       } else {
         const embedUrl = resolveEmbedUrl(url);
+        const isBlogPage = /blogspot\.com/i.test(embedUrl);
         currentExternal = { url, title };
-        const sandbox = opts.noSandbox
+        const useNoSandbox = opts.noSandbox || isBlogPage;
+        const sandbox = useNoSandbox
           ? ''
           : 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"';
+        const focusClass = isBlogPage ? 'blog-focus-frame' : '';
         container.innerHTML = `
           <iframe src="${escapeHtml(embedUrl)}"
             title="${safeTitle}"
+            class="${focusClass}"
             ${sandbox}
-            scrolling="no"
+            scrolling="yes"
+            style="background:#000;"
             allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
             allowfullscreen></iframe>
         `;
-        if (!opts.noSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
+        if (!useNoSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
+        else document.getElementById('noSandboxBtn').classList.add('hidden');
         setFallbackLink(url);
       }
     }
@@ -1230,6 +1264,7 @@
       if (!currentExternal) return;
       const { url, title } = currentExternal;
       renderSingleSource(url, title, { noSandbox: true });
+      followPlayerStage();
     }
 
     function openPlayerModal(itemId) {
@@ -1277,6 +1312,7 @@
 
       document.getElementById('playerModal').classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
+      followPlayerStage();
     }
 
     function closePlayerModal() {
