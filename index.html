@@ -7,6 +7,8 @@
   <title>STREAMSV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <!-- API del reproductor de YouTube: permite controlar capítulos desde la web -->
+  <script src="https://www.youtube.com/iframe_api"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -20,6 +22,15 @@
     .card-hover:hover {
       transform: translateY(-6px);
       box-shadow: 0 18px 35px -10px rgba(244, 117, 33, 0.28);
+    }
+    /* El reproductor siempre queda fijado dentro de su caja 16:9 */
+    #videoContainer iframe,
+    #videoContainer video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
   </style>
 </head>
@@ -49,7 +60,7 @@
         </div>
       </div>
 
-      <!-- INSTALAR PWA -->
+      <!-- AGREGAR + INSTALAR PWA -->
       <div class="flex items-center gap-2">
         <button id="installPwaBtn" onclick="installPWA()"
           class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition cursor-pointer">
@@ -99,21 +110,48 @@
           </button>
         </div>
 
-        <!-- CONTENEDOR DE VIDEO FIJO -->
+        <!-- CONTENEDOR DE VIDEO FIJO (16:9) -->
         <div class="bg-black aspect-video w-full relative overflow-hidden" id="videoContainer"></div>
 
-        <!-- BARRA DE TÍTULO EN REPRODUCCIÓN -->
-        <div class="px-5 py-3 bg-[#0e1119] border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-          <p id="currentEpisodeLabel" class="text-sm font-bold text-white"></p>
-          <a id="directFallbackLink" href="#" target="_blank" rel="noopener noreferrer"
-            class="hidden text-xs font-bold text-[#ff9a52] hover:text-white underline">
-            Abrir fuente ↗
-          </a>
+        <!-- BARRA DE REPRODUCCIÓN -->
+        <div class="px-5 py-3 bg-[#0e1119] border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <p id="currentEpisodeLabel" class="text-sm font-bold text-white min-w-0 flex-1 truncate"></p>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="episodeNav" class="hidden">
+              <div class="flex items-center gap-2">
+                <button id="prevBtn" onclick="prevEpisode()"
+                  class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                  ⏮ Anterior
+                </button>
+                <button id="nextBtn" onclick="nextEpisode()"
+                  class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#f47521] hover:bg-[#ff8a3d] text-white transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                  Siguiente ⏭
+                </button>
+              </div>
+            </div>
+
+            <button id="noSandboxBtn" onclick="reloadExternalWithoutSandbox()"
+              class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 hover:bg-white/20 text-gray-200 transition cursor-pointer">
+              ¿No carga? Probar sin bloqueo
+            </button>
+
+            <a id="directFallbackLink" href="#" target="_blank" rel="noopener noreferrer"
+              class="hidden text-xs font-bold text-[#ff9a52] hover:text-white underline">
+              Abrir fuente ↗
+            </a>
+          </div>
         </div>
 
-        <!-- PANEL DE CAPÍTULOS (SE MUESTRA CUANDO ES UNA SERIE) -->
+        <!-- AVISO DEL REPRODUCTOR -->
+        <p id="playerNotice" class="hidden px-5 py-2.5 text-xs font-semibold text-amber-200 bg-amber-500/10 border-t border-amber-500/30"></p>
+
+        <!-- PANEL DE CAPÍTULOS (SE MUESTRA CUANDO ES UNA PLAYLIST) -->
         <div id="episodesSection" class="hidden p-5 bg-[#10141f] border-t border-white/10">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Capítulos</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
+            Capítulos <span id="episodesCount" class="text-gray-500 normal-case"></span>
+          </h3>
+          <p id="episodesLoading" class="text-xs text-gray-500">Cargando capítulos…</p>
           <div id="episodesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
         </div>
 
@@ -127,6 +165,11 @@
   </footer>
 
   <script>
+    /* ============================================================
+       CATÁLOGO BASE
+       - playlistUrl  → playlist de YouTube (capítulos con Anterior/Siguiente)
+       - url          → video suelto (YouTube, .m3u8, .mp4 o sitio externo)
+       ============================================================ */
     const defaultCatalog = [
       // SERIES
       {
@@ -135,8 +178,7 @@
         category: 'Series',
         badge: '224 eps.',
         cover: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80',
-        playlistUrl: 'https://youtube.com/playlist?list=PLDJiHfL7CHG3Wdz_k83XuF753YDw9EUC8&si=ODwPXy_qTW0R66g6',
-        totalEpisodes: 224
+        playlistUrl: 'https://youtube.com/playlist?list=PLDJiHfL7CHG3Wdz_k83XuF753YDw9EUC8&si=ODwPXy_qTW0R66g6'
       },
 
       // PRINCESAS
@@ -400,12 +442,75 @@
       }
     ];
 
+    /* ============================================================
+       REGLAS PARA SITIOS EXTERNOS
+       Convierten el link de la PÁGINA en el link del REPRODUCTOR,
+       para que se cargue solo el player y no toda la web.
+       Para soportar otro sitio, agrega una línea más aquí:
+         host  → regex del dominio
+         path  → regex de la ruta (captura el ID en el grupo 1)
+         embed → función que devuelve el link del reproductor
+       ============================================================ */
+    const EMBED_RULES = [
+      // hgcloud.to/kf41r5q3xtig → hgcloud.to/e/kf41r5q3xtig
+      { host: /(^|\.)hgcloud\.to$/i, path: /^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i, embed: (m, u) => `${u.origin}/e/${m[1]}` },
+
+      // Hosts de video que usan el formato /e/ID
+      { host: /(^|\.)(filemoon|streamwish|dood|doodstream|voe|mixdrop|streamtape)\.[a-z.]+$/i,
+        path: /^\/(?:[a-z]\/)?([a-z0-9]+)(?:\/.*)?$/i, embed: (m, u) => `${u.origin}/e/${m[1]}` },
+
+      // Otros reproductores conocidos
+      { host: /(^|\.)vimeo\.com$/i, path: /^\/(\d+)/, embed: (m) => `https://player.vimeo.com/video/${m[1]}` },
+      { host: /(^|\.)dailymotion\.com$/i, path: /^\/video\/([a-z0-9]+)/i, embed: (m) => `https://www.dailymotion.com/embed/video/${m[1]}` },
+      { host: /(^|\.)drive\.google\.com$/i, path: /^\/file\/d\/([^/]+)/, embed: (m) => `https://drive.google.com/file/d/${m[1]}/preview` },
+      { host: /(^|\.)ok\.ru$/i, path: /^\/video\/(\d+)/, embed: (m) => `https://ok.ru/videoembed/${m[1]}` }
+    ];
+
+    // Si el link ya es de un reproductor (/e/, /embed/, /preview, /player), no se toca
+    const ALREADY_EMBED = /\/(e|embed|embed-[^/]+|videoembed|preview|player)(\/|$)/i;
+
+    function resolveEmbedUrl(url) {
+      try {
+        const u = new URL(url);
+        if (ALREADY_EMBED.test(u.pathname) || u.hostname.startsWith('player.')) return url;
+        for (const rule of EMBED_RULES) {
+          if (!rule.host.test(u.hostname)) continue;
+          const m = u.pathname.match(rule.path);
+          if (m) return rule.embed(m, u);
+        }
+      } catch (e) {}
+      return url;
+    }
+
+    /* ============================================================
+       ESTADO Y ALMACENAMIENTO LOCAL
+       ============================================================ */
+    const LS_PLAYLIST = 'streamsv_pl_';
+    const PLACEHOLDER = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2132"/><stop offset="1" stop-color="#0e1119"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/><polygon points="125,170 125,230 180,200" fill="#f47521"/></svg>');
+
+    function lsGet(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    }
+    function lsSet(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
     let activeCategory = 'Todos';
     let hlsInstance = null;
     let deferredPrompt = null;
 
     const categories = ['Todos', 'Series', 'Princesas', 'Animadas', 'Acción & Aventura', 'Románticas', 'Guerra', 'Superhéroes'];
 
+    function allItems() { return defaultCatalog; }
+    function findItem(id) { return allItems().find(i => i.id === id); }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    /* ============================================================
+       CATEGORÍAS Y CATÁLOGO
+       ============================================================ */
     function renderCategories() {
       const bar = document.getElementById('categoryBar');
       bar.innerHTML = categories.map(cat => {
@@ -435,9 +540,27 @@
       selectCategory('Todos');
     }
 
+    function getCachedPlaylist(item) {
+      const listId = item.playlistUrl ? extractPlaylistId(item.playlistUrl) : null;
+      return listId ? lsGet(LS_PLAYLIST + listId, null) : null;
+    }
+
+    function coverFor(item) {
+      if (item.cover) return item.cover;
+      const cached = getCachedPlaylist(item);
+      if (cached && cached.length) return `https://i.ytimg.com/vi/${cached[0]}/hqdefault.jpg`;
+      return PLACEHOLDER;
+    }
+
+    function badgeFor(item) {
+      const cached = getCachedPlaylist(item);
+      if (cached && cached.length) return `${cached.length} eps.`;
+      return item.badge || (item.playlistUrl ? 'Playlist' : 'Video');
+    }
+
     function renderCatalog() {
       const query = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = defaultCatalog.filter(item => {
+      const filtered = allItems().filter(item => {
         const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
         const matchQuery = item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
         return matchCat && matchQuery;
@@ -448,14 +571,14 @@
 
       grid.innerHTML = filtered.map(item => `
         <div onclick="openPlayerModal('${item.id}')"
-          class="group bg-[#131722] border border-white/10 rounded-2xl overflow-hidden cursor-pointer card-hover flex flex-col">
+          class="group relative bg-[#131722] border border-white/10 rounded-2xl overflow-hidden cursor-pointer card-hover flex flex-col">
           <div class="relative aspect-[3/4] bg-gray-900 overflow-hidden">
-            <img src="${item.cover}" alt="${item.title}"
-              onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'"
+            <img src="${escapeHtml(coverFor(item))}" alt="${escapeHtml(item.title)}"
+              onerror="this.onerror=null;this.src=PLACEHOLDER"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
             <div class="absolute inset-0 bg-gradient-to-t from-[#0b0d12] via-transparent to-transparent opacity-90"></div>
             <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-[10px] font-bold px-2.5 py-1 rounded-md text-orange-400 border border-white/10">
-              ${item.badge}
+              ${escapeHtml(badgeFor(item))}
             </span>
             <span class="absolute bottom-2.5 right-2.5 bg-[#f47521] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
               Reproducir
@@ -463,16 +586,19 @@
           </div>
           <div class="p-3.5 flex-1 flex flex-col justify-between">
             <div>
-              <p class="text-[11px] text-gray-400 font-medium">${item.category}</p>
-              <h3 class="text-sm font-bold text-white group-hover:text-[#f47521] transition line-clamp-2 mt-0.5">${item.title}</h3>
+              <p class="text-[11px] text-gray-400 font-medium">${escapeHtml(item.category)}</p>
+              <h3 class="text-sm font-bold text-white group-hover:text-[#f47521] transition line-clamp-2 mt-0.5">${escapeHtml(item.title)}</h3>
             </div>
           </div>
         </div>
       `).join('');
     }
 
+    /* ============================================================
+       UTILIDADES DE LINKS
+       ============================================================ */
     function extractYouTubeId(url) {
-      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const regExp = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
       const match = url.match(regExp);
       return match ? match[1] : null;
     }
@@ -482,42 +608,24 @@
       return match ? match[1] : null;
     }
 
-    function resolveCleanEmbedUrl(url) {
-      try {
-        const parsed = new URL(url);
-        const host = parsed.hostname.replace(/^www\./, '');
-        if (host === 'hgcloud.to' || host.endsWith('.hgcloud.to')) {
-          const pathParts = parsed.pathname.split('/').filter(Boolean);
-          if (pathParts.length === 1) {
-            return `${parsed.origin}/e/${pathParts[0]}`;
-          }
-        }
-      } catch (e) {}
-      return url;
-    }
+    /* ============================================================
+       REPRODUCTOR
+       ============================================================ */
+    let ytPlayer = null;
+    let ytWaitTimer = null;
+    let ytFailTimer = null;
+    let ytConfirmed = false;
+    let currentItem = null;
+    let episodeIds = [];
+    let currentExternal = null;
 
-    function buildEpisodeList(item) {
-      if (Array.isArray(item.episodes) && item.episodes.length > 0) {
-        return item.episodes;
-      }
-      if (item.playlistUrl) {
-        const listId = extractPlaylistId(item.playlistUrl);
-        const count = item.totalEpisodes || 224;
-        const list = [];
-        for (let i = 0; i < count; i++) {
-          list.push({
-            title: `Capítulo ${i + 1}`,
-            embedUrl: `https://www.youtube.com/embed/videoseries?list=${listId}&index=${i}&autoplay=1&rel=0`
-          });
-        }
-        return list;
-      }
-      return [];
-    }
+    const EP_BTN_BASE = 'px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition cursor-pointer ';
+    const EP_BTN_IDLE = EP_BTN_BASE + 'bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10';
+    const EP_BTN_ACTIVE = EP_BTN_BASE + 'bg-[#f47521] text-white shadow-md shadow-orange-500/20';
 
     function setFallbackLink(url) {
       const link = document.getElementById('directFallbackLink');
-      if (url && !url.includes('youtube.com/embed/videoseries')) {
+      if (url) {
         link.href = url;
         link.classList.remove('hidden');
       } else {
@@ -526,55 +634,179 @@
       }
     }
 
-    function playSeriesEpisode(itemId, epIndex) {
-      const item = defaultCatalog.find(s => s.id === itemId);
-      if (!item) return;
-
-      const episodes = buildEpisodeList(item);
-      const ep = episodes[epIndex];
-      if (!ep) return;
-
-      document.getElementById('currentEpisodeLabel').textContent = `${item.title} — ${ep.title}`;
-
-      const container = document.getElementById('videoContainer');
-      if (ep.embedUrl) {
-        setFallbackLink('');
-        container.innerHTML = `
-          <iframe class="w-full h-full border-0"
-            src="${ep.embedUrl}"
-            title="${ep.title}"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen></iframe>
-        `;
-      } else if (ep.url) {
-        setFallbackLink(ep.url);
-        renderSingleSource(ep.url, ep.title);
-      }
-
-      const buttons = document.querySelectorAll('#episodesGrid button');
-      buttons.forEach((btn, idx) => {
-        if (idx === epIndex) {
-          btn.className = 'px-3 py-2.5 rounded-xl text-xs font-bold text-left bg-[#f47521] text-white shadow-md shadow-orange-500/20 transition cursor-pointer';
-        } else {
-          btn.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold text-left bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 transition cursor-pointer';
-        }
-      });
+    function destroyPlayers() {
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
+      ytPlayer = null;
+      clearInterval(ytWaitTimer);
+      clearTimeout(ytFailTimer);
+      ytConfirmed = false;
+      clearPlayerNotice();
+      currentExternal = null;
+      episodeIds = [];
+      document.getElementById('videoContainer').innerHTML = '';
     }
 
-    function renderSingleSource(url, title) {
+    /* ---------- AVISOS ---------- */
+    function showPlayerNotice(msg) {
+      const el = document.getElementById('playerNotice');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function clearPlayerNotice() {
+      const el = document.getElementById('playerNotice');
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+
+    const FILE_NOTICE = 'Estás abriendo la web como archivo local (file://). YouTube bloquea sus videos en ese modo. Para que funcione, súbela a un hosting (GitHub Pages, Netlify, Cloudflare Pages…) o ábrela desde un servidor local.';
+
+    /* ---------- PLAYLIST DE YOUTUBE ---------- */
+    function startPlaylist(item) {
+      const listId = extractPlaylistId(item.playlistUrl);
       const container = document.getElementById('videoContainer');
+      container.innerHTML = '<div id="ytPlayer"></div>';
+
+      // Si ya conocemos los capítulos de una visita anterior, se muestran al instante
+      const cached = lsGet(LS_PLAYLIST + listId, null);
+      if (cached && cached.length) {
+        episodeIds = cached;
+        renderEpisodes();
+      }
+
+      if (location.protocol === 'file:') showPlayerNotice(FILE_NOTICE);
+
+      const create = () => {
+        const vars = { listType: 'playlist', list: listId, autoplay: 1, rel: 0, playsinline: 1 };
+        if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+        ytPlayer = new YT.Player('ytPlayer', {
+          width: '100%',
+          height: '100%',
+          playerVars: vars,
+          events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: onYtError }
+        });
+        // Si en 12 s el reproductor no entrega los capítulos, se usa el modo de respaldo
+        ytFailTimer = setTimeout(() => {
+          if (!ytConfirmed) fallbackPlaylist(listId, 'El reproductor de YouTube no respondió. Se cargó el modo básico.');
+        }, 12000);
+      };
+
+      // Espera a que cargue la API sin depender de su callback (evita que se pierda)
+      let waited = 0;
+      ytWaitTimer = setInterval(() => {
+        if (window.YT && window.YT.Player) {
+          clearInterval(ytWaitTimer);
+          create();
+        } else if ((waited += 150) > 8000) {
+          clearInterval(ytWaitTimer);
+          fallbackPlaylist(listId, 'No se pudo cargar la API de YouTube (revisa tu conexión o si algo la bloquea). Se cargó el modo básico.');
+        }
+      }, 150);
+    }
+
+    // Modo básico: reproductor normal de YouTube con la playlist, sin lista de capítulos propia
+    function fallbackPlaylist(listId, message) {
+      clearInterval(ytWaitTimer);
+      clearTimeout(ytFailTimer);
+      if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
+      ytPlayer = null;
+      document.getElementById('videoContainer').innerHTML = `
+        <iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&playsinline=1"
+          title="Playlist"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen></iframe>`;
+      document.getElementById('episodeNav').classList.add('hidden');
+      document.getElementById('episodesLoading').textContent = 'En modo básico los capítulos se cambian desde los controles del reproductor.';
+      document.getElementById('episodesLoading').classList.remove('hidden');
+      document.getElementById('episodesGrid').innerHTML = '';
+      showPlayerNotice(location.protocol === 'file:' ? FILE_NOTICE : message);
+    }
+
+    function syncPlaylist() {
+      if (!ytPlayer || !currentItem || typeof ytPlayer.getPlaylist !== 'function') return;
+
+      const ids = ytPlayer.getPlaylist();
+      if (ids && ids.length) { ytConfirmed = true; clearTimeout(ytFailTimer); }
+      if (ids && ids.length && ids.join() !== episodeIds.join()) {
+        episodeIds = ids;
+        const listId = extractPlaylistId(currentItem.playlistUrl);
+        lsSet(LS_PLAYLIST + listId, ids);
+        renderEpisodes();
+        renderCatalog(); // actualiza la portada y el número de capítulos en el catálogo
+      }
+      updateNowPlaying();
+    }
+
+    function renderEpisodes() {
+      const grid = document.getElementById('episodesGrid');
+      document.getElementById('episodesLoading').classList.add('hidden');
+      document.getElementById('episodesCount').textContent = `(${episodeIds.length})`;
+      grid.innerHTML = episodeIds.map((id, idx) => `
+        <button onclick="jumpToEpisode(${idx})" class="${EP_BTN_IDLE}">▶ Capítulo ${idx + 1}</button>
+      `).join('');
+      document.getElementById('episodeNav').classList.remove('hidden');
+      updateNowPlaying();
+    }
+
+    function updateNowPlaying() {
+      if (!ytPlayer || typeof ytPlayer.getPlaylistIndex !== 'function' || !currentItem) return;
+      const idx = ytPlayer.getPlaylistIndex();
+      if (idx == null || idx < 0) return;
+
+      let videoTitle = '';
+      try { videoTitle = (ytPlayer.getVideoData() || {}).title || ''; } catch (e) {}
+      const total = episodeIds.length || '';
+      document.getElementById('currentEpisodeLabel').textContent =
+        `${currentItem.title} — Capítulo ${idx + 1}${total ? '/' + total : ''}${videoTitle ? ': ' + videoTitle : ''}`;
+
+      const buttons = document.querySelectorAll('#episodesGrid button');
+      buttons.forEach((btn, i) => { btn.className = i === idx ? EP_BTN_ACTIVE : EP_BTN_IDLE; });
+      if (buttons[idx]) buttons[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+      document.getElementById('prevBtn').disabled = idx <= 0;
+      document.getElementById('nextBtn').disabled = !episodeIds.length || idx >= episodeIds.length - 1;
+    }
+
+    function jumpToEpisode(idx) {
+      if (ytPlayer && typeof ytPlayer.playVideoAt === 'function') ytPlayer.playVideoAt(idx);
+    }
+    function nextEpisode() {
+      if (!ytPlayer) return;
+      const idx = ytPlayer.getPlaylistIndex();
+      if (idx < episodeIds.length - 1) ytPlayer.playVideoAt(idx + 1);
+    }
+    function prevEpisode() {
+      if (!ytPlayer) return;
+      const idx = ytPlayer.getPlaylistIndex();
+      if (idx > 0) ytPlayer.playVideoAt(idx - 1);
+    }
+
+    // Si un capítulo no se puede incrustar o fue eliminado, pasa al siguiente
+    function onYtError(e) {
+      if ([100, 101, 150].includes(e.data)) {
+        setTimeout(nextEpisode, 1200);
+      } else if (e.data === 153) {
+        showPlayerNotice(location.protocol === 'file:' ? FILE_NOTICE : 'YouTube rechazó el reproductor (error 153). Revisa que la web esté publicada en https.');
+      }
+    }
+
+    /* ---------- VIDEO SUELTO ---------- */
+    function renderSingleSource(url, title, opts = {}) {
+      const container = document.getElementById('videoContainer');
+      const safeTitle = escapeHtml(title);
       const ytId = extractYouTubeId(url);
+      document.getElementById('noSandboxBtn').classList.add('hidden');
+      currentExternal = null;
 
       if (ytId) {
         container.innerHTML = `
-          <iframe class="w-full h-full border-0"
-            src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0"
-            title="${title}"
+          <iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1"
+            title="${safeTitle}"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen></iframe>
         `;
       } else if (url.includes('.m3u8')) {
-        container.innerHTML = `<video id="html5Player" class="w-full h-full" controls autoplay></video>`;
+        container.innerHTML = `<video id="html5Player" controls autoplay playsinline></video>`;
         const video = document.getElementById('html5Player');
         if (Hls.isSupported()) {
           hlsInstance = new Hls();
@@ -583,69 +815,86 @@
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
           video.src = url;
         }
-      } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-        container.innerHTML = `<video class="w-full h-full" src="${url}" controls autoplay></video>`;
+      } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        container.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
       } else {
-        const embedUrl = resolveCleanEmbedUrl(url);
+        // Sitio externo: se carga SOLO el reproductor, dentro de una caja fija
+        const embedUrl = resolveEmbedUrl(url);
+        currentExternal = { url, title };
+        // El sandbox bloquea redirecciones de la página principal y ventanas emergentes
+        const sandbox = opts.noSandbox
+          ? ''
+          : 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"';
         container.innerHTML = `
-          <iframe class="w-full h-full border-0"
-            src="${embedUrl}"
-            title="${title}"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
-            allow="autoplay; fullscreen; picture-in-picture"
+          <iframe src="${escapeHtml(embedUrl)}"
+            title="${safeTitle}"
+            ${sandbox}
+            scrolling="no"
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
             allowfullscreen></iframe>
         `;
+        if (!opts.noSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
+        setFallbackLink(embedUrl);
       }
     }
 
+    function reloadExternalWithoutSandbox() {
+      if (!currentExternal) return;
+      const { url, title } = currentExternal;
+      renderSingleSource(url, title, { noSandbox: true });
+    }
+
+    /* ---------- MODAL ---------- */
     function openPlayerModal(itemId) {
-      const item = defaultCatalog.find(s => s.id === itemId);
+      const item = findItem(itemId);
       if (!item) return;
 
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
+      destroyPlayers();
+      currentItem = item;
 
       document.getElementById('modalCategory').textContent = item.category;
       document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('currentEpisodeLabel').textContent = item.title;
+      document.getElementById('noSandboxBtn').classList.add('hidden');
+      document.getElementById('episodeNav').classList.add('hidden');
+      setFallbackLink('');
 
       const episodesSection = document.getElementById('episodesSection');
       const episodesGrid = document.getElementById('episodesGrid');
-      const episodes = buildEpisodeList(item);
 
-      if (episodes.length > 0) {
+      if (item.playlistUrl) {
         episodesSection.classList.remove('hidden');
-        episodesGrid.innerHTML = episodes.map((ep, idx) => `
-          <button onclick="playSeriesEpisode('${item.id}', ${idx})"
-            class="px-3 py-2.5 rounded-xl text-xs font-semibold text-left bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 transition cursor-pointer">
-            ▶ ${ep.title}
-          </button>
-        `).join('');
-        playSeriesEpisode(item.id, 0);
+        episodesGrid.innerHTML = '';
+        document.getElementById('episodesCount').textContent = '';
+        document.getElementById('episodesLoading').classList.remove('hidden');
+        startPlaylist(item);
       } else {
         episodesSection.classList.add('hidden');
         episodesGrid.innerHTML = '';
-        document.getElementById('currentEpisodeLabel').textContent = item.title;
-        setFallbackLink(item.url);
         renderSingleSource(item.url, item.title);
       }
 
       document.getElementById('playerModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
     }
 
     function closePlayerModal() {
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-      document.getElementById('videoContainer').innerHTML = '';
+      destroyPlayers();
+      currentItem = null;
       document.getElementById('directFallbackLink').classList.add('hidden');
+      document.getElementById('noSandboxBtn').classList.add('hidden');
       document.getElementById('episodesSection').classList.add('hidden');
       document.getElementById('playerModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
-    // PWA Manifest & Service Worker
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal();
+    });
+
+    /* ============================================================
+       PWA
+       ============================================================ */
     const manifestData = {
       name: 'STREAMSV',
       short_name: 'STREAMSV',
@@ -669,7 +918,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const swCode = `
-        const CACHE = 'streamsv-pwa-v22';
+        const CACHE = 'streamsv-pwa-v25';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
         });
