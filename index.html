@@ -94,7 +94,7 @@
     <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
   </main>
 
-  <!-- MODAL REPRODUCTOR FIJO + PANEL DE CAPÍTULOS -->
+  <!-- MODAL REPRODUCTOR FIJO + PANEL DE TEMPORADAS Y CAPÍTULOS -->
   <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-screen flex items-center justify-center p-4">
       <div class="bg-[#131722] border border-white/10 rounded-2xl w-full max-w-5xl overflow-hidden shadow-2xl">
@@ -146,13 +146,16 @@
         <!-- AVISO DEL REPRODUCTOR -->
         <p id="playerNotice" class="hidden px-5 py-2.5 text-xs font-semibold text-amber-200 bg-amber-500/10 border-t border-amber-500/30"></p>
 
-        <!-- PANEL DE CAPÍTULOS (SE MUESTRA CUANDO ES UNA PLAYLIST) -->
-        <div id="episodesSection" class="hidden p-5 bg-[#10141f] border-t border-white/10">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-            Capítulos <span id="episodesCount" class="text-gray-500 normal-case"></span>
-          </h3>
-          <p id="episodesLoading" class="text-xs text-gray-500">Cargando capítulos…</p>
-          <div id="episodesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
+        <!-- PANEL DE TEMPORADAS Y CAPÍTULOS -->
+        <div id="episodesSection" class="hidden p-5 bg-[#10141f] border-t border-white/10 space-y-4">
+          <div id="seasonsBar" class="hidden flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1"></div>
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
+              Capítulos <span id="episodesCount" class="text-gray-500 normal-case"></span>
+            </h3>
+            <p id="episodesLoading" class="text-xs text-gray-500">Cargando capítulos…</p>
+            <div id="episodesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
         </div>
 
       </div>
@@ -168,6 +171,8 @@
     /* ============================================================
        CATÁLOGO BASE
        - playlistUrl  → playlist de YouTube (capítulos con Anterior/Siguiente)
+       - seasons      → serie con temporadas [{ season, episodes: [{ title, url }] }]
+       - episodes     → lista manual de capítulos [{ title, url }]
        - url          → video suelto (YouTube, .m3u8, .mp4 o sitio externo)
        ============================================================ */
     const defaultCatalog = [
@@ -179,6 +184,62 @@
         badge: '224 eps.',
         cover: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80',
         playlistUrl: 'https://youtube.com/playlist?list=PLDJiHfL7CHG3Wdz_k83XuF753YDw9EUC8&si=ODwPXy_qTW0R66g6'
+      },
+      {
+        id: 'no-game-no-life',
+        title: 'No Game No Life',
+        category: 'Series',
+        badge: '17 eps.',
+        cover: '',
+        playlistUrl: 'https://youtube.com/playlist?list=PLtUvTENQd1FqNmBMbSTbPujjMzghZK2ey&si=zq8V5Jjjq1L7VhE2'
+      },
+      {
+        id: 'friends',
+        title: 'Friends',
+        category: 'Series',
+        badge: 'Temp 1–10',
+        cover: '',
+        seasons: [
+          {
+            season: 1,
+            label: 'Temporada 1',
+            episodes: [
+              { title: 'Capítulo 1', url: 'https://hgcloud.to/c7r9h6vud8z8' },
+              { title: 'Capítulo 2', url: 'https://hgcloud.to/358hxmem4pbr' },
+              { title: 'Capítulo 3', url: 'https://hgcloud.to/9ft22auz04me' },
+              { title: 'Capítulo 4', url: 'https://hgcloud.to/25ho565ufoxi' },
+              { title: 'Capítulo 5', url: 'https://hgcloud.to/l9670ihn3zqm' },
+              { title: 'Capítulo 6', url: 'https://hgcloud.to/zek58f4vxxc0' },
+              { title: 'Capítulo 7', url: 'https://hgcloud.to/1uzqq0sv73oe' },
+              { title: 'Capítulo 8', url: 'https://hgcloud.to/vo0o216dz93k' },
+              { title: 'Capítulo 9', url: 'https://hgcloud.to/1hk3btawt4zg' },
+              { title: 'Capítulo 10', url: 'https://hgcloud.to/mzdy88gm7fq8' },
+              { title: 'Capítulo 11', url: 'https://hgcloud.to/b2f1tdnexwnj' },
+              { title: 'Capítulo 12', url: 'https://hgcloud.to/tmcsik1l18ev' },
+              { title: 'Capítulo 13', url: 'https://hgcloud.to/lw6uezok2h12' },
+              { title: 'Capítulo 14', url: 'https://hgcloud.to/4s0epy799qp2' },
+              { title: 'Capítulo 15', url: 'https://hgcloud.to/lyui1qu50nn5' },
+              { title: 'Capítulo 16', url: 'https://hgcloud.to/6w0imu53cqa' },
+              { title: 'Capítulo 17', url: 'https://hgcloud.to/1ig3hnmssy7l' },
+              { title: 'Capítulo 18', url: 'https://hgcloud.to/dz4w60xylstp' },
+              { title: 'Capítulo 19', url: 'https://hgcloud.to/dqckqrja0hqb' },
+              { title: 'Capítulo 20', url: 'https://hgcloud.to/jnbhb0urtt2x' },
+              { title: 'Capítulo 21', url: 'https://hgcloud.to/25foeg7ro76a' },
+              { title: 'Capítulo 22', url: 'https://hgcloud.to/34wfcgllmfdi' },
+              { title: 'Capítulo 23', url: 'https://hgcloud.to/whrjjhwzi17c' },
+              { title: 'Capítulo 24', url: 'https://hgcloud.to/x05kg9ymlmnn' }
+            ]
+          },
+          { season: 2, label: 'Temporada 2', episodes: [] },
+          { season: 3, label: 'Temporada 3', episodes: [] },
+          { season: 4, label: 'Temporada 4', episodes: [] },
+          { season: 5, label: 'Temporada 5', episodes: [] },
+          { season: 6, label: 'Temporada 6', episodes: [] },
+          { season: 7, label: 'Temporada 7', episodes: [] },
+          { season: 8, label: 'Temporada 8', episodes: [] },
+          { season: 9, label: 'Temporada 9', episodes: [] },
+          { season: 10, label: 'Temporada 10', episodes: [] }
+        ]
       },
 
       // PRINCESAS
@@ -545,16 +606,34 @@
       return listId ? lsGet(LS_PLAYLIST + listId, null) : null;
     }
 
+    function getFirstEpisodesFromItem(item) {
+      if (Array.isArray(item.seasons) && item.seasons.length) {
+        const firstWithEps = item.seasons.find(s => Array.isArray(s.episodes) && s.episodes.length);
+        return firstWithEps ? firstWithEps.episodes : [];
+      }
+      return Array.isArray(item.episodes) ? item.episodes : [];
+    }
+
     function coverFor(item) {
       if (item.cover) return item.cover;
       const cached = getCachedPlaylist(item);
       if (cached && cached.length) return `https://i.ytimg.com/vi/${cached[0]}/hqdefault.jpg`;
+      const eps = getFirstEpisodesFromItem(item);
+      if (eps.length) {
+        const firstYt = extractYouTubeId(eps[0].url || '');
+        if (firstYt) return `https://i.ytimg.com/vi/${firstYt}/hqdefault.jpg`;
+      }
       return PLACEHOLDER;
     }
 
     function badgeFor(item) {
       const cached = getCachedPlaylist(item);
       if (cached && cached.length) return `${cached.length} eps.`;
+      if (Array.isArray(item.seasons) && item.seasons.length) {
+        return `Temp 1–${item.seasons.length}`;
+      }
+      const eps = getFirstEpisodesFromItem(item);
+      if (eps.length) return `${eps.length} eps.`;
       return item.badge || (item.playlistUrl ? 'Playlist' : 'Video');
     }
 
@@ -608,6 +687,11 @@
       return match ? match[1] : null;
     }
 
+    function toWatchYouTubeUrl(url) {
+      const id = extractYouTubeId(url);
+      return id ? `https://www.youtube.com/watch?v=${id}` : url;
+    }
+
     /* ============================================================
        REPRODUCTOR
        ============================================================ */
@@ -616,12 +700,19 @@
     let ytFailTimer = null;
     let ytConfirmed = false;
     let currentItem = null;
+    let currentSeason = null;
     let episodeIds = [];
+    let manualEpisodes = [];
+    let activeManualIndex = 0;
     let currentExternal = null;
 
     const EP_BTN_BASE = 'px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition cursor-pointer ';
     const EP_BTN_IDLE = EP_BTN_BASE + 'bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10';
     const EP_BTN_ACTIVE = EP_BTN_BASE + 'bg-[#f47521] text-white shadow-md shadow-orange-500/20';
+
+    const SEASON_BTN_BASE = 'px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ';
+    const SEASON_BTN_IDLE = SEASON_BTN_BASE + 'bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10';
+    const SEASON_BTN_ACTIVE = SEASON_BTN_BASE + 'bg-[#f47521] text-white shadow-md shadow-orange-500/20';
 
     function setFallbackLink(url) {
       const link = document.getElementById('directFallbackLink');
@@ -642,8 +733,11 @@
       clearTimeout(ytFailTimer);
       ytConfirmed = false;
       clearPlayerNotice();
+      setFallbackLink('');
       currentExternal = null;
       episodeIds = [];
+      manualEpisodes = [];
+      activeManualIndex = 0;
       document.getElementById('videoContainer').innerHTML = '';
     }
 
@@ -660,6 +754,90 @@
     }
 
     const FILE_NOTICE = 'Estás abriendo la web como archivo local (file://). YouTube bloquea sus videos en ese modo. Para que funcione, súbela a un hosting (GitHub Pages, Netlify, Cloudflare Pages…) o ábrela desde un servidor local.';
+
+    /* ---------- TEMPORADAS Y EPISODIOS MANUALES ---------- */
+    function renderSeasonsBar(seasons, activeIdx) {
+      const bar = document.getElementById('seasonsBar');
+      if (!Array.isArray(seasons) || !seasons.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = seasons.map((s, idx) => {
+        const label = s.label || `Temporada ${s.season || idx + 1}`;
+        return `<button onclick="selectSeason(${idx})" class="${idx === activeIdx ? SEASON_BTN_ACTIVE : SEASON_BTN_IDLE}">${escapeHtml(label)}</button>`;
+      }).join('');
+    }
+
+    function selectSeason(seasonIdx) {
+      if (!currentItem || !Array.isArray(currentItem.seasons)) return;
+      const seasonObj = currentItem.seasons[seasonIdx];
+      if (!seasonObj) return;
+
+      destroyPlayers();
+      currentSeason = seasonObj;
+      renderSeasonsBar(currentItem.seasons, seasonIdx);
+
+      const sLabel = seasonObj.label || `Temporada ${seasonObj.season || seasonIdx + 1}`;
+      manualEpisodes = Array.isArray(seasonObj.episodes) ? seasonObj.episodes : [];
+      document.getElementById('episodesLoading').classList.add('hidden');
+      document.getElementById('episodesCount').textContent = `(${sLabel} • ${manualEpisodes.length})`;
+
+      const grid = document.getElementById('episodesGrid');
+      if (!manualEpisodes.length) {
+        grid.innerHTML = '';
+        document.getElementById('episodeNav').classList.add('hidden');
+        document.getElementById('currentEpisodeLabel').textContent = `${currentItem.title} — ${sLabel}`;
+        showPlayerNotice(`${sLabel} aún no tiene capítulos cargados.`);
+        return;
+      }
+
+      grid.innerHTML = manualEpisodes.map((ep, idx) => `
+        <button onclick="selectManualEpisode(${idx})" class="${EP_BTN_IDLE}">▶ ${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</button>
+      `).join('');
+
+      document.getElementById('episodeNav').classList.remove('hidden');
+      selectManualEpisode(0);
+    }
+
+    function startManualEpisodes(item) {
+      manualEpisodes = Array.isArray(item.episodes) ? item.episodes : [];
+      document.getElementById('episodesLoading').classList.add('hidden');
+      document.getElementById('episodesCount').textContent = `(${manualEpisodes.length})`;
+
+      const grid = document.getElementById('episodesGrid');
+      grid.innerHTML = manualEpisodes.map((ep, idx) => `
+        <button onclick="selectManualEpisode(${idx})" class="${EP_BTN_IDLE}">▶ ${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</button>
+      `).join('');
+
+      document.getElementById('episodeNav').classList.remove('hidden');
+      selectManualEpisode(0);
+    }
+
+    function selectManualEpisode(idx) {
+      if (!manualEpisodes.length || idx < 0 || idx >= manualEpisodes.length) return;
+      activeManualIndex = idx;
+      const ep = manualEpisodes[idx];
+      const epLabel = ep.title || `Capítulo ${idx + 1}`;
+      const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
+      document.getElementById('currentEpisodeLabel').textContent = `${prefix}${epLabel}`;
+
+      const buttons = document.querySelectorAll('#episodesGrid button');
+      buttons.forEach((btn, i) => { btn.className = i === idx ? EP_BTN_ACTIVE : EP_BTN_IDLE; });
+      if (buttons[idx]) buttons[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+      document.getElementById('prevBtn').disabled = idx <= 0;
+      document.getElementById('nextBtn').disabled = idx >= manualEpisodes.length - 1;
+
+      if (ep.url) {
+        clearPlayerNotice();
+        renderSingleSource(ep.url, `${prefix}${epLabel}`);
+      } else {
+        document.getElementById('videoContainer').innerHTML = '';
+        showPlayerNotice('Este capítulo aún no tiene enlace asignado.');
+      }
+    }
 
     /* ---------- PLAYLIST DE YOUTUBE ---------- */
     function startPlaylist(item) {
@@ -771,11 +949,19 @@
       if (ytPlayer && typeof ytPlayer.playVideoAt === 'function') ytPlayer.playVideoAt(idx);
     }
     function nextEpisode() {
+      if (manualEpisodes.length) {
+        selectManualEpisode(activeManualIndex + 1);
+        return;
+      }
       if (!ytPlayer) return;
       const idx = ytPlayer.getPlaylistIndex();
       if (idx < episodeIds.length - 1) ytPlayer.playVideoAt(idx + 1);
     }
     function prevEpisode() {
+      if (manualEpisodes.length) {
+        selectManualEpisode(activeManualIndex - 1);
+        return;
+      }
       if (!ytPlayer) return;
       const idx = ytPlayer.getPlaylistIndex();
       if (idx > 0) ytPlayer.playVideoAt(idx - 1);
@@ -783,8 +969,14 @@
 
     // Si un capítulo no se puede incrustar o fue eliminado, pasa al siguiente
     function onYtError(e) {
-      if ([100, 101, 150].includes(e.data)) {
-        setTimeout(nextEpisode, 1200);
+      if (e.data === 100) {
+        showPlayerNotice('Este video de YouTube no está disponible o fue eliminado.');
+        setTimeout(nextEpisode, 1500);
+      } else if ([101, 150].includes(e.data)) {
+        let vidId = '';
+        try { vidId = (ytPlayer.getVideoData() || {}).video_id || ''; } catch (err) {}
+        if (vidId) setFallbackLink(`https://www.youtube.com/watch?v=${vidId}`);
+        showPlayerNotice('El propietario bloqueó la reproducción de este video en sitios externos. Ábrelo directamente en YouTube.');
       } else if (e.data === 153) {
         showPlayerNotice(location.protocol === 'file:' ? FILE_NOTICE : 'YouTube rechazó el reproductor (error 153). Revisa que la web esté publicada en https.');
       }
@@ -799,6 +991,9 @@
       currentExternal = null;
 
       if (ytId) {
+        const watchUrl = toWatchYouTubeUrl(url);
+        setFallbackLink(watchUrl);
+        showPlayerNotice('Si el video muestra bloqueo de reproducción en sitios externos, usa "Abrir fuente ↗" para verlo en YouTube.');
         container.innerHTML = `
           <iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1"
             title="${safeTitle}"
@@ -851,6 +1046,7 @@
 
       destroyPlayers();
       currentItem = item;
+      currentSeason = null;
 
       document.getElementById('modalCategory').textContent = item.category;
       document.getElementById('modalTitle').textContent = item.title;
@@ -862,13 +1058,26 @@
       const episodesSection = document.getElementById('episodesSection');
       const episodesGrid = document.getElementById('episodesGrid');
 
-      if (item.playlistUrl) {
+      if (Array.isArray(item.seasons) && item.seasons.length) {
+        episodesSection.classList.remove('hidden');
+        episodesGrid.innerHTML = '';
+        document.getElementById('episodesCount').textContent = '';
+        selectSeason(0);
+      } else if (item.playlistUrl) {
+        renderSeasonsBar(null, 0);
         episodesSection.classList.remove('hidden');
         episodesGrid.innerHTML = '';
         document.getElementById('episodesCount').textContent = '';
         document.getElementById('episodesLoading').classList.remove('hidden');
         startPlaylist(item);
+      } else if (Array.isArray(item.episodes) && item.episodes.length) {
+        renderSeasonsBar(null, 0);
+        episodesSection.classList.remove('hidden');
+        episodesGrid.innerHTML = '';
+        document.getElementById('episodesCount').textContent = '';
+        startManualEpisodes(item);
       } else {
+        renderSeasonsBar(null, 0);
         episodesSection.classList.add('hidden');
         episodesGrid.innerHTML = '';
         renderSingleSource(item.url, item.title);
@@ -881,12 +1090,29 @@
     function closePlayerModal() {
       destroyPlayers();
       currentItem = null;
+      currentSeason = null;
+      document.getElementById('seasonsBar').classList.add('hidden');
+      document.getElementById('seasonsBar').innerHTML = '';
       document.getElementById('directFallbackLink').classList.add('hidden');
       document.getElementById('noSandboxBtn').classList.add('hidden');
       document.getElementById('episodesSection').classList.add('hidden');
       document.getElementById('playerModal').classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
     }
+
+    // Pantalla completa: rota a horizontal al entrar y libera la rotación al salir
+    function onFullscreenChange() {
+      const o = screen.orientation;
+      if (!o) return;
+      const fs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fs) {
+        if (o.lock) o.lock('landscape').catch(() => {});
+      } else if (o.unlock) {
+        try { o.unlock(); } catch (e) {}
+      }
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal();
@@ -918,7 +1144,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const swCode = `
-        const CACHE = 'streamsv-pwa-v25';
+        const CACHE = 'streamsv-pwa-v26';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
         });
